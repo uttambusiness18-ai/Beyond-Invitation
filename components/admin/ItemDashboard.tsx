@@ -13,6 +13,7 @@ import {
   LoaderCircle,
   Mail,
   MessageSquare,
+  Network,
   Package,
   Pencil,
   Plus,
@@ -471,6 +472,9 @@ export default function ItemDashboard() {
           <Mail size={18} />
           Contact enquiries
         </a>
+        <div className={styles.sidebarLabel}>CHANNEL MANAGEMENT</div>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a href="/admin/channels/google-merchant" className={styles.navButton}><Network size={18} />Google Merchant Center</a>
         <div className={styles.sidebarNote}>
           <span className={styles.statusDot} />
           Connected catalogue

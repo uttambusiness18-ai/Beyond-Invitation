@@ -476,6 +476,7 @@ export default function ProductGallery({
     () => new Set(),
   );
   const [activeMediaKey, setActiveMediaKey] = useState<string | null>(null);
+  const [previewMediaKeys, setPreviewMediaKeys] = useState<Set<string>>(() => new Set());
   const [mediaAspectRatios, setMediaAspectRatios] = useState<Record<string, number>>({});
 
   useEffect(() => {
@@ -607,6 +608,12 @@ export default function ProductGallery({
                         key={key}
                         type="button"
                         onClick={() => setActiveMediaKey(key)}
+                        onPointerEnter={() => {
+                          if (item.type === "video") setPreviewMediaKeys((current) => current.has(key) ? current : new Set(current).add(key));
+                        }}
+                        onFocus={() => {
+                          if (item.type === "video") setPreviewMediaKeys((current) => current.has(key) ? current : new Set(current).add(key));
+                        }}
                         aria-label={`Show ${item.type === "image" ? `photo ${photoNumber}` : `video ${videoNumber}`} of ${alt}`}
                         aria-pressed={isActive}
                         aria-controls={`${galleryId}-media-${index}`}
@@ -639,6 +646,8 @@ export default function ProductGallery({
                                     : "external"
                               }
                               fallbackSrc={videoPoster}
+                              loadPreview={previewMediaKeys.has(key)}
+                              sizes="(min-width: 1280px) 80px, 72px"
                             />
                             <span aria-hidden="true" className="pointer-events-none absolute left-1/2 top-1/2 flex h-5 w-5 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-black/65 text-white">
                               <Play className="ml-px h-2.5 w-2.5 fill-current" />
@@ -694,6 +703,7 @@ export default function ProductGallery({
                         label={`${alt} — ${label.toLowerCase()}`}
                         active={canonicalMediaKey(item.src) === activeKey}
                         poster={videoPoster}
+                        posterSizes={imageSizes}
                         onAspectRatioChange={(ratio) => rememberAspectRatio(item, ratio)}
                         onError={() => removeBrokenMedia(item)}
                       />

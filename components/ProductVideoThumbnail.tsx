@@ -1,12 +1,15 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import ProductImage from "@/components/ProductImage";
+import ProductImage, { getProductImageProps } from "@/components/ProductImage";
+import { subscribeMediaQuery } from "@/lib/media-query";
 
 interface ProductVideoThumbnailProps {
   src: string;
   kind: "native" | "embed" | "external";
   fallbackSrc?: string;
+  loadPreview?: boolean;
+  sizes?: string;
 }
 
 function providerThumbnail(src: string) {
@@ -55,6 +58,8 @@ export default function ProductVideoThumbnail({
   src,
   kind,
   fallbackSrc,
+  loadPreview = false,
+  sizes = "(min-width: 768px) 80px, 100vw",
 }: ProductVideoThumbnailProps) {
   const [desktop, setDesktop] = useState(false);
   const [readySource, setReadySource] = useState<string | null>(null);
@@ -74,6 +79,10 @@ export default function ProductVideoThumbnail({
     (value) => value && !failedImages.has(value),
   );
   const frameReady = readySource === src;
+  const videoPoster = fallbackSrc ? getProductImageProps({
+    src: fallbackSrc, alt: "", width: 80, height: 80, quality: 75, storageTransform: true,
+    unoptimized: fallbackSrc.startsWith("http://"),
+  }).props.src : undefined;
 
   function revealDecodedFrame(video: HTMLVideoElement) {
     const target = seekTarget.current;
@@ -96,8 +105,7 @@ export default function ProductVideoThumbnail({
     const query = window.matchMedia("(min-width: 768px)");
     const update = () => setDesktop(query.matches);
     update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
+    return subscribeMediaQuery(query, update);
   }, []);
 
   useEffect(() => {
@@ -142,8 +150,10 @@ export default function ProductVideoThumbnail({
           src={imageSrc}
           alt=""
           fill
-          sizes="(min-width: 768px) 80px, 100vw"
-          unoptimized
+          sizes={sizes}
+          quality={75}
+          storageTransform
+          unoptimized={imageSrc.startsWith("http://")}
           onError={() =>
             setFailedImages((current) => new Set(current).add(imageSrc))
           }
@@ -154,18 +164,18 @@ export default function ProductVideoThumbnail({
           Video
         </span>
       )}
-      {kind === "native" && !videoFailed && desktop && (
+      {kind === "native" && loadPreview && !videoFailed && desktop && (
         <video
           key={src}
           src={src}
-          poster={fallbackSrc}
+          poster={videoPoster}
           muted
           playsInline
           controls={false}
           disablePictureInPicture
           disableRemotePlayback
           tabIndex={-1}
-          preload="auto"
+          preload="metadata"
           onLoadedMetadata={(event) => {
             const video = event.currentTarget;
             // Skip the often-blank first frame while staying within short clips.

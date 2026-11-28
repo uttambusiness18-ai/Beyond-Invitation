@@ -1,7 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpen, ArrowUpRight, LayoutGrid, PenLine, Package, MessageSquare, Mail } from "lucide-react";
+import { BookOpen, ArrowUpRight, LayoutGrid, PenLine, Package, MessageSquare, Mail, Network } from "lucide-react";
 import type { ReactNode, MouseEvent } from "react";
 import styles from "./ItemDashboard.module.css";
 import blogStyles from "./BlogAdmin.module.css";
@@ -65,6 +65,8 @@ export default function BlogAdminShell({
           <Mail size={18} />
           Contact enquiries
         </Link>
+        <div className={styles.sidebarLabel}>CHANNEL MANAGEMENT</div>
+        <Link href="/admin/channels/google-merchant" className={styles.navButton} onClick={navigate}><Network size={18} />Google Merchant Center</Link>
         <div className={styles.sidebarNote}>
           <PenLine size={19} />
           <p>
