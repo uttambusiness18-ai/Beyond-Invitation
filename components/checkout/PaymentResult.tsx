@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { usePrivateTrackingToken } from "@/components/usePrivateTrackingToken";
 import OrderPrintingMatter from "@/components/OrderPrintingMatter";
+import GoogleCustomerReviews from "@/components/checkout/GoogleCustomerReviews";
 import { privateTrackingLink } from "@/lib/order-tracking-link";
 import { readPaymentAttempt } from "@/lib/payment-attempt";
 import type { PaymentReceipt } from "@/lib/payment-receipt-types";
@@ -283,6 +284,9 @@ export default function PaymentResult({ outcome, orderId, paymentId }: Props) {
 
   return (
     <div className={styles.page} data-payment-state={state}>
+      {state === "success" && receipt?.id === validOrderId && (
+        <GoogleCustomerReviews optIn={receipt.googleCustomerReviews} />
+      )}
       <div className={styles.container}>
         <nav className={styles.breadcrumb} aria-label="Checkout progress">
           <Link href="/cart">Your cart</Link>

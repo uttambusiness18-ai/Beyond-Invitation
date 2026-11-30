@@ -5,6 +5,7 @@ import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 import { verifyOrderTrackingToken } from "@/lib/order-tracking-token";
 import { formatProductName } from "@/lib/product-name";
 import type { PaymentReceipt } from "@/lib/payment-receipt-types";
+import { buildGoogleCustomerReviewsOptIn } from "@/lib/google-customer-reviews";
 
 export class PaymentReceiptError extends Error {
   constructor(public readonly code: string, message: string, public readonly status: number) {
@@ -95,6 +96,14 @@ function receiptForOrder(row: OrderRow): PaymentReceipt {
         ? quote.estimatedDeliveryDays : null,
     },
     testMode: address.paymentMode === "test",
+    googleCustomerReviews: buildGoogleCustomerReviewsOptIn({
+      id: row.id,
+      email: row.customer_email,
+      country: text(address.country),
+      paidAt: row.paid_at,
+      paymentStatus: row.payment_status,
+      paymentMode: address.paymentMode,
+    }),
   };
 }
 

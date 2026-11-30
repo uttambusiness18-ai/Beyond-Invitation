@@ -10,7 +10,7 @@ export const metadata: Metadata = {
     "Read the Privacy Policy of Beyond Invitation, covering how we collect, use, store and protect customer information, order details, payment information, cookies and communication data.",
 };
 
-const lastUpdated = "24 November 2026";
+const lastUpdated = "30 November 2026";
 
 const sections = [
   {
@@ -63,6 +63,7 @@ const sections = [
       `Our shared Google tag sends limited Google Ads conversion and consent signals even before you make a cookie choice or if you choose Essential only. In those cases, Google Consent Mode keeps advertising and analytics storage denied and sends these signals without optional Google cookies. Google still receives ordinary request information, such as your IP address, browser information, request time and page information; cookieless measurement does not mean that no information is sent.`,
       `If you accept optional cookies, Google can use advertising and analytics cookies, and we send Google Analytics page views to understand website visits. Page views include the page title and page and referring URLs with private query fields and fragments removed. Advertising user data and ad personalization remain disabled; we do not enable enhanced conversions or remarketing through this integration.`,
       `Our purchase conversion event is sent after a confirmed payment and includes a unique order reference, the order value and currency. Our enquiry conversion event is sent after a successful form submission and includes a fixed value of INR 1. We do not include submitted names, email addresses, telephone numbers, addresses, enquiry messages or order notes in these events. Tracking URLs exclude private order access tokens and private query fields.`,
+      `Google Customer Reviews is a separate service from conversion measurement. On confirmed orders, we share your order reference, email address, delivery country and estimated delivery date with Google to display its survey opt-in. This information is shared when the opt-in is displayed, before you choose whether to participate. Google sends a survey email only if you choose Yes in that opt-in. Your cookie preference does not select your survey choice.`,
       `You can choose Essential only to decline optional Google cookies and Google Analytics page views, or use Cookie preferences in the website footer to change your choice at any time. Limited cookieless Google Ads conversion and consent signals continue with either choice. Essential shopping, sign-in and payment functions remain available whichever option you choose.`,
       `You can control or disable cookies through your browser settings. However, disabling cookies may affect features such as sign-in, cart, wishlist, checkout, product recommendations and personalized browsing.`,
     ],
@@ -240,7 +241,7 @@ export default function PrivacyPolicyPage() {
                       ))}
                       {section.title === "13. Third-Party Links and Services" && (
                         <p className="text-base leading-7 text-neutral-700 sm:leading-8">
-                          Google Maps processes address lookups under the{" "}
+                          Google Maps and Google Customer Reviews process information under the{" "}
                           <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer" className="underline underline-offset-2">Google Privacy Policy</a>.
                         </p>
                       )}
