@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpen, CircleAlert, Inbox, LayoutGrid, LoaderCircle, Mail, MessageSquare, Package, RefreshCw, Search } from "lucide-react";
+import { BookOpen, CircleAlert, Inbox, LayoutGrid, LoaderCircle, Mail, MessageSquare, Network, Package, RefreshCw, Search } from "lucide-react";
 import type { ContactEnquiry } from "@/lib/contact-enquiry-types";
 import workspace from "./ItemDashboard.module.css";
 import shared from "./OrderShipping.module.css";
@@ -51,6 +51,8 @@ function EnquiriesShell({ children }: { children: ReactNode }) {
       <Link href="/admin/orders" className={workspace.navButton}><Package size={18} aria-hidden="true" />Orders</Link>
       <Link href="/admin/order-help" className={workspace.navButton}><MessageSquare size={18} aria-hidden="true" />Order help</Link>
       <Link href="/admin/contact-enquiries" className={workspace.navActive} aria-current="page"><Mail size={18} aria-hidden="true" />Contact enquiries</Link>
+      <div className={workspace.sidebarLabel}>CHANNEL MANAGEMENT</div>
+      <Link href="/admin/channels/google-merchant" className={workspace.navButton}><Network size={18} aria-hidden="true" />Google Merchant Center</Link>
       <div className={workspace.sidebarNote}><Inbox size={19} aria-hidden="true" /><p>Every enquiry,<br />with the details that matter.</p></div>
       <div className={workspace.adminLabel}>ADMIN WORKSPACE <span>/admin</span></div>
     </aside>

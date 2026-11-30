@@ -12,3 +12,5 @@ out
 /.clerk/
 .vercel
 .env*
+!.env.example
+.merchant-local/

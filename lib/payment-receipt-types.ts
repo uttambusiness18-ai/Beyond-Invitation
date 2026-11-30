@@ -1,3 +1,5 @@
+import type { GoogleCustomerReviewsOptIn } from "@/lib/google-customer-reviews";
+
 /** Customer-facing order details; internal payment and fulfillment metadata is excluded. */
 export interface PaymentReceipt {
   id: string;
@@ -29,4 +31,6 @@ export interface PaymentReceipt {
   notes: string;
   shipping: { service: string; courierName: string | null; estimatedDeliveryDays: number | null };
   testMode: boolean;
+  /** Only populated for an authorized, paid order with a known live payment mode. */
+  googleCustomerReviews: GoogleCustomerReviewsOptIn | null;
 }

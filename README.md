@@ -523,6 +523,10 @@ Use the existing NEXT*PUBLIC_SUPABASE_URL and public Auth key for catalogue/acco
 
 The legacy ERPNext customer, Sales Order and Payment Entry environment variables shown elsewhere in this README are not used by the new order/payment storage flow.
 
+## Google Customer Reviews
+
+Verified live order confirmations display the Google Customer Reviews survey opt-in for merchant **5898273309**, with the saved order ID, email, delivery country and an estimated delivery date **21 calendar days after payment**. See [setup and verification](docs/GOOGLE_CUSTOMER_REVIEWS.md) for eligibility, privacy disclosures and deployment checks.
+
 ---
 
 # Wishlist Integration

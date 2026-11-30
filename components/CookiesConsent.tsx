@@ -66,7 +66,7 @@ export default function CookieConsent() {
         role="dialog"
         aria-live="polite"
         aria-labelledby="cookie-consent-title"
-        aria-describedby="cookie-consent-description"
+        aria-describedby="cookie-consent-description customer-reviews-description"
         className={[
           "pointer-events-auto relative max-h-[calc(100dvh-1.5rem)] overflow-x-hidden overflow-y-auto overscroll-contain md:max-h-[calc(100dvh-2.5rem)]",
           "rounded-[26px] border border-carbon/15",
@@ -145,9 +145,19 @@ export default function CookieConsent() {
                 all enables Google cookies and visit analytics. Even before you
                 choose or with Essential only, Google receives limited purchase,
                 enquiry and consent signals without optional cookies. Purchase
-                signals include the order reference, value and currency; submitted
-                contact details are excluded. Change your choice in Cookie
+                conversion signals include the order reference, value and currency;
+                submitted contact details are excluded from these conversion
+                signals. Change your choice in Cookie
                 preferences.
+              </p>
+              <p
+                id="customer-reviews-description"
+                className="mt-1.5 text-base leading-relaxed text-ink-mid"
+              >
+                Separately, on confirmed orders Google Customer Reviews receives
+                your order reference, email, delivery country and estimated
+                delivery date to display its survey opt-in. Google sends a survey
+                email only if you choose Yes in that opt-in.
               </p>
             </div>
           </div>

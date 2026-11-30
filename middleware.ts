@@ -24,7 +24,9 @@ function isPublicDocument(pathname: string) {
 
 /** Refresh auth when required for SSR and preserve referral links everywhere. */
 export async function middleware(req: NextRequest) {
-  const authResponse = isPublicDocument(req.nextUrl.pathname)
+  // This public shell supports browser-local files. Its live APIs verify identity separately.
+  const merchantWorkspace = req.nextUrl.pathname.replace(/\/$/, "") === "/admin/channels/google-merchant";
+  const authResponse = isPublicDocument(req.nextUrl.pathname) || merchantWorkspace
     ? NextResponse.next({ request: req })
     : await refreshAuthSession(req);
   const ref = req.nextUrl.searchParams.get(RESELLER_URL_PARAM);
