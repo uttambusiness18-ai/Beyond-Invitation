@@ -8,6 +8,7 @@ import { Label } from "@/components/ui/label";
 import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ProductGrid } from "./ProductGrid";
+import CatalogSidebarGrid from "./CatalogSidebarGrid";
 
 interface PriceRange {
   key: CatalogPrice;
@@ -39,6 +40,7 @@ const SORT_OPTIONS = [
 interface FilterableProductGridProps extends CatalogNavigation {
   initialPage: CatalogBrowsePage;
   scope?: CatalogScope;
+  layout?: "default" | "sidebar";
 }
 
 export default function FilterableProductGrid({
@@ -46,10 +48,15 @@ export default function FilterableProductGrid({
   scope = {},
   paginationPath,
   initialPageNumber,
+  layout = "default",
 }: FilterableProductGridProps) {
   const pagination = useCatalogPagination(initialPage, scope, { paginationPath, initialPageNumber });
   const { page, price: priceKey, sort: sortKey, setPrice, setSort, clearFilters, loading, error } = pagination;
   const isFiltered = priceKey !== "all" || sortKey !== "featured";
+
+  if (layout === "sidebar") {
+    return <CatalogSidebarGrid pagination={pagination} priceRanges={PRICE_RANGES} sortOptions={SORT_OPTIONS} />;
+  }
 
   return (
     <div ref={pagination.listRef} tabIndex={-1} className="scroll-mt-28 space-y-6 outline-none">

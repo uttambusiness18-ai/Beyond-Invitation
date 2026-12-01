@@ -57,6 +57,7 @@ const allNavMenu: NavItem[] = [
     label: "Shagun Envelopes",
     href: "/collections/shagun-envelopes",
   },
+  { label: "Potli Bags", href: "/potli-bags" },
   { label: "Blogs", href: "/blog" },
 ];
 

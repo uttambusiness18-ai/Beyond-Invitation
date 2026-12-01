@@ -7,6 +7,7 @@ import type { Product, ProductCategory } from "@/types";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { applyCatalogDetails } from "@/lib/catalog-pricing";
 import { PRODUCTS_PER_PAGE } from "@/lib/product-page";
+import { isPotliBagProduct, POTLI_BAG_MIN_ORDER_QUANTITY } from "@/lib/product-quantity";
 import { readStorefrontPage, readStorefrontRows } from "@/lib/storefront-data";
 import {
   HIDDEN_STOREFRONT_SUBJECTS,
@@ -165,7 +166,9 @@ export function mapCatalogRowToProduct(row: WebProductRow): CatalogProduct {
     subject: row.subject ?? "",
     tags,
     stockStatus: row.stock_status ?? "",
-    minOrderQty: numberOrNull(row.min_order_qty),
+    minOrderQty: isPotliBagProduct({ subject: row.subject ?? "" })
+      ? POTLI_BAG_MIN_ORDER_QUANTITY
+      : numberOrNull(row.min_order_qty),
     orderMultiple: numberOrNull(row.order_multiple),
     gstPct: numberOrNull(row.gst_pct),
     hasPrice: price > 0,

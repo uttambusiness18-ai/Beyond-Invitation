@@ -1,8 +1,9 @@
 export const MIN_ORDER_QUANTITY = 50;
 export const WEDDING_BOX_MIN_ORDER_QUANTITY = 25;
+export const POTLI_BAG_MIN_ORDER_QUANTITY = 10;
 
-export type QuantityStep = 25 | 50;
-export type MinimumQuantity = 25 | 50;
+export type QuantityStep = 10 | 25 | 50;
+export type MinimumQuantity = 10 | 25 | 50;
 
 type QuantityAwareProduct = {
   name?: string;
@@ -10,6 +11,10 @@ type QuantityAwareProduct = {
   itemGroup?: string;
   subject?: string;
 };
+
+export function isPotliBagProduct(product: { subject?: string }): boolean {
+  return (product.subject ?? "").trim().toLowerCase() === "potli bags";
+}
 
 function normalize(value?: string): string {
   return (value ?? "")
@@ -30,6 +35,13 @@ export function getProductQuantityRules(
   minimum: MinimumQuantity;
   step: QuantityStep;
 } {
+  if (isPotliBagProduct(product)) {
+    return {
+      minimum: POTLI_BAG_MIN_ORDER_QUANTITY,
+      step: 10,
+    };
+  }
+
   const subject = normalize(product.subject);
 
   if (subject.startsWith("wedding box")) {

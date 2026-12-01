@@ -11,10 +11,11 @@ import ProductCard from "./ProductCard";
 
 interface ProductGridProps {
   products: Product[];
+  imageSizes?: string;
 }
 
 /** A responsive grid of product cards. */
-export function ProductGrid({ products }: ProductGridProps) {
+export function ProductGrid({ products, imageSizes = "(min-width: 1800px) 419px, (min-width: 1024px) calc(25vw - 31px), (min-width: 768px) calc(33.333vw - 29.333px), (min-width: 640px) calc(50vw - 34px), calc(50vw - 22px)" }: ProductGridProps) {
   if (products.length === 0) {
     return (
       <p className="py-10 text-center text-base text-ink-mid">
@@ -29,7 +30,7 @@ export function ProductGrid({ products }: ProductGridProps) {
         <ProductCard
           key={product.slug}
           product={product}
-          imageSizes="(min-width: 1800px) 419px, (min-width: 1024px) calc(25vw - 31px), (min-width: 768px) calc(33.333vw - 29.333px), (min-width: 640px) calc(50vw - 34px), calc(50vw - 22px)"
+          imageSizes={imageSizes}
         />
       ))}
     </div>

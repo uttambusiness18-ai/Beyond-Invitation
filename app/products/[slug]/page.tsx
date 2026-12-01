@@ -11,7 +11,7 @@ import {
 import type { Product } from "@/types";
 import { discountPercent } from "@/types";
 import { formatProductName } from "@/lib/product-name";
-import { getProductQuantityRules } from "@/lib/product-quantity";
+import { getProductQuantityRules, isPotliBagProduct } from "@/lib/product-quantity";
 import { BRAND } from "@/components/siteConfig";
 import { BRAND_NAME, getSiteUrl } from "@/lib/site-config";
 import { getPublicProductImageUrls } from "@/lib/seo-images";
@@ -375,7 +375,9 @@ function buildProductJsonLd(product: ProductLike) {
             url: productUrl,
             priceCurrency: "INR",
             price: product.price,
-            description: "Price per piece, inclusive of taxes. Printing charges are additional.",
+            description: isPotliBagProduct({ subject })
+              ? "Price per piece, inclusive of taxes."
+              : "Price per piece, inclusive of taxes. Printing charges are additional.",
             eligibleQuantity: {
               "@type": "QuantitativeValue",
               minValue: quantityRules.minimum,
@@ -454,19 +456,20 @@ function buildWebPageJsonLd(product: ProductLike) {
 
 function buildFaqJsonLd(product: ProductLike) {
   const categoryLabel = titleCase(product.category).toLowerCase();
+  const showPrinting = !isPotliBagProduct({ subject: getSubject(product) });
 
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
     mainEntity: [
-      {
+      ...(showPrinting ? [{
         "@type": "Question",
         name: `Is printing included with this ${categoryLabel} invitation card?`,
         acceptedAnswer: {
           "@type": "Answer",
           text: "Printing charges are not included in the listed product price. Printing cost depends on impressions, printing type, foil work, and card requirements.",
         },
-      },
+      }] : []),
       {
         "@type": "Question",
         name: "Can this product be customised?",
@@ -568,6 +571,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
   const categoryLabel = product.category.replace(/-/g, " ");
   const subject = getSubject(product);
   const quantityRules = getProductQuantityRules(product);
+  const showPrinting = !isPotliBagProduct({ subject });
   const dimensionRows = [
     {
       label: "Height",
@@ -731,16 +735,18 @@ export default async function ProductDetailPage({ params }: PageProps) {
 
               {/* Collapsible sections */}
               <div className="mt-5 min-w-0 space-y-3">
-                <Accordion title="Printing">
-                  <p className="text-base leading-relaxed text-ink-mid">
-                    Printing charges is not included in the above price. The
-                    printing cost is dependent on variables like number of
-                    impressions, type of printing - Screen / UV / Offset, gold
-                    foil impression optional &amp; nature of cards. Please
-                    contact our customer care to know the printing cost of the
-                    card selected by you.
-                  </p>
-                </Accordion>
+                {showPrinting && (
+                  <Accordion title="Printing">
+                    <p className="text-base leading-relaxed text-ink-mid">
+                      Printing charges is not included in the above price. The
+                      printing cost is dependent on variables like number of
+                      impressions, type of printing - Screen / UV / Offset, gold
+                      foil impression optional &amp; nature of cards. Please
+                      contact our customer care to know the printing cost of the
+                      card selected by you.
+                    </p>
+                  </Accordion>
+                )}
 
                 <Accordion title="Dimensions">
                   {dimensionRows.length > 0 ? (
