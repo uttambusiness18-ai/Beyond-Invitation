@@ -1,13 +1,23 @@
-import type { Metadata } from "next";
+import JsonLd from "@/components/seo/JsonLd";
 import WholesaleHero from "@/components/wholesale/WholesaleHero";
+import PartnerBenefits from "@/components/wholesale/PartnerBenefits";
+import WholesaleSampleKit from "@/components/wholesale/WholesaleSampleKit";
+import WholesaleGuide from "@/components/wholesale/WholesaleGuide";
+import {
+  getWholesaleMetadata,
+  getWholesaleStructuredData,
+} from "@/lib/wholesale-seo";
 
-export const metadata: Metadata = {
-  title: "Wholesale & Trade",
-  description:
-    "Partner with Beyond Invitation for wedding cards, invitation boxes and celebration stationery. Wholesale and trade enquiries for dealers, retailers and resellers.",
-  robots: { index: false, follow: true },
-};
+export const metadata = getWholesaleMetadata();
 
 export default function WholesalePage() {
-  return <WholesaleHero />;
+  return (
+    <>
+      <JsonLd data={getWholesaleStructuredData()} />
+      <WholesaleHero />
+      <PartnerBenefits />
+      <WholesaleSampleKit />
+      <WholesaleGuide />
+    </>
+  );
 }

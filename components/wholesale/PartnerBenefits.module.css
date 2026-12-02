@@ -1,0 +1,124 @@
+.section {
+  padding: 3.25rem 1.5rem 3.375rem;
+  background: #f8f5ee;
+  color: #7b1c2e;
+}
+
+.header {
+  text-align: center;
+}
+
+.heading {
+  margin: 0;
+  font-size: clamp(2rem, 2.65vw, 3.125rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.095em;
+}
+
+.subtitle {
+  margin: 1.375rem 0 0;
+  color: #715044;
+  font-size: 1rem;
+  line-height: 1.5;
+  letter-spacing: 0.035em;
+}
+
+.benefits {
+  display: flex;
+  max-width: 78rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1.125rem;
+  margin: 3.625rem auto 0;
+  padding: 0;
+  list-style: none;
+}
+
+.card {
+  display: flex;
+  min-width: 0;
+  max-width: 14.6875rem;
+  min-height: 17.5rem;
+  flex: 0 1 calc((100% - 4.5rem) / 5);
+  flex-direction: column;
+  align-items: center;
+  padding: 2.1875rem 1rem 1.5rem;
+  border-radius: 50% 50% 1.125rem 1.125rem / 2.375rem 2.375rem 1.125rem 1.125rem;
+  background: #fffcf7;
+  box-shadow: 0 0.75rem 1.75rem rgb(74 48 34 / 6%);
+  text-align: center;
+}
+
+.iconCircle {
+  display: grid;
+  width: 5.125rem;
+  height: 5.125rem;
+  flex-shrink: 0;
+  place-items: center;
+  border-radius: 50%;
+  color: #641322;
+}
+
+.sage {
+  background: #dce6d7;
+}
+
+.gold {
+  background: #f2e7c3;
+}
+
+.rose {
+  background: #f3d9d9;
+}
+
+.cardTitle {
+  margin: 1.375rem 0 1.5rem;
+  font-size: 1.375rem;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.025em;
+  text-wrap: balance;
+}
+
+.rule {
+  display: block;
+  width: 2.125rem;
+  height: 1px;
+  margin-top: auto;
+  background: #f3ede4;
+}
+
+@media (max-width: 1099px) {
+  .card {
+    flex-basis: calc((100% - 2.25rem) / 3);
+  }
+}
+
+@media (max-width: 767px) {
+  .section {
+    padding-block: 2.75rem;
+  }
+
+  .heading {
+    letter-spacing: 0.06em;
+  }
+
+  .subtitle {
+    margin-top: 1rem;
+  }
+
+  .benefits {
+    margin-top: 2.5rem;
+  }
+
+  .card {
+    flex-basis: calc((100% - 1.125rem) / 2);
+  }
+}
+
+@media (max-width: 539px) {
+  .card {
+    flex-basis: 100%;
+  }
+}

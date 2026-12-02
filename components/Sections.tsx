@@ -315,7 +315,14 @@ export function WhyUs() {
           >
             Read our story
           </Link>
-          .
+          . For business sourcing, explore{" "}
+          <Link
+            href="/wholesale"
+            className="text-amber-800 underline underline-offset-4"
+          >
+            wholesale wedding cards
+          </Link>{" "}
+          for dealers, retailers and resellers.
         </p>
 
         <div className="grid gap-6 md:grid-cols-3">

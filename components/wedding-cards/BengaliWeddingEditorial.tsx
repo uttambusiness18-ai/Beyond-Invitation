@@ -76,7 +76,12 @@ export default function BengaliWeddingEditorial() {
               <Link href="/contact" className={linkClass}>
                 Discuss your card or bulk order
               </Link>{" "}
-              before finalising the details.
+              before finalising the details. Dealers and retailers can also
+              explore{" "}
+              <Link href="/wholesale" className={linkClass}>
+                wholesale wedding cards and sample kits
+              </Link>
+              .
             </p>
           </div>
           <div className="lg:col-span-2">

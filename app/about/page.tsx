@@ -250,6 +250,14 @@ export default function AboutPage() {
               presentation together.
             </p>
 
+            <p className="mt-4 leading-8 text-ink-mid">
+              Dealers, retailers and resellers can visit our{" "}
+              <Link href="/wholesale" className="text-carbon underline underline-offset-4 hover:text-carbon-dark">
+                Wholesale &amp; Trade page
+              </Link>{" "}
+              to discuss wedding card sourcing and request sample kits.
+            </p>
+
             <Link
               href="/collections/wedding"
               className="mt-8 inline-flex items-center justify-center rounded-full bg-carbon px-7 py-3 text-base font-semibold uppercase tracking-[0.1em] text-white transition hover:bg-carbon-dark"

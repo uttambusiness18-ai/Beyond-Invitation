@@ -1,0 +1,113 @@
+.section {
+  padding: 3rem 1.5rem 5.5rem;
+  background: #f8f5ee;
+  color: #61242d;
+  text-align: center;
+}
+
+.inner {
+  max-width: 48rem;
+  margin-inline: auto;
+}
+
+.heading {
+  margin: 0;
+  font-size: clamp(2rem, 2.75vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.035em;
+  text-wrap: balance;
+}
+
+.description {
+  margin: 1.25rem 0 0;
+  color: #715044;
+  font-size: 1rem;
+  line-height: 1.7;
+  letter-spacing: 0.065em;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 1rem 2rem;
+  margin-top: 2rem;
+}
+
+.primaryAction,
+.secondaryAction {
+  display: inline-flex;
+  min-height: 3.125rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.75rem 1.625rem;
+  border: 1px solid #61242d;
+  font-size: 0.9375rem;
+  line-height: 1.5;
+  letter-spacing: 0.045em;
+  text-decoration: none;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.primaryAction {
+  background: #61242d;
+  color: #fff;
+  font-weight: 700;
+}
+
+.primaryAction:hover {
+  background: #4b1820;
+}
+
+.secondaryAction {
+  background: transparent;
+  color: #61242d;
+  font-weight: 600;
+}
+
+.secondaryAction:hover {
+  background: #61242d;
+  color: #fff;
+}
+
+.primaryAction:focus-visible,
+.secondaryAction:focus-visible {
+  outline: 2px solid #61242d;
+  outline-offset: 4px;
+}
+
+.note {
+  margin: 1.25rem 0 0;
+  color: #846c61;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  letter-spacing: 0.06em;
+}
+
+@media (max-width: 539px) {
+  .section {
+    padding-block: 2.75rem 3.5rem;
+  }
+
+  .description {
+    letter-spacing: 0.025em;
+  }
+
+  .actions {
+    max-width: 20rem;
+    flex-direction: column;
+    gap: 0.875rem;
+    margin-inline: auto;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primaryAction,
+  .secondaryAction {
+    transition: none;
+  }
+}
