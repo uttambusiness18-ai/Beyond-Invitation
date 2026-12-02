@@ -16,6 +16,7 @@ import {
 import { applyResellerPricingToProducts } from "@/lib/reseller";
 import { PRODUCTS_PER_PAGE } from "@/lib/product-page";
 import { readStorefrontPage } from "@/lib/storefront-data";
+import { isPotliBagProduct } from "@/lib/product-quantity";
 
 export type CategorizedCatalogProduct = CatalogProduct & {
   itemCategory: string;
@@ -124,7 +125,10 @@ const readProductsByItemCategory = unstable_cache(
 
     return products.sort(compareWeddingCardProducts);
   },
-  ["products-by-item-category-v9-visibility", HIDDEN_STOREFRONT_SUBJECTS.join("|")],
+  [
+    "products-by-item-category-v9-visibility",
+    HIDDEN_STOREFRONT_SUBJECTS.join("|"),
+  ],
   { revalidate: 60, tags: ["catalogue"] },
 );
 
@@ -141,7 +145,11 @@ const readItemCategoryProductPage = unstable_cache(
   async (
     itemCategory: string,
     offset: number,
-  ): Promise<{ products: CatalogProduct[]; nextOffset: number | null; total: number }> => {
+  ): Promise<{
+    products: CatalogProduct[];
+    nextOffset: number | null;
+    total: number;
+  }> => {
     const optimized = await readStorefrontPage({
       p_item_category: itemCategory,
       p_offset: offset,
@@ -164,7 +172,11 @@ const readItemCategoryProductPage = unstable_cache(
       total: products.length,
     };
   },
-  ["itemCategoryProductPage-v3-visibility", String(PRODUCTS_PER_PAGE), HIDDEN_STOREFRONT_SUBJECTS.join("|")],
+  [
+    "itemCategoryProductPage-v3-visibility",
+    String(PRODUCTS_PER_PAGE),
+    HIDDEN_STOREFRONT_SUBJECTS.join("|"),
+  ],
   { revalidate: 60, tags: ["catalogue"] },
 );
 
@@ -172,7 +184,11 @@ const readItemCategoryProductPage = unstable_cache(
 export async function fetchItemCategoryProductPage(
   itemCategory: string,
   offset = 0,
-): Promise<{ products: CatalogProduct[]; nextOffset: number | null; total: number }> {
+): Promise<{
+  products: CatalogProduct[];
+  nextOffset: number | null;
+  total: number;
+}> {
   if (
     !Number.isSafeInteger(offset) ||
     offset < 0 ||
@@ -203,13 +219,17 @@ const readWeddingCardsWithCategories = unstable_cache(
       }))
       .filter(
         (product) =>
-          product.itemCategory === "Hindu Wedding Card" ||
-          product.itemCategory === "Wedding Card" ||
-          isWeddingCardProduct(product),
+          !isPotliBagProduct(product) &&
+          (product.itemCategory === "Hindu Wedding Card" ||
+            product.itemCategory === "Wedding Card" ||
+            isWeddingCardProduct(product)),
       )
       .sort(compareWeddingCardProducts);
   },
-  ["wedding-cards-with-item-categories-v7-visibility", HIDDEN_STOREFRONT_SUBJECTS.join("|")],
+  [
+    "wedding-cards-with-item-categories-v8-card-scope",
+    HIDDEN_STOREFRONT_SUBJECTS.join("|"),
+  ],
   { revalidate: 60, tags: ["catalogue"] },
 );
 

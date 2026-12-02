@@ -8,7 +8,10 @@ import { catalogProductName } from "@/lib/product-name";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { applyCatalogDetails } from "@/lib/catalog-pricing";
 import { PRODUCTS_PER_PAGE } from "@/lib/product-page";
-import { isPotliBagProduct, POTLI_BAG_MIN_ORDER_QUANTITY } from "@/lib/product-quantity";
+import {
+  isPotliBagProduct,
+  POTLI_BAG_MIN_ORDER_QUANTITY,
+} from "@/lib/product-quantity";
 import { readStorefrontPage, readStorefrontRows } from "@/lib/storefront-data";
 import {
   HIDDEN_STOREFRONT_SUBJECTS,
@@ -121,6 +124,7 @@ export const NON_WEDDING_SUBJECTS = [
   "Shagun Envelopes",
   "Wedding Box",
   "Rakhi",
+  "Potli Bags",
 ];
 
 export function isWeddingCardProduct(

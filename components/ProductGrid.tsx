@@ -8,15 +8,27 @@ import { PRODUCTS_PER_PAGE, type ProductPage } from "@/lib/product-page";
 import { scrollToProductList } from "@/lib/pagination";
 import ProductPagination from "@/components/ProductPagination";
 import ProductCard from "./ProductCard";
+import styles from "./ProductListing.module.css";
 
 interface ProductGridProps {
   products: Product[];
   imageSizes?: string;
   priorityFirstImage?: boolean;
+  variant?: "default" | "listing";
 }
 
 /** A responsive grid of product cards. */
-export function ProductGrid({ products, imageSizes = "(min-width: 1800px) 419px, (min-width: 1024px) calc(25vw - 31px), (min-width: 768px) calc(33.333vw - 29.333px), (min-width: 640px) calc(50vw - 34px), calc(50vw - 22px)", priorityFirstImage = false }: ProductGridProps) {
+export function ProductGrid({
+  products,
+  imageSizes,
+  priorityFirstImage = false,
+  variant = "default",
+}: ProductGridProps) {
+  const sizes =
+    imageSizes ??
+    (variant === "listing"
+      ? "(min-width: 1560px) 352px, (min-width: 1024px) calc(25vw - 37.5px), (min-width: 768px) calc(33.333vw - 32px), (min-width: 640px) calc(50vw - 34px), calc(50vw - 22px)"
+      : "(min-width: 1800px) 419px, (min-width: 1024px) calc(25vw - 31px), (min-width: 768px) calc(33.333vw - 29.333px), (min-width: 640px) calc(50vw - 34px), calc(50vw - 22px)");
   if (products.length === 0) {
     return (
       <p className="py-10 text-center text-base text-ink-mid">
@@ -26,13 +38,20 @@ export function ProductGrid({ products, imageSizes = "(min-width: 1800px) 419px,
   }
 
   return (
-    <div className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">
+    <div
+      className={
+        variant === "listing"
+          ? styles.grid
+          : "grid min-w-0 grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4"
+      }
+    >
       {products.map((product, index) => (
         <ProductCard
           key={product.slug}
           product={product}
-          imageSizes={imageSizes}
+          imageSizes={sizes}
           priority={priorityFirstImage && index === 0}
+          variant={variant}
         />
       ))}
     </div>
@@ -65,7 +84,11 @@ export function ProductSection({
   viewAllHref,
   viewAllText = "View All",
 }: ProductSectionProps) {
-  const [page, setPage] = useState<ProductPage>({ products, nextOffset, total });
+  const [page, setPage] = useState<ProductPage>({
+    products,
+    nextOffset,
+    total,
+  });
   const [currentPage, setCurrentPage] = useState(1);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -99,7 +122,9 @@ export function ProductSection({
 
   const displayedProducts = useMemo(() => {
     const visibleProducts = pricedOnly
-      ? page.products.filter((product) => Number.isFinite(product.price) && product.price > 0)
+      ? page.products.filter(
+          (product) => Number.isFinite(product.price) && product.price > 0,
+        )
       : page.products;
     if (!sale) return visibleProducts;
     return visibleProducts.map((product) => {
@@ -135,10 +160,13 @@ export function ProductSection({
         const result: ProductPage = await response.json();
         if (
           !Array.isArray(result.products) ||
-          !Number.isSafeInteger(result.total) || result.total < 0 ||
+          !Number.isSafeInteger(result.total) ||
+          result.total < 0 ||
           (result.nextOffset !== null &&
-            (!Number.isSafeInteger(result.nextOffset) || result.nextOffset <= offset))
-        ) throw new Error("Invalid product page");
+            (!Number.isSafeInteger(result.nextOffset) ||
+              result.nextOffset <= offset))
+        )
+          throw new Error("Invalid product page");
         return result;
       };
       let result = await fetchPage(targetPage);
@@ -148,8 +176,11 @@ export function ProductSection({
         targetPage = lastPage;
         result = await fetchPage(targetPage);
       }
-      if (controller.signal.aborted || requestRef.current !== controller) return;
-      if (targetPage > Math.max(1, Math.ceil(result.total / PRODUCTS_PER_PAGE))) {
+      if (controller.signal.aborted || requestRef.current !== controller)
+        return;
+      if (
+        targetPage > Math.max(1, Math.ceil(result.total / PRODUCTS_PER_PAGE))
+      ) {
         throw new Error("Product catalogue changed while loading the page");
       }
       scrollAfterLoad.current = true;
@@ -169,10 +200,13 @@ export function ProductSection({
   }
 
   return (
-    <section
-      className="bg-white py-14 md:py-20"
-    >
-      <div ref={listRef} tabIndex={-1} aria-busy={loading} className="mx-auto max-w-[1800px] scroll-mt-28 px-4 outline-none sm:px-6 lg:px-8">
+    <section className="bg-white py-14 md:py-20">
+      <div
+        ref={listRef}
+        tabIndex={-1}
+        aria-busy={loading}
+        className="mx-auto max-w-[1800px] scroll-mt-28 px-4 outline-none sm:px-6 lg:px-8"
+      >
         <div className="mb-8 flex flex-col gap-4 md:mb-10 md:flex-row md:items-end md:justify-between">
           <div>
             <p className="mb-2 text-sm font-semibold uppercase tracking-[0.1em] text-gold-ink">
@@ -199,9 +233,17 @@ export function ProductSection({
         {error && (
           <div role="alert" className="mt-4 text-center text-base text-maroon">
             <p>{error}</p>
-            <button type="button" disabled={loading} className="mt-2 font-semibold underline underline-offset-4" onClick={() => {
-              if (failedPageRef.current !== null) void goToPage(failedPageRef.current);
-            }}>Try again</button>
+            <button
+              type="button"
+              disabled={loading}
+              className="mt-2 font-semibold underline underline-offset-4"
+              onClick={() => {
+                if (failedPageRef.current !== null)
+                  void goToPage(failedPageRef.current);
+              }}
+            >
+              Try again
+            </button>
           </div>
         )}
         <p role="status" className="sr-only">
@@ -211,7 +253,15 @@ export function ProductSection({
         </p>
 
         <div className="mt-8 flex flex-col items-center justify-center gap-4 sm:flex-row">
-          <ProductPagination currentPage={currentPage} totalPages={totalPages} disabled={loading} label={`${title} pagination`} onPageChange={(number) => { void goToPage(number); }} />
+          <ProductPagination
+            currentPage={currentPage}
+            totalPages={totalPages}
+            disabled={loading}
+            label={`${title} pagination`}
+            onPageChange={(number) => {
+              void goToPage(number);
+            }}
+          />
 
           {viewAllHref && (
             <Link

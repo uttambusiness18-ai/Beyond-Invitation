@@ -1,0 +1,126 @@
+.buyBox {
+  min-width: 0;
+  color: #141b24;
+}
+
+.purchaseRow {
+  display: grid;
+  grid-template-columns: 130px minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+}
+
+.quantity {
+  display: grid;
+  grid-template-columns: 36px minmax(0, 1fr) 36px;
+  align-items: center;
+}
+
+.quantityButton {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: #f2f2f2;
+  color: #555;
+  font-size: 18px;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 160ms ease;
+}
+
+.quantityButton:hover:not(:disabled) {
+  background: #e6e6e6;
+}
+.quantityButton:disabled {
+  color: #999;
+  cursor: not-allowed;
+}
+
+.quantityValue {
+  color: #555;
+  font-size: 13px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.addToCart,
+.buyNow,
+.enquiry {
+  display: flex;
+  width: 100%;
+  min-height: 50px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid #222;
+  border-radius: 0;
+  padding: 12px;
+  background: #fff;
+  color: #141b24;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: 0.22em;
+  text-align: center;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition:
+    background-color 160ms ease,
+    color 160ms ease;
+}
+
+.addToCart:hover,
+.enquiry:hover {
+  background: #f5f5f5;
+}
+
+.buyNow {
+  margin-top: 20px;
+  border-color: #8b0000;
+  background: #8b0000;
+  color: #fff;
+  font-weight: 600;
+}
+
+.buyNow:hover {
+  border-color: #700000;
+  background: #700000;
+}
+.wishlist {
+  margin-top: 18px;
+}
+.enquiryHelp {
+  margin-top: 12px;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.quantityButton:focus-visible,
+.addToCart:focus-visible,
+.buyNow:focus-visible,
+.enquiry:focus-visible {
+  outline: 2px solid #7b1c2e;
+  outline-offset: 3px;
+}
+
+@media (max-width: 399px) {
+  .purchaseRow {
+    grid-template-columns: 114px minmax(0, 1fr);
+    gap: 8px;
+  }
+  .addToCart {
+    padding-inline: 8px;
+    letter-spacing: 0.12em;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .quantityButton,
+  .addToCart,
+  .buyNow,
+  .enquiry {
+    transition: none;
+  }
+}

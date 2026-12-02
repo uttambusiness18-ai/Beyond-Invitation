@@ -6,6 +6,7 @@ import type { Product } from "@/types";
 import Link from "@/components/NavigationLink";
 import ProductImage from "@/components/ProductImage";
 import { productImageAlt } from "@/lib/product-name";
+import styles from "./ProductListing.module.css";
 
 interface CardPhotosProps {
   product: Product;
@@ -16,6 +17,7 @@ interface CardPhotosProps {
   priority: boolean;
   discount: number;
   placeholderLabel: string;
+  variant?: "default" | "listing";
 }
 
 export default function ProductCardPhotos({
@@ -27,6 +29,7 @@ export default function ProductCardPhotos({
   priority,
   discount,
   placeholderLabel,
+  variant = "default",
 }: CardPhotosProps) {
   const [failed, setFailed] = useState(false);
   const hasImage = Boolean(src && !failed);
@@ -36,7 +39,7 @@ export default function ProductCardPhotos({
       <Link
         href={`/products/${product.slug}`}
         aria-label={`View ${title}`}
-        className="product-card-image relative flex aspect-square w-full items-center justify-center overflow-hidden focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-carbon"
+        className={`product-card-image relative flex aspect-square w-full items-center justify-center overflow-hidden focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-carbon ${variant === "listing" ? styles.cardImage : ""}`}
       >
         {hasImage ? (
           <ProductImage
@@ -63,7 +66,9 @@ export default function ProductCardPhotos({
       </Link>
 
       {discount > 0 && (
-        <span className="pointer-events-none absolute left-2.5 top-2.5 z-10 bg-[#b91c0c] px-3 py-1 text-xs font-semibold leading-normal text-white">
+        <span
+          className={`pointer-events-none absolute left-2.5 top-2.5 z-10 text-white ${variant === "listing" ? styles.saleBadge : "bg-[#b91c0c] px-3 py-1 text-xs font-semibold leading-normal"}`}
+        >
           −{discount}%
         </span>
       )}

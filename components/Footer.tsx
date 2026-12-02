@@ -2,6 +2,7 @@ import Link from "@/components/NavigationLink";
 import { BRAND, TAGLINE } from "./siteConfig";
 import { CookiePreferencesButton } from "./CookiesConsent";
 import { CONTACT } from "@/lib/site-config";
+import FooterBottom from "./FooterBottom";
 
 const footerColumns = [
   {
@@ -78,8 +79,6 @@ const socials = [
 ];
 
 export default function Footer() {
-  const year = new Date().getFullYear();
-
   return (
     <footer className="relative overflow-hidden bg-carbon text-white">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(255,255,255,0.08),transparent_34%),linear-gradient(135deg,rgba(255,255,255,0.04),transparent_45%)]" />
@@ -150,19 +149,8 @@ export default function Footer() {
             </div>
           ))}
         </div>
-
-        <div className="mt-14 border-t border-white/10 pt-6">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm leading-relaxed text-white/90">
-              &copy; {year} {BRAND}. All rights reserved.
-            </p>
-
-            <p className="text-sm font-medium leading-relaxed text-[#f0d99b]">
-              Crafted with elegance for every celebration.
-            </p>
-          </div>
-        </div>
       </div>
+      <FooterBottom />
     </footer>
   );
 }

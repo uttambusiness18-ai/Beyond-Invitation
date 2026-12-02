@@ -15,11 +15,15 @@ import HeroVideo from "@/components/HeroVideo";
 import HomeProducts, {
   HomeProductsSkeleton,
 } from "@/components/home/HomeProducts";
-import Catalogue from "@/components/home/Catalogue";
+import Catalogue, { CatalogueSkeleton } from "@/components/home/Catalogue";
 import KindWords from "@/components/KindWords";
 import HomeTextAnimation from "@/components/HomeTextAnimation";
 import WeddingBoxesEditorial from "@/components/WeddingBoxesEditorial";
 import CustomerReviewVideo from "@/components/CustomerReviwVideo";
+import PotliBags, { PotliBagsSkeleton } from "@/components/home/PotliBags";
+import LatestStories, {
+  LatestStoriesSkeleton,
+} from "@/components/home/LatestStories";
 
 export const dynamic = "force-dynamic";
 
@@ -43,6 +47,12 @@ export default async function HomePage() {
 
         <CelebrationGrid categories={categories} />
 
+        <div data-no-text-motion>
+          <Suspense fallback={<PotliBagsSkeleton />}>
+            <PotliBags />
+          </Suspense>
+        </div>
+
         {/* Stream the catalogue independently of the hero and editorial content.
             Keep streamed headings out of the one-time page animation scan. */}
         <div data-no-text-motion>
@@ -55,7 +65,17 @@ export default async function HomePage() {
 
         <OurShowroom />
 
-        <Catalogue />
+        <div data-no-text-motion>
+          <Suspense fallback={<CatalogueSkeleton />}>
+            <Catalogue />
+          </Suspense>
+        </div>
+
+        <div data-no-text-motion>
+          <Suspense fallback={<LatestStoriesSkeleton />}>
+            <LatestStories />
+          </Suspense>
+        </div>
 
         <KindWords />
 

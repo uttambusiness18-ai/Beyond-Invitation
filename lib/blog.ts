@@ -53,6 +53,14 @@ export function blogSlug(value: string) {
     .replace(/-$/, "");
 }
 
+export function blogCategoryPath(category: BlogCategory) {
+  return `/blog/category/${blogSlug(category)}`;
+}
+
+export function blogCategoryFromSlug(slug: string): BlogCategory | undefined {
+  return BLOG_CATEGORIES.find((category) => blogSlug(category) === slug);
+}
+
 /** Images can be local assets or HTTPS links; never executable/data URLs. */
 export function safeBlogImage(value: string): boolean {
   if (!value || /[\s\\<>\u0000-\u001f]/.test(value)) return false;

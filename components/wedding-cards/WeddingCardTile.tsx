@@ -30,12 +30,13 @@ export default function WeddingCardTile({
   return (
     <div data-card={product.slug} data-flip-id={product.slug} className="h-full min-w-0">
       <ProductCard
+        variant="listing"
         product={cardProduct}
         categoryLabel={product.itemGroup}
         priority={priority}
         imageAlt={product.imageAlt}
         placeholderLabel="Photo on request"
-        imageSizes="(min-width:1800px) 363px, (min-width:1024px) calc(25vw - 87px), (min-width:768px) calc(33.333vw - 29.333px), (min-width:640px) calc(50vw - 34px), calc(50vw - 22px)"
+        imageSizes="(min-width: 1560px) 352px, (min-width: 1024px) calc(25vw - 37.5px), (min-width: 768px) calc(33.333vw - 32px), (min-width: 640px) calc(50vw - 31px), calc(50vw - 22px)"
       />
     </div>
   );

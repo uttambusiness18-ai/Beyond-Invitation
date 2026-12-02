@@ -1,0 +1,375 @@
+.container {
+  width: 100%;
+  max-width: 1560px;
+  margin-inline: auto;
+  padding: 28px 16px 64px;
+}
+
+.header {
+  margin-bottom: 28px;
+}
+.title {
+  color: #191919;
+  font-size: 1.75rem;
+  font-weight: 400;
+  line-height: 1.25;
+}
+.intro {
+  max-width: 800px;
+  margin-top: 10px;
+  color: #666;
+  font-size: 1rem;
+  line-height: 1.7;
+}
+.breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+  color: #737373;
+  font-size: 0.875rem;
+}
+.breadcrumb a:hover {
+  color: #900000;
+}
+.results {
+  min-width: 0;
+  scroll-margin-top: 112px;
+  outline: none;
+}
+
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 44px;
+}
+.controls {
+  display: flex;
+  min-width: 0;
+}
+.filterButton {
+  display: inline-flex;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  height: 42px;
+  padding: 0 20px;
+  border: 1px solid #900000;
+  background: #900000;
+  color: white;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.filterButton:hover {
+  background: #730000;
+}
+.filterButton:focus-visible,
+.sort select:focus-visible {
+  outline: 2px solid #900000;
+  outline-offset: 3px;
+}
+.filterButton svg {
+  width: 13px;
+  height: 13px;
+}
+.activeDot {
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: white;
+}
+.sort {
+  position: relative;
+  width: 200px;
+  min-width: 0;
+}
+.sort select {
+  display: block;
+  width: 100%;
+  height: 42px;
+  appearance: none;
+  border: 1px solid #262626;
+  border-left: 0;
+  border-radius: 0;
+  background: white;
+  padding: 0 38px 0 20px;
+  color: #171717;
+  font-size: 0.75rem;
+  font-weight: 400;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.sort option {
+  font-size: 0.875rem;
+  letter-spacing: normal;
+  text-transform: none;
+}
+.sort svg {
+  position: absolute;
+  top: 50%;
+  right: 14px;
+  width: 14px;
+  height: 14px;
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+.count {
+  flex-shrink: 0;
+  color: #737373;
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0.025em;
+  font-variant-numeric: tabular-nums;
+}
+.grid {
+  display: grid;
+  min-width: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 12px;
+  row-gap: 36px;
+}
+.card {
+  align-self: start;
+}
+.cardTitle {
+  color: #10141b;
+  font-size: 1rem;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.045em;
+}
+.cardImage {
+  background: #f4f4f4;
+}
+.saleBadge {
+  min-width: 43px;
+  padding: 4px 8px;
+  background: #e52410;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 15px;
+  text-align: center;
+}
+.price {
+  color: #e52410;
+  font-size: 1rem;
+  font-weight: 400;
+  letter-spacing: 0.055em;
+  line-height: 1.5;
+}
+.oldPrice {
+  position: relative;
+  color: #666;
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0.025em;
+  text-decoration: none;
+}
+.oldPrice::after {
+  position: absolute;
+  top: 50%;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: #e52410;
+  transform: rotate(-12deg);
+  content: "";
+}
+.pagination {
+  margin-top: 48px;
+  text-align: center;
+  color: #737373;
+  font-size: 0.875rem;
+}
+.empty {
+  border: 1px solid #e8e8e8;
+  padding: 48px 24px;
+  text-align: center;
+}
+.empty h2 {
+  color: #191919;
+  font-size: 1.5rem;
+  font-weight: 400;
+}
+.empty p {
+  margin: 12px auto 0;
+  max-width: 560px;
+  color: #666;
+  line-height: 1.7;
+}
+.filterOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  background: rgb(0 0 0 / 35%);
+}
+.filterPanel {
+  position: absolute;
+  inset-block: 0;
+  left: 0;
+  width: min(100%, 360px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: white;
+  box-shadow: 10px 0 50px rgb(0 0 0 / 10%);
+}
+.filterDialog {
+  padding: 24px;
+  padding-bottom: max(24px, env(safe-area-inset-bottom));
+  outline: none;
+}
+.filterHeading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e8e8e8;
+}
+.filterHeading h2 {
+  color: #191919;
+  font-size: 1.25rem;
+  font-weight: 400;
+}
+.closeButton {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  color: #191919;
+}
+.closeButton:hover {
+  background: #f4f4f4;
+}
+.priceOptions {
+  display: grid;
+  gap: 4px;
+}
+.priceOptions legend {
+  margin-bottom: 12px;
+  color: #191919;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.priceOption {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  color: #555;
+  cursor: pointer;
+}
+.priceOption input {
+  accent-color: #900000;
+  width: 16px;
+  height: 16px;
+}
+.filterActions {
+  display: grid;
+  gap: 16px;
+  margin-top: 32px;
+}
+.showProducts {
+  min-height: 44px;
+  padding: 10px 20px;
+  background: #900000;
+  color: white;
+}
+.showProducts:hover {
+  background: #730000;
+}
+.clearFilters {
+  color: #666;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.appliedFilters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+  margin: -20px 0 28px;
+  color: #666;
+  font-size: 0.875rem;
+}
+
+@media (min-width: 640px) {
+  .container {
+    padding-inline: 24px;
+  }
+  .grid {
+    column-gap: 20px;
+    row-gap: 48px;
+  }
+  .title {
+    font-size: 2rem;
+  }
+}
+@media (min-width: 768px) {
+  .grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    column-gap: 24px;
+  }
+}
+@media (min-width: 1024px) {
+  .container {
+    padding-inline: 30px;
+  }
+  .grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    column-gap: 30px;
+    row-gap: 60px;
+  }
+  .cardTitle {
+    font-size: 1.0625rem;
+  }
+}
+@media (max-width: 639px) {
+  .toolbar {
+    align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 14px;
+    margin-bottom: 28px;
+  }
+  .controls {
+    width: 100%;
+  }
+  .filterButton {
+    height: 44px;
+    padding-inline: 18px;
+  }
+  .sort {
+    flex: 1;
+    width: auto;
+  }
+  .sort select {
+    height: 44px;
+    font-size: 1rem;
+    letter-spacing: 0.06em;
+  }
+  .count {
+    width: 100%;
+  }
+  .cardTitle {
+    font-size: 0.9375rem;
+    letter-spacing: 0.02em;
+  }
+  .price {
+    font-size: 0.9375rem;
+    letter-spacing: 0.02em;
+  }
+  .oldPrice {
+    font-size: 0.8125rem;
+  }
+  .appliedFilters {
+    margin-top: -12px;
+  }
+}

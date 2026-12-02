@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, CircleAlert, Inbox, LayoutGrid, LoaderCircle, Mail, MessageSquare, Network, Package, RefreshCw, Search } from "lucide-react";
 import type { ContactEnquiry } from "@/lib/contact-enquiry-types";
+import { DESIGN_CONSULTATION_REQUIREMENT } from "@/lib/design-consultation";
 import workspace from "./ItemDashboard.module.css";
 import shared from "./OrderShipping.module.css";
 import styles from "./ContactEnquiriesDashboard.module.css";
@@ -67,12 +68,13 @@ function EnquiriesShell({ children }: { children: ReactNode }) {
 }
 
 function EnquiryDetails({ enquiry }: { enquiry: ContactEnquiry }) {
+  const isConsultation = enquiry.requirement === DESIGN_CONSULTATION_REQUIREMENT;
   const phone = enquiry.mobile.replace(/[\s()-]/g, "");
   const phoneHref = /^[6-9]\d{9}$/.test(phone) ? `tel:+91${phone}` : /^\+?\d{7,15}$/.test(phone) ? `tel:${phone}` : null;
   const emailHref = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(enquiry.email) ? `mailto:${encodeURIComponent(enquiry.email)}` : null;
   return <section className={shared.detail} aria-label="Selected enquiry details">
     <div className={shared.detailHeading}>
-      <div><span className={shared.eyebrow}>CONTACT FORM SUBMISSION</span><h2>{enquiry.name}</h2></div>
+      <div><span className={shared.eyebrow}>{isConsultation ? "DESIGN CONSULTATION REQUEST" : "CONTACT FORM SUBMISSION"}</span><h2>{enquiry.name}</h2></div>
       <span className={`${shared.badge} ${shared.neutral}`}>{requirementLabel(enquiry.requirement)}</span>
     </div>
     <dl className={`${shared.orderMeta} ${styles.metadata}`}>
@@ -83,16 +85,16 @@ function EnquiryDetails({ enquiry }: { enquiry: ContactEnquiry }) {
       <div><dt>Source</dt><dd>{enquiry.source || NOT_PROVIDED}</dd></div>
       <div><dt>Enquiry ID</dt><dd>{enquiry.id}</dd></div>
     </dl>
-    <dl className={`${shared.orderMeta} ${styles.metadata}`}>
+    {!isConsultation && <dl className={`${shared.orderMeta} ${styles.metadata}`}>
       <div><dt>Requirement</dt><dd>{requirementLabel(enquiry.requirement) || NOT_PROVIDED}</dd></div>
       <div><dt>Card type / sub-requirement</dt><dd>{enquiry.subRequirement || NOT_PROVIDED}</dd></div>
       <div><dt>Quantity</dt><dd>{enquiry.quantity === null ? NOT_PROVIDED : enquiry.quantity.toLocaleString("en-IN")}</dd></div>
       <div><dt>Event date</dt><dd>{enquiry.eventDate ? <time dateTime={enquiry.eventDate}>{eventDate(enquiry.eventDate)}</time> : NOT_PROVIDED}</dd></div>
       <div><dt>Budget per piece</dt><dd>{amount(enquiry.budgetPerUnit)}</dd></div>
       <div><dt>Total budget</dt><dd>{amount(enquiry.totalBudget)}</dd></div>
-    </dl>
+    </dl>}
     <div className={styles.messageSection}>
-      <h3>Message and design details</h3>
+      <h3>{isConsultation ? "Consultation and product details" : "Message and design details"}</h3>
       <p className={styles.message}>{enquiry.message || NOT_PROVIDED}</p>
     </div>
   </section>;
@@ -149,7 +151,11 @@ export default function ContactEnquiriesDashboard() {
   }, []);
 
   useEffect(() => { void load(); return () => { active.current?.abort(); active.current = null; }; }, [load]);
-  const requirements = useMemo(() => Array.from(new Set(enquiries.map((enquiry) => enquiry.requirement))).sort(), [enquiries]);
+  const requirements = useMemo(() => Array.from(new Set([
+    DESIGN_CONSULTATION_REQUIREMENT,
+    ...enquiries.map((enquiry) => enquiry.requirement),
+  ])).sort(), [enquiries]);
+  const consultationCount = enquiries.filter((enquiry) => enquiry.requirement === DESIGN_CONSULTATION_REQUIREMENT).length;
   const filtered = useMemo(() => {
     const needle = search.trim().toLowerCase();
     return enquiries.filter((enquiry) => (requirement === "all" || enquiry.requirement === requirement) &&
@@ -160,25 +166,25 @@ export default function ContactEnquiriesDashboard() {
 
   return <EnquiriesShell>
     <div className={shared.heading}>
-      <div><span className={shared.eyebrow}>CUSTOMER ENQUIRIES</span><h1>Contact enquiries</h1><p>Review contact form submissions and every detail shared by your customers.</p></div>
+      <div><span className={shared.eyebrow}>CUSTOMER ENQUIRIES</span><h1>Contact enquiries</h1><p>Review contact enquiries and design consultation callback requests, including customer notes and product details.</p></div>
       <button type="button" className={shared.secondary} disabled={loading} onClick={() => void load()}><RefreshCw size={17} aria-hidden="true" className={loading ? shared.spin : undefined} />Refresh</button>
     </div>
     {error && <div className={shared.error} role="alert"><CircleAlert size={18} aria-hidden="true" /><span>{error}{enquiries.length > 0 && <small className={styles.stale}>Showing previously loaded enquiries.</small>}</span><button type="button" disabled={loading} onClick={() => void load()}>Retry</button></div>}
     <>
       <div className={shared.stats}>
         <div><span>Enquiries loaded</span><strong>{enquiries.length}</strong></div>
-        <div><span>With an event date</span><strong>{enquiries.filter((enquiry) => enquiry.eventDate).length}</strong></div>
-        <div><span>With a budget</span><strong>{enquiries.filter((enquiry) => enquiry.budgetPerUnit !== null || enquiry.totalBudget !== null).length}</strong></div>
+        <div><span>Contact enquiries</span><strong>{enquiries.length - consultationCount}</strong></div>
+        <div><span>Design consultations</span><strong>{consultationCount}</strong></div>
       </div>
       <div className={shared.toolbar}>
-        <label className={shared.search}><Search size={18} aria-hidden="true" /><input aria-label="Search loaded contact enquiries" placeholder="Search by name, mobile, email or message" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
-        <label className={shared.modeFilter}>Requirement<select value={requirement} onChange={(event) => setRequirement(event.target.value)}><option value="all">All requirements</option>{requirements.map((value) => <option key={value} value={value}>{requirementLabel(value)}</option>)}</select></label>
+        <label className={shared.search}><Search size={18} aria-hidden="true" /><input aria-label="Search loaded enquiries" placeholder="Search by name, mobile, email or message" value={search} onChange={(event) => setSearch(event.target.value)} /></label>
+        <label className={shared.modeFilter}>Enquiry type<select value={requirement} onChange={(event) => setRequirement(event.target.value)}><option value="all">All enquiries</option>{requirements.map((value) => <option key={value} value={value}>{requirementLabel(value)}</option>)}</select></label>
       </div>
       <p className={styles.filterHint}>Newest submissions appear first. Search, filters and counts apply to loaded enquiries; load more to review older submissions.</p>
       {loading && !enquiries.length ? <div className={shared.empty} role="status"><LoaderCircle size={25} className={shared.spin} aria-hidden="true" /><p>Loading contact enquiries…</p></div>
-        : !enquiries.length ? <div className={shared.empty}><Inbox size={30} aria-hidden="true" /><h2>{error ? "Enquiries are unavailable" : "No contact enquiries yet"}</h2><p>{error ? "Retry to check for customer enquiries." : "New submissions from the contact page will appear here."}</p></div>
+        : !enquiries.length ? <div className={shared.empty}><Inbox size={30} aria-hidden="true" /><h2>{error ? "Enquiries are unavailable" : "No enquiries yet"}</h2><p>{error ? "Retry to check for customer enquiries." : "Contact form submissions and product consultation requests will appear here."}</p></div>
           : <div className={shared.columns}>
-            <section className={shared.orderList} aria-label="Contact enquiry list" aria-busy={loading}>
+            <section className={shared.orderList} aria-label="Customer enquiry list" aria-busy={loading}>
               {!filtered.length && <p className={shared.noResults}>No loaded enquiries match these filters.</p>}
               {filtered.map((enquiry) => <button type="button" key={enquiry.id} aria-pressed={selected?.id === enquiry.id}
                 onClick={() => setSelectedId(enquiry.id)} className={`${shared.orderCard} ${selected?.id === enquiry.id ? shared.selected : ""}`}>

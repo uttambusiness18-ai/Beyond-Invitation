@@ -11,7 +11,10 @@ import {
 import type { Product } from "@/types";
 import { discountPercent } from "@/types";
 import { formatProductName } from "@/lib/product-name";
-import { getProductQuantityRules, isPotliBagProduct } from "@/lib/product-quantity";
+import {
+  getProductQuantityRules,
+  isPotliBagProduct,
+} from "@/lib/product-quantity";
 import { BRAND } from "@/components/siteConfig";
 import { BRAND_NAME, getSiteUrl } from "@/lib/site-config";
 import { getPublicProductImageUrls } from "@/lib/seo-images";
@@ -19,8 +22,13 @@ import { getBusinessIdentity } from "@/lib/business-schema";
 import { ProductGrid } from "@/components/ProductGrid";
 import ProductGallery from "@/components/ProductGallery";
 import ProductBuyBox from "@/components/ProductBuyBox";
-import WishlistButton from "@/components/WishlistButton";
 import ProductPrice from "@/components/ProductPrice";
+import ProductFaq from "@/components/ProductFaq";
+import ProductInfoTabs from "@/components/ProductInfoTabs";
+import ProductStoreLocation from "@/components/ProductStoreLocation";
+import ProductConsultation from "@/components/ProductConsultation";
+import { mergeProductFaqs, type ProductFaqItem } from "@/lib/product-faqs";
+import { faqItems } from "@/lib/faq";
 
 interface PageProps {
   params: Promise<{ slug: string }>;
@@ -123,10 +131,9 @@ function buildSeoDescription(product: ProductLike) {
     subject ? ` for ${subject} ceremonies` : ""
   } with customisation, quality material, and pan-India delivery.`;
 
-  const priceLine =
-    hasProductPrice(product)
-      ? ` Price starts at ₹${product.price.toLocaleString("en-IN")}.`
-      : "";
+  const priceLine = hasProductPrice(product)
+    ? ` Price starts at ₹${product.price.toLocaleString("en-IN")}.`
+    : "";
 
   return truncate(
     cleanDescription
@@ -367,39 +374,38 @@ function buildProductJsonLd(product: ProductLike) {
     category: categoryLabel,
     material: product.material ? stripHtml(product.material) : undefined,
     additionalProperty,
-    offers:
-      hasProductPrice(product)
-        ? {
-            "@type": "Offer",
-            "@id": `${productUrl}#offer`,
-            url: productUrl,
+    offers: hasProductPrice(product)
+      ? {
+          "@type": "Offer",
+          "@id": `${productUrl}#offer`,
+          url: productUrl,
+          priceCurrency: "INR",
+          price: product.price,
+          description: isPotliBagProduct({ subject })
+            ? "Price per piece, inclusive of taxes."
+            : "Price per piece, inclusive of taxes. Printing charges are additional.",
+          eligibleQuantity: {
+            "@type": "QuantitativeValue",
+            minValue: quantityRules.minimum,
+            unitCode: "C62",
+            unitText: "pieces",
+          },
+          priceSpecification: {
+            "@type": "UnitPriceSpecification",
             priceCurrency: "INR",
             price: product.price,
-            description: isPotliBagProduct({ subject })
-              ? "Price per piece, inclusive of taxes."
-              : "Price per piece, inclusive of taxes. Printing charges are additional.",
-            eligibleQuantity: {
+            valueAddedTaxIncluded: true,
+            referenceQuantity: {
               "@type": "QuantitativeValue",
-              minValue: quantityRules.minimum,
+              value: 1,
               unitCode: "C62",
-              unitText: "pieces",
+              unitText: "piece",
             },
-            priceSpecification: {
-              "@type": "UnitPriceSpecification",
-              priceCurrency: "INR",
-              price: product.price,
-              valueAddedTaxIncluded: true,
-              referenceQuantity: {
-                "@type": "QuantitativeValue",
-                value: 1,
-                unitCode: "C62",
-                unitText: "piece",
-              },
-            },
-            itemCondition: "https://schema.org/NewCondition",
-            seller: getBusinessIdentity(),
-          }
-        : undefined,
+          },
+          itemCondition: "https://schema.org/NewCondition",
+          seller: getBusinessIdentity(),
+        }
+      : undefined,
   };
 }
 
@@ -449,46 +455,48 @@ function buildWebPageJsonLd(product: ProductLike) {
       name: BRAND,
       url: getSiteUrl(),
     },
-    ...(image ? { primaryImageOfPage: { "@type": "ImageObject", url: image } } : {}),
-    ...(hasProductPrice(product) ? { mainEntity: { "@id": `${productUrl}#product` } } : {}),
+    ...(image
+      ? { primaryImageOfPage: { "@type": "ImageObject", url: image } }
+      : {}),
+    ...(hasProductPrice(product)
+      ? { mainEntity: { "@id": `${productUrl}#product` } }
+      : {}),
   };
 }
 
-function buildFaqJsonLd(product: ProductLike) {
+function buildProductFaqs(product: ProductLike) {
   const categoryLabel = titleCase(product.category).toLowerCase();
   const showPrinting = !isPotliBagProduct({ subject: getSubject(product) });
 
+  return mergeProductFaqs([
+    ...(showPrinting
+      ? [
+          {
+            question: `Is printing included with this ${categoryLabel} invitation card?`,
+            answer:
+              "Printing charges are not included in the listed product price. Printing cost depends on impressions, printing type, foil work, and card requirements.",
+          },
+        ]
+      : []),
+    {
+      question: "Can this product be customised?",
+      answer: product.customisation
+        ? stripHtml(product.customisation)
+        : "Customisation details depend on the selected design. Contact Beyond Invitation for exact customisation options.",
+    },
+    ...faqItems.filter(({ id }) => id === "returns-refunds"),
+  ]);
+}
+
+function buildFaqJsonLd(items: readonly ProductFaqItem[]) {
   return {
     "@context": "https://schema.org",
     "@type": "FAQPage",
-    mainEntity: [
-      ...(showPrinting ? [{
-        "@type": "Question",
-        name: `Is printing included with this ${categoryLabel} invitation card?`,
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "Printing charges are not included in the listed product price. Printing cost depends on impressions, printing type, foil work, and card requirements.",
-        },
-      }] : []),
-      {
-        "@type": "Question",
-        name: "Can this product be customised?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: product.customisation
-            ? stripHtml(product.customisation)
-            : "Customisation details depend on the selected card. Contact Beyond Invitation for exact customisation options.",
-        },
-      },
-      {
-        "@type": "Question",
-        name: "What is the return policy?",
-        acceptedAnswer: {
-          "@type": "Answer",
-          text: "Returns are not accepted unless there is an error from Beyond Invitation.",
-        },
-      },
-    ],
+    mainEntity: items.map(({ question, answer }) => ({
+      "@type": "Question",
+      name: question,
+      acceptedAnswer: { "@type": "Answer", text: answer },
+    })),
   };
 }
 
@@ -523,9 +531,9 @@ function JsonLdScript({ data }: { data: Record<string, unknown> | null }) {
 
 function SpecRow({ label, value }: { label: string; value: ReactNode }) {
   return (
-    <li className="grid gap-1 border-b border-gold/10 pb-2 last:border-b-0 min-[400px]:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] min-[400px]:gap-4">
-      <span className="min-w-0 break-words text-ink-mid">{label}</span>
-      <span className="min-w-0 break-words text-ink">{value}</span>
+    <li className="grid gap-1 border-b border-neutral-100 pb-2 last:border-b-0 min-[400px]:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)] min-[400px]:gap-4">
+      <span className="min-w-0 break-words text-neutral-600">{label}</span>
+      <span className="min-w-0 break-words text-neutral-900">{value}</span>
     </li>
   );
 }
@@ -534,30 +542,6 @@ function formatMeasurement(value: number, unit: "cm" | "g") {
   return `${value.toLocaleString("en-IN", {
     maximumFractionDigits: 2,
   })} ${unit}`;
-}
-
-function Accordion({
-  title,
-  children,
-}: {
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <details className="group rounded-2xl border border-gold/15 bg-white shadow-sm transition hover:border-gold/30">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 font-display text-lg font-semibold text-carbon marker:hidden sm:px-6 [&::-webkit-details-marker]:hidden">
-        <span>{title}</span>
-
-        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full border border-gold/25 text-gold transition-transform duration-200 group-open:rotate-45">
-          ＋
-        </span>
-      </summary>
-
-      <div className="border-t border-gold/10 px-5 py-5 sm:px-6">
-        {children}
-      </div>
-    </details>
-  );
 }
 
 export default async function ProductDetailPage({ params }: PageProps) {
@@ -610,7 +594,8 @@ export default async function ProductDetailPage({ params }: PageProps) {
   const productJsonLd = buildProductJsonLd(product);
   const breadcrumbJsonLd = buildBreadcrumbJsonLd(product);
   const webPageJsonLd = buildWebPageJsonLd(product);
-  const faqJsonLd = buildFaqJsonLd(product);
+  const faqs = buildProductFaqs(product);
+  const faqJsonLd = buildFaqJsonLd(faqs);
 
   return (
     <>
@@ -668,10 +653,6 @@ export default async function ProductDetailPage({ params }: PageProps) {
                   <h1 className="min-w-0 break-words font-display text-2xl font-semibold leading-[1.12] text-carbon sm:text-3xl lg:text-[2.25rem] 2xl:text-[2.5rem]">
                     {formatProductName(product.name, product.printName)}
                   </h1>
-                  <WishlistButton
-                    productSlug={product.slug}
-                    className="shrink-0"
-                  />
                 </div>
 
                 <div className="mt-4 flex flex-wrap items-center gap-3 text-sm text-ink-mid">
@@ -698,120 +679,155 @@ export default async function ProductDetailPage({ params }: PageProps) {
                 </p>
 
                 <p className="mt-3 text-sm leading-relaxed text-ink-mid">
-                  Product code: {getSku(product)}. Minimum order: {quantityRules.minimum} pieces,
-                  in increments of {quantityRules.step}.
+                  Product code: {getSku(product)}. Minimum order:{" "}
+                  {quantityRules.minimum} pieces, in increments of{" "}
+                  {quantityRules.step}.
                 </p>
 
+                <ProductInfoTabs
+                  key={product.slug}
+                  tabs={[
+                    {
+                      id: "description",
+                      label: "Description",
+                      content: product.description ? (
+                        hasHtml(product.description) ? (
+                          <div
+                            className="max-w-full space-y-3 overflow-hidden break-words [&_img]:max-w-full [&_li]:ml-4 [&_li]:list-disc [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto"
+                            dangerouslySetInnerHTML={{
+                              __html: product.description,
+                            }}
+                          />
+                        ) : (
+                          <p className="whitespace-pre-line break-words">
+                            {product.description}
+                          </p>
+                        )
+                      ) : (
+                        <p>{NOT_ENTERED}</p>
+                      ),
+                    },
+                    ...(showPrinting
+                      ? [
+                          {
+                            id: "printing",
+                            label: "Printing",
+                            content: (
+                              <p>
+                                Printing charges are not included in the listed
+                                price. The cost depends on the number of
+                                impressions, printing method (Screen, UV or
+                                Offset), optional gold foil work and the
+                                selected card. Contact our team to confirm the
+                                printing cost for your design.
+                              </p>
+                            ),
+                          },
+                        ]
+                      : []),
+                    {
+                      id: "dimensions",
+                      label: "Dimensions",
+                      content:
+                        dimensionRows.length > 0 ? (
+                          <ul className="space-y-2">
+                            {dimensionRows.map((row) => (
+                              <SpecRow
+                                key={row.label}
+                                label={row.label}
+                                value={formatMeasurement(row.value, row.unit)}
+                              />
+                            ))}
+                          </ul>
+                        ) : (
+                          <p>Coming soon</p>
+                        ),
+                    },
+                    {
+                      id: "returns",
+                      label: "Return Policy",
+                      content: (
+                        <div className="space-y-3">
+                          <p>
+                            {
+                              faqItems.find(
+                                ({ id }) => id === "returns-refunds",
+                              )?.answer
+                            }
+                          </p>
+                          <Link
+                            href="/refund-policy"
+                            className="underline underline-offset-4"
+                          >
+                            Read the full refund policy
+                          </Link>
+                        </div>
+                      ),
+                    },
+                    {
+                      id: "details",
+                      label: "Product Details",
+                      content: (
+                        <>
+                          <ul className="space-y-2">
+                            <SpecRow
+                              label="Category"
+                              value={
+                                <span className="capitalize">
+                                  {categoryLabel}
+                                </span>
+                              }
+                            />
+                            {subject && (
+                              <SpecRow label="Tradition" value={subject} />
+                            )}
+                            <SpecRow
+                              label="Customisation"
+                              value={productDetailValue(product.customisation)}
+                            />
+                            <SpecRow
+                              label="Material"
+                              value={productDetailValue(product.material)}
+                            />
+                            {product.includes && (
+                              <SpecRow
+                                label="Includes"
+                                value={stripHtml(product.includes)}
+                              />
+                            )}
+                          </ul>
+                          <p className="mt-4">
+                            Phone:{" "}
+                            <a
+                              href="tel:+917044815488"
+                              className="underline underline-offset-4"
+                            >
+                              +91 7044815488
+                            </a>
+                          </p>
+                        </>
+                      ),
+                    },
+                  ]}
+                />
                 <div className="mt-7">
                   <ProductBuyBox product={product} />
                 </div>
               </section>
-
-              {/* Description */}
-              <section className="mt-5 min-w-0 rounded-2xl border border-gold/15 bg-white p-4 shadow-sm sm:p-6">
-                <h2 className="font-display text-lg font-semibold text-carbon">
-                  Description
-                </h2>
-
-                <div className="mt-4 text-base leading-relaxed text-ink-mid">
-                  {product.description ? (
-                    hasHtml(product.description) ? (
-                      <div
-                        className="max-w-full space-y-3 overflow-hidden break-words [&_img]:max-w-full [&_li]:ml-4 [&_li]:list-disc [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto"
-                        dangerouslySetInnerHTML={{
-                          __html: product.description,
-                        }}
-                      />
-                    ) : (
-                      <p className="whitespace-pre-line break-words">
-                        {product.description}
-                      </p>
-                    )
-                  ) : (
-                    <p>{NOT_ENTERED}</p>
-                  )}
-                </div>
-              </section>
-
-              {/* Collapsible sections */}
-              <div className="mt-5 min-w-0 space-y-3">
-                {showPrinting && (
-                  <Accordion title="Printing">
-                    <p className="text-base leading-relaxed text-ink-mid">
-                      Printing charges is not included in the above price. The
-                      printing cost is dependent on variables like number of
-                      impressions, type of printing - Screen / UV / Offset, gold
-                      foil impression optional &amp; nature of cards. Please
-                      contact our customer care to know the printing cost of the
-                      card selected by you.
-                    </p>
-                  </Accordion>
-                )}
-
-                <Accordion title="Dimensions">
-                  {dimensionRows.length > 0 ? (
-                    <ul className="space-y-2 text-base text-ink-mid">
-                      {dimensionRows.map((row) => (
-                        <SpecRow
-                          key={row.label}
-                          label={row.label}
-                          value={formatMeasurement(row.value, row.unit)}
-                        />
-                      ))}
-                    </ul>
-                  ) : (
-                    <p className="text-base text-ink-mid">Coming soon</p>
-                  )}
-                </Accordion>
-
-                <Accordion title="Return Policy">
-                  <p className="text-base leading-relaxed text-ink-mid">
-                    We hope you love your order! However, we do not accept
-                    returns unless there is an error from our end.
-                  </p>
-                </Accordion>
-
-                <Accordion title="Product Details">
-                  <ul className="space-y-2 text-base text-ink-mid">
-                    <SpecRow
-                      label="Category"
-                      value={
-                        <span className="capitalize">{categoryLabel}</span>
-                      }
-                    />
-
-                    {subject && <SpecRow label="Tradition" value={subject} />}
-
-                    <SpecRow
-                      label="Customisation"
-                      value={productDetailValue(product.customisation)}
-                    />
-
-                    <SpecRow
-                      label="Material"
-                      value={productDetailValue(product.material)}
-                    />
-
-                    {product.includes && (
-                      <SpecRow label="Includes" value={stripHtml(product.includes)} />
-                    )}
-                  </ul>
-
-                  <p className="mt-4 text-base leading-relaxed text-ink-mid">
-                    <span className="font-medium text-carbon">Phone - </span>
-
-                    <a
-                      href="tel:+917044815488"
-                      className="font-semibold text-carbon underline decoration-gold/40 underline-offset-4 transition hover:text-carbon-dark"
-                    >
-                      +91 7044815488
-                    </a>
-                  </p>
-                </Accordion>
-              </div>
             </div>
           </div>
         </div>
+
+        <ProductStoreLocation />
+        <ProductConsultation
+          key={product.slug}
+          product={{
+            slug: product.slug,
+            name: formatProductName(product.name, product.printName),
+            designNo: getSku(product),
+            subject: subject || categoryLabel,
+          }}
+        />
 
         <div className="mx-auto max-w-[1800px] px-4 pb-12 sm:px-6 lg:px-8">
           {/* Related products use the wider collection grid. */}
@@ -819,6 +835,7 @@ export default async function ProductDetailPage({ params }: PageProps) {
             <RelatedProducts product={product} />
           </Suspense>
         </div>
+        <ProductFaq items={faqs} />
       </div>
     </>
   );

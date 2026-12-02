@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
 import FilterableProductGrid from "@/components/FilterableProductGrid";
+import ProductFaq from "@/components/ProductFaq";
+import styles from "@/components/ProductListing.module.css";
 import {
   catalogPagePath,
   loadCatalogPage,
@@ -51,30 +53,31 @@ export default async function PotliBagsPage({ searchParams }: PageProps) {
       <section
         id="collection"
         aria-labelledby="potli-bags-title"
-        className="mx-auto max-w-[1800px] px-4 pb-12 pt-6 sm:px-6 sm:pt-8 lg:px-8"
+        className={styles.container}
       >
-        <header className="mb-3 sm:mb-5">
+        <header className={styles.header}>
           <h1
             id="potli-bags-title"
-            className="text-[1.75rem] font-semibold leading-tight tracking-[-0.025em] text-maroon sm:text-[2rem]"
+            className={styles.title}
           >
             Potli Bags
           </h1>
         </header>
         {page.total === 0 ? (
-          <p className="py-12 text-center text-base text-ink-mid">
+          <p className={styles.empty}>
             No potli bags found. Please check back soon.
           </p>
         ) : (
           <FilterableProductGrid
-            layout="sidebar"
             initialPage={page}
             initialPageNumber={pageNumber}
             paginationPath={PAGE_PATH}
             scope={SCOPE}
+            priorityFirstImage
           />
         )}
       </section>
+      <ProductFaq />
     </main>
   );
 }

@@ -3,13 +3,20 @@ const path = require("node:path");
 const ts = require("typescript");
 const root = path.resolve(__dirname, "../..");
 
-// Each load gets an isolated module cache. Only server-only's build-time marker is stubbed.
+// Each load gets an isolated module cache; build-time markers and CSS modules are stubbed.
 function load(relativePath, mocks = {}) {
   const cache = new Map();
   function read(file) {
     if (cache.has(file)) return cache.get(file).exports;
     const module = { exports: {} };
     cache.set(file, module);
+    // CSS module class names are sufficient for server-rendered component tests.
+    if (file.endsWith(".module.css")) {
+      module.exports = new Proxy({}, {
+        get: (_target, key) => key === "__esModule" ? false : typeof key === "string" ? key : undefined,
+      });
+      return module.exports;
+    }
     const source = fs.readFileSync(file, "utf8");
     const compiled = ts.transpileModule(source, { compilerOptions: { module: ts.ModuleKind.CommonJS, target: ts.ScriptTarget.ES2022, esModuleInterop: true, jsx: ts.JsxEmit.ReactJSX } }).outputText;
     const localRequire = (name) => {

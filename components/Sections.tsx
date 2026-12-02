@@ -2,10 +2,12 @@ import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
-import { ProductSection } from "@/components/ProductGrid";
-import type { Category, Product } from "@/types";
+import type { Category } from "@/types";
 import { BUSINESS_ADDRESS_TEXT, CONTACT } from "@/lib/site-config";
-import { isStorefrontCollectionVisible, SHAGUN_ENVELOPES_ENABLED } from "@/lib/storefront-availability";
+import {
+  isStorefrontCollectionVisible,
+  SHAGUN_ENVELOPES_ENABLED,
+} from "@/lib/storefront-availability";
 
 /* ------------------------------------------------------------------ */
 /* Shared building blocks */
@@ -122,32 +124,38 @@ export function CelebrationGrid({
     {
       name: "Hindu Wedding Cards",
       slug: "wedding-card-hindu",
-      image: "https://res.cloudinary.com/dhbevwau9/image/upload/v1794915536/Hindu_Wedding_Cards_Arch_odb81j.png",
+      image:
+        "https://res.cloudinary.com/dhbevwau9/image/upload/v1794915536/Hindu_Wedding_Cards_Arch_odb81j.png",
     },
     {
       name: "Muslim Wedding Cards",
       slug: "wedding-card-muslim",
-      image: "https://res.cloudinary.com/dhbevwau9/image/upload/v1794916227/ChatGPT_Image_Nov_17_2026_05_11_59_PM_gb4jqf.png",
+      image:
+        "https://res.cloudinary.com/dhbevwau9/image/upload/v1794916227/ChatGPT_Image_Nov_17_2026_05_11_59_PM_gb4jqf.png",
     },
     {
       name: "Christian Wedding Cards",
       slug: "wedding-card-christian",
-      image: "https://res.cloudinary.com/dhbevwau9/image/upload/v1794916360/Christian_Wedding_Cards_Arch_shus73.png",
+      image:
+        "https://res.cloudinary.com/dhbevwau9/image/upload/v1794916360/Christian_Wedding_Cards_Arch_shus73.png",
     },
     {
       name: "Shagun Envelopes",
       slug: "shagun-envelopes",
-      image: "https://res.cloudinary.com/dhbevwau9/image/upload/v1794916467/Luxury_Shagun_Envelopes_Collection_uxraxx.png",
+      image:
+        "https://res.cloudinary.com/dhbevwau9/image/upload/v1794916467/Luxury_Shagun_Envelopes_Collection_uxraxx.png",
     },
     {
       name: "Shagun Boxes",
       slug: "shagun-boxes",
-      image: "https://res.cloudinary.com/dhbevwau9/image/upload/v1794916551/Luxury_Shagun_Gift_Boxes_tv0s1h.png",
+      image:
+        "https://res.cloudinary.com/dhbevwau9/image/upload/v1794916551/Luxury_Shagun_Gift_Boxes_tv0s1h.png",
     },
     {
       name: "Bengali Cards",
       slug: "wedding-card-bengali",
-      image: "https://res.cloudinary.com/dhbevwau9/image/upload/v1794916798/Bengali_Wedding_Cards_Showcase_wm8wi7.png",
+      image:
+        "https://res.cloudinary.com/dhbevwau9/image/upload/v1794916798/Bengali_Wedding_Cards_Showcase_wm8wi7.png",
     },
   ].filter((category) => isStorefrontCollectionVisible(category.slug));
 
@@ -184,11 +192,17 @@ export function CelebrationGrid({
           <span className="h-px flex-1 bg-current" />
         </div>
 
-        <div className={`mt-9 grid grid-cols-2 gap-x-3 gap-y-6 sm:mt-12 sm:grid-cols-3 sm:gap-x-4 xl:mt-[48px] xl:gap-x-[0.84vw] ${SHAGUN_ENVELOPES_ENABLED ? "xl:grid-cols-6" : "xl:grid-cols-5"}`}>
+        <div
+          className={`mt-9 grid grid-cols-2 gap-x-3 gap-y-6 sm:mt-12 sm:grid-cols-3 sm:gap-x-4 xl:mt-[48px] xl:gap-x-[0.84vw] ${SHAGUN_ENVELOPES_ENABLED ? "xl:grid-cols-6" : "xl:grid-cols-5"}`}
+        >
           {categoryItems.map((cat) => (
             <Link
               key={cat.slug}
-              href={cat.slug === "shagun-boxes" ? "/wedding-boxes" : `/collections/${cat.slug}`}
+              href={
+                cat.slug === "shagun-boxes"
+                  ? "/wedding-boxes"
+                  : `/collections/${cat.slug}`
+              }
               aria-label={cat.name}
               className="group flex min-w-0 flex-col text-center outline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#70070b]"
             >
@@ -199,7 +213,11 @@ export function CelebrationGrid({
                       src={cat.image}
                       alt={cat.name}
                       fill
-                      sizes={SHAGUN_ENVELOPES_ENABLED ? "(min-width: 1800px) 267px, (min-width: 1280px) calc(15.25vw - 8px), (min-width: 640px) calc(33.333vw - 35px), calc(50vw - 30px)" : "(min-width: 1800px) 326px, (min-width: 1280px) calc(18.468vw - 8px), (min-width: 640px) calc(33.333vw - 35px), calc(50vw - 30px)"}
+                      sizes={
+                        SHAGUN_ENVELOPES_ENABLED
+                          ? "(min-width: 1800px) 267px, (min-width: 1280px) calc(15.25vw - 8px), (min-width: 640px) calc(33.333vw - 35px), calc(50vw - 30px)"
+                          : "(min-width: 1800px) 326px, (min-width: 1280px) calc(18.468vw - 8px), (min-width: 640px) calc(33.333vw - 35px), calc(50vw - 30px)"
+                      }
                       className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
                     />
                   )}
@@ -210,31 +228,6 @@ export function CelebrationGrid({
         </div>
       </div>
     </section>
-  );
-}
-
-/** Sale collection section, using the prices supplied by the catalogue. */
-export function SaleCollection({
-  products,
-  nextOffset,
-  total,
-}: {
-  products: Product[];
-  nextOffset: number | null;
-  total: number;
-}) {
-  return (
-    <ProductSection
-      label="Limited time offer"
-      title="Sale Collection"
-      products={products}
-      nextOffset={nextOffset}
-      total={total}
-      sale
-      pricedOnly
-      viewAllHref="/collections/wedding"
-      viewAllText="View All Sale Products"
-    />
   );
 }
 
@@ -401,60 +394,52 @@ export function Milestones() {
 }
 
 export function OurShowroom() {
-  const address = BUSINESS_ADDRESS_TEXT;
-
   return (
-    <section className="bg-white px-4 py-14 sm:px-8 sm:py-16 lg:px-10 xl:px-16">
-      <div className="mx-auto grid max-w-7xl items-center gap-10 lg:grid-cols-[0.9fr_1.1fr]">
-        {/* Left Side: Address */}
-        <div>
-          <p className="mb-3 text-sm font-bold uppercase tracking-[0.1em] text-gold-ink">
+    <section
+      data-no-text-motion
+      aria-labelledby="visit-us-heading"
+      className="relative isolate flex min-h-[440px] items-center justify-center overflow-hidden bg-stone-950 px-6 py-20 text-center text-white sm:min-h-[480px] sm:px-10 lg:min-h-[clamp(480px,32vw,640px)]"
+    >
+      <Image
+        src="/showroom.jpeg"
+        alt="Beyond Invitation Kolkata showroom"
+        width={1086}
+        height={1448}
+        sizes="100vw"
+        className="absolute inset-0 h-full w-full object-cover object-center sm:object-[50%_40%]"
+      />
+      <div
+        aria-hidden="true"
+        className="absolute inset-0 bg-gradient-to-b from-black/45 via-black/60 to-black/55"
+      />
+      <div className="relative z-10 mx-auto w-full max-w-6xl">
+        <div className="mb-4 flex items-center justify-center gap-4 sm:gap-6">
+          <span aria-hidden="true" className="h-px w-12 bg-white/60 sm:w-28" />
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-white/90">
             Visit Us
           </p>
-
-          <h2 className="mb-8 font-serif text-3xl font-semibold uppercase tracking-[0.06em] text-carbon min-[400px]:text-4xl sm:text-5xl sm:tracking-[0.08em]">
-            Our Showroom
-          </h2>
-
-          <div className="border-y border-carbon/15 py-6">
-            <div className="flex gap-3 sm:gap-4">
-              <div className="mt-1 flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gold/10 text-lg sm:h-12 sm:w-12 sm:text-xl">
-                📍
-              </div>
-
-              <div>
-                <h3 className="mb-2 text-lg font-semibold text-carbon">
-                  Kolkata, West Bengal
-                </h3>
-
-                <p className="max-w-xl text-base leading-8 text-ink-mid">
-                  {address}
-                </p>
-
-                <a
-                  href={CONTACT.googleMaps}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-6 inline-flex rounded-full bg-carbon px-6 py-3 text-base font-bold uppercase tracking-[0.1em] text-white transition hover:bg-carbon-dark"
-                >
-                  View on Maps
-                </a>
-              </div>
-            </div>
-          </div>
+          <span aria-hidden="true" className="h-px w-12 bg-white/60 sm:w-28" />
         </div>
 
-        {/* Right Side: Showroom Image */}
-        <div className="relative overflow-hidden rounded-[2rem] border border-gold/20 bg-ivory shadow-card">
-          <Image
-            src="/showroom.jpeg"
-            alt="Beyond Invitation Kolkata showroom"
-            width={1086}
-            height={1448}
-            sizes="(min-width: 1408px) 682px, (min-width: 1280px) calc(55vw - 92px), (min-width: 1024px) calc(55vw - 66px), (min-width: 640px) calc(100vw - 64px), calc(100vw - 32px)"
-            className="h-[320px] w-full object-cover sm:h-[420px] lg:h-[460px]"
-          />
-        </div>
+        <h2
+          id="visit-us-heading"
+          className="text-[2.375rem] font-medium leading-[1.15] tracking-[0.015em] text-white sm:text-5xl lg:text-[clamp(3rem,3.3vw,4rem)]"
+        >
+          Our Showroom in <span className="text-[#efc45c]">Kolkata</span>
+        </h2>
+
+        <p className="mx-auto mt-5 max-w-2xl text-base leading-7 tracking-[0.025em] text-white/90 sm:text-lg">
+          {BUSINESS_ADDRESS_TEXT}
+        </p>
+
+        <a
+          href={CONTACT.googleMaps}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="mt-8 inline-flex min-h-14 min-w-[180px] items-center justify-center border-2 border-white px-8 py-3 text-sm font-semibold uppercase tracking-[0.1em] text-white transition-colors hover:bg-white hover:text-stone-950 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white motion-reduce:transition-none"
+        >
+          View on Maps
+        </a>
       </div>
     </section>
   );

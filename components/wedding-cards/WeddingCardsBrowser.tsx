@@ -8,19 +8,16 @@ import {
   useRef,
   useState,
 } from "react";
-import { SlidersHorizontal, X } from "lucide-react";
-import { subscribeMediaQuery } from "@/lib/media-query";
+import { X } from "lucide-react";
 import { useProductListHistory } from "@/components/useProductListHistory";
 import ProductPagination from "@/components/ProductPagination";
 import { COLLECTION_PAGE_SIZE } from "@/lib/catalog-browse-options";
 import { parsePageNumber, scrollToProductList } from "@/lib/pagination";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
-import {
-  NativeSelect,
-  NativeSelectOption,
-} from "@/components/ui/native-select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
+import ProductListingToolbar from "@/components/ProductListingToolbar";
+import styles from "@/components/ProductListing.module.css";
 import WeddingCardTile from "@/components/wedding-cards/WeddingCardTile";
 import WeddingCardsStructuredData from "@/components/wedding-cards/WeddingCardsStructuredData";
 import type { WeddingCardsSchemaConfig } from "@/lib/wedding-cards-schema";
@@ -37,20 +34,39 @@ import {
   type WeddingProductPage,
 } from "@/lib/wedding-cards";
 
-const gridClass =
-  "grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4";
+const gridClass = styles.grid;
 const secondary =
   "rounded-md border border-carbon/20 bg-white px-6 py-3 text-base font-semibold text-carbon transition-colors hover:bg-paper focus-visible:outline-gold";
 type FacetOption = { value: string; label: string; count: number };
 type PageMode = "filter" | "page" | "history";
 
-function writePageUrl(filters: WeddingFilters, pageNumber: number, method: "push" | "replace", collectionType?: WeddingCollectionType) {
+function writePageUrl(
+  filters: WeddingFilters,
+  pageNumber: number,
+  method: "push" | "replace",
+  collectionType?: WeddingCollectionType,
+) {
   const query = new URLSearchParams(window.location.search);
-  for (const key of ["type", "text", "price", "photos", "sort", "offset", "page"]) query.delete(key);
-  new URLSearchParams(serializeWeddingFilters(filters, collectionType)).forEach((value, key) => query.set(key, value));
+  for (const key of [
+    "type",
+    "text",
+    "price",
+    "photos",
+    "sort",
+    "offset",
+    "page",
+  ])
+    query.delete(key);
+  new URLSearchParams(serializeWeddingFilters(filters, collectionType)).forEach(
+    (value, key) => query.set(key, value),
+  );
   if (pageNumber > 1) query.set("page", String(pageNumber));
   const url = `${window.location.pathname}${query.size ? `?${query}` : ""}${window.location.hash}`;
-  if (url === `${window.location.pathname}${window.location.search}${window.location.hash}`) return;
+  if (
+    url ===
+    `${window.location.pathname}${window.location.search}${window.location.hash}`
+  )
+    return;
   if (method === "push") window.history.pushState(null, "", url);
   else window.history.replaceState(window.history.state, "", url);
 }
@@ -161,20 +177,27 @@ export default function WeddingCardsBrowser({
   const visible = page.products;
   const visibleKey = visible.map((product) => product.slug).join("|");
   const hasFilters = filters.type !== "all" || filters.price !== "any";
-  const { listRef: browserRef, restoreSnapshot, saveSnapshot } = useProductListHistory(
-    // Retire saved recommended-order pages when switching cards to newest.
-    `wedding-pages:${collectionType === "boxes" ? "boxes" : `newest-v2:${collectionType ?? "all"}`}`,
+  const {
+    listRef: browserRef,
+    restoreSnapshot,
+    saveSnapshot,
+  } = useProductListHistory(
+    // Retire saved pages that included Potli Bags in the wedding-card scope.
+    `wedding-pages:${collectionType === "boxes" ? "boxes" : `newest-v3-card-scope:${collectionType ?? "all"}`}`,
     { page, filters, currentPage },
   );
   const sheetRef = useRef<HTMLDivElement>(null);
   const backdropRef = useRef<HTMLDivElement>(null);
   const filterButtonRef = useRef<HTMLButtonElement>(null);
   const sheetWasOpen = useRef(false);
-  const sortId = useId();
   const sheetTitleId = useId();
 
   const requestPage = useCallback(
-    async (nextFilters: WeddingFilters, pageNumber = 1, mode: PageMode = "filter") => {
+    async (
+      nextFilters: WeddingFilters,
+      pageNumber = 1,
+      mode: PageMode = "filter",
+    ) => {
       const offset = (pageNumber - 1) * COLLECTION_PAGE_SIZE;
       request.current?.abort();
       const controller = new AbortController();
@@ -191,7 +214,9 @@ export default function WeddingCardsBrowser({
           total: 0,
         }));
       }
-      const query = new URLSearchParams(serializeWeddingFilters(nextFilters, collectionType));
+      const query = new URLSearchParams(
+        serializeWeddingFilters(nextFilters, collectionType),
+      );
       query.set("mode", "wedding");
       if (collectionType) query.set("collectionType", collectionType);
       query.set("offset", String(offset));
@@ -209,8 +234,10 @@ export default function WeddingCardsBrowser({
           !result.facets ||
           !Number.isSafeInteger(result.total) ||
           result.total < 0 ||
-          !Number.isSafeInteger(resolvedPage) || resolvedPage < 1 ||
-          resolvedPage > Math.max(1, Math.ceil(result.total / COLLECTION_PAGE_SIZE)) ||
+          !Number.isSafeInteger(resolvedPage) ||
+          resolvedPage < 1 ||
+          resolvedPage >
+            Math.max(1, Math.ceil(result.total / COLLECTION_PAGE_SIZE)) ||
           (result.nextOffset !== null &&
             (!Number.isSafeInteger(result.nextOffset) ||
               result.nextOffset <= (resolvedPage - 1) * COLLECTION_PAGE_SIZE))
@@ -218,13 +245,17 @@ export default function WeddingCardsBrowser({
           throw new Error("Unable to load designs.");
         }
         if (controller.signal.aborted || request.current !== controller) return;
-        const unique = new Map(result.products.map((product) => [product.slug, product]));
+        const unique = new Map(
+          result.products.map((product) => [product.slug, product]),
+        );
         currentPageRef.current = resolvedPage;
         shouldScroll.current = mode === "page";
         setCurrentPage(resolvedPage);
         setPage({ ...result, products: [...unique.values()] });
-        if (mode === "page") writePageUrl(nextFilters, resolvedPage, "push", collectionType);
-        else if (resolvedPage !== pageNumber) writePageUrl(nextFilters, resolvedPage, "replace", collectionType);
+        if (mode === "page")
+          writePageUrl(nextFilters, resolvedPage, "push", collectionType);
+        else if (resolvedPage !== pageNumber)
+          writePageUrl(nextFilters, resolvedPage, "replace", collectionType);
       } catch {
         if (controller.signal.aborted || request.current !== controller) return;
         failedRequest.current = { filters: nextFilters, pageNumber, mode };
@@ -248,10 +279,15 @@ export default function WeddingCardsBrowser({
     pendingFilters.current = next;
     setFilters(next);
     setPage(restored?.page ?? initialPage);
-    currentPageRef.current = restored?.currentPage ?? initialPage.pageNumber ?? 1;
+    currentPageRef.current =
+      restored?.currentPage ?? initialPage.pageNumber ?? 1;
     setCurrentPage(currentPageRef.current);
     shouldScroll.current = false;
-    if (parsePageNumber(new URLSearchParams(window.location.search).get("page")) !== currentPageRef.current) {
+    if (
+      parsePageNumber(
+        new URLSearchParams(window.location.search).get("page"),
+      ) !== currentPageRef.current
+    ) {
       writePageUrl(next, currentPageRef.current, "replace", collectionType);
     }
     setLoading(null);
@@ -260,7 +296,13 @@ export default function WeddingCardsBrowser({
       request.current?.abort();
       request.current = null;
     };
-  }, [initialPage, initialFilters, normalizeFilters, restoreSnapshot, collectionType]);
+  }, [
+    initialPage,
+    initialFilters,
+    normalizeFilters,
+    restoreSnapshot,
+    collectionType,
+  ]);
   useLayoutEffect(() => {
     const browser = browserRef.current;
     if (!browser) return;
@@ -299,12 +341,18 @@ export default function WeddingCardsBrowser({
         return;
       }
       const next = normalizeFilters(
-        parseWeddingFilters(new URLSearchParams(window.location.search), collectionType),
+        parseWeddingFilters(
+          new URLSearchParams(window.location.search),
+          collectionType,
+        ),
       );
-      const pageNumber = parsePageNumber(new URLSearchParams(window.location.search).get("page"));
+      const pageNumber = parsePageNumber(
+        new URLSearchParams(window.location.search).get("page"),
+      );
       if (
         serializeWeddingFilters(next, collectionType) ===
-        serializeWeddingFilters(pendingFilters.current, collectionType) && pageNumber === currentPageRef.current
+          serializeWeddingFilters(pendingFilters.current, collectionType) &&
+        pageNumber === currentPageRef.current
       )
         return;
       pendingFilters.current = next;
@@ -329,11 +377,12 @@ export default function WeddingCardsBrowser({
     }
     sheetWasOpen.current = true;
     motion.openSheet(sheet, backdrop);
-    const frame = window.requestAnimationFrame(() =>
-      sheet
-        .querySelector<HTMLElement>("input[type='radio']:checked")
-        ?.focus({ preventScroll: true }),
-    );
+    const frame = window.requestAnimationFrame(() => {
+      const firstControl =
+        sheet.querySelector<HTMLElement>("input[type='radio']:checked") ??
+        sheet.querySelector<HTMLElement>("button");
+      firstControl?.focus({ preventScroll: true });
+    });
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         event.preventDefault();
@@ -366,15 +415,9 @@ export default function WeddingCardsBrowser({
         }
       }
     };
-    const desktop = window.matchMedia("(min-width: 1024px)");
-    const onDesktop = () => {
-      if (desktop.matches) setSheetOpen(false);
-    };
-    const unsubscribeDesktop = subscribeMediaQuery(desktop, onDesktop);
     document.addEventListener("keydown", onKey);
     return () => {
       window.cancelAnimationFrame(frame);
-      unsubscribeDesktop();
       document.removeEventListener("keydown", onKey);
     };
   }, [sheetOpen, motion]);
@@ -396,8 +439,14 @@ export default function WeddingCardsBrowser({
   }
 
   function goToPage(pageNumber: number) {
-    if (request.current || !Number.isSafeInteger(pageNumber) || pageNumber < 1 ||
-        pageNumber > Math.ceil(page.total / COLLECTION_PAGE_SIZE) || pageNumber === currentPageRef.current) return;
+    if (
+      request.current ||
+      !Number.isSafeInteger(pageNumber) ||
+      pageNumber < 1 ||
+      pageNumber > Math.ceil(page.total / COLLECTION_PAGE_SIZE) ||
+      pageNumber === currentPageRef.current
+    )
+      return;
     saveSnapshot();
     void requestPage(pendingFilters.current, pageNumber, "page");
   }
@@ -426,99 +475,34 @@ export default function WeddingCardsBrowser({
       ref={browserRef}
       tabIndex={-1}
       aria-busy={loading !== null}
-      className="grid scroll-mt-28 items-start gap-x-6 outline-none lg:grid-cols-[200px_minmax(0,1fr)]"
+      className={styles.results}
     >
-      {structuredData && <WeddingCardsStructuredData
-        page={loading === "replace" ? { ...page, products: [] } : page}
-        filters={filters}
-        pageNumber={currentPage}
-        config={structuredData}
-      />}
-      <aside
-        aria-label={`Filter ${productLabel}`}
-        data-filter-sidebar
-        className="hidden border-r border-carbon/10 pr-4 lg:block"
-      >
-        <div className="mb-5 flex h-11 items-center justify-between gap-2 border-b border-carbon/10">
-          <h2 className="text-base font-semibold text-carbon">Filters</h2>
-          {hasFilters ? (
-            <Button
-              variant="link"
-              type="button"
-              aria-label="Clear filters"
-              onPress={() =>
-                update({ ...DEFAULT_WEDDING_FILTERS, sort: filters.sort })
-              }
-              className="h-auto px-0 py-2 text-base text-ink-mid underline underline-offset-4 hover:text-maroon"
-            >
-              Clear filters
-            </Button>
-          ) : null}
-        </div>
-        {facetControls}
-      </aside>
+      {structuredData && (
+        <WeddingCardsStructuredData
+          page={loading === "replace" ? { ...page, products: [] } : page}
+          filters={filters}
+          pageNumber={currentPage}
+          config={structuredData}
+        />
+      )}
       <div className="min-w-0">
-        <div
-          data-catalogue-toolbar
-          className="mb-5 flex min-h-11 flex-wrap items-center justify-between gap-x-3 border-b border-carbon/10 pb-2 lg:pb-0"
-        >
-          <p
-            role="status"
-            aria-live="polite"
-            className="text-base tabular-nums text-ink-mid"
-          >
-            {loading
-              ? "Loading designs…"
-              : error && !visible.length
-                ? "Unable to load designs"
-                : `${page.total} designs`}
-          </p>
-          <div className="flex max-w-full flex-wrap items-center gap-x-4 gap-y-2">
-            <Button
-              variant="ghost"
-              ref={filterButtonRef}
-              type="button"
-              aria-haspopup="dialog"
-              aria-expanded={sheetOpen}
-              onPress={() => setSheetOpen(true)}
-              className="min-h-11 gap-1.5 px-0 text-base font-semibold text-carbon focus-visible:outline-gold lg:hidden"
-            >
-              <SlidersHorizontal size={14} aria-hidden="true" />
-              Filters
-              {hasFilters ? (
-                <span
-                  aria-hidden="true"
-                  className="h-1.5 w-1.5 rounded-full bg-maroon"
-                />
-              ) : null}
-            </Button>
-            <div className="flex items-center gap-2">
-              <Label
-                htmlFor={sortId}
-                className="hidden text-base text-ink-mid sm:block"
-              >
-                Sort by
-              </Label>
-              <NativeSelect
-                id={sortId}
-                aria-label={`Sort ${productLabel}`}
-                value={filters.sort}
-                onChange={(event) =>
-                  update({
-                    sort: event.target.value as WeddingFilters["sort"],
-                  })
-                }
-                className="w-auto max-w-full [&_select]:h-11 [&_select]:cursor-pointer [&_select]:rounded-none [&_select]:border-0 [&_select]:bg-transparent [&_select]:py-2 [&_select]:pl-0 [&_select]:pr-5 [&_select]:font-semibold [&_select]:text-carbon [&_svg]:right-0 [&_svg]:size-3.5"
-              >
-                {weddingSortOptions(collectionType).map((option) => (
-                  <NativeSelectOption key={option.value} value={option.value}>
-                    {option.label}
-                  </NativeSelectOption>
-                ))}
-              </NativeSelect>
-            </div>
-          </div>
-        </div>
+        <ProductListingToolbar
+          total={page.total}
+          loading={loading !== null}
+          error={Boolean(error && !visible.length)}
+          sort={filters.sort}
+          defaultSort={weddingDefaultFilters(collectionType).sort}
+          onSortChange={(sort) =>
+            update({ sort: sort as WeddingFilters["sort"] })
+          }
+          sortOptions={weddingSortOptions(collectionType).map(
+            ({ value, label }) => ({ key: value, label }),
+          )}
+          filterActive={hasFilters}
+          filterOpen={sheetOpen}
+          onOpenFilters={() => setSheetOpen(true)}
+          filterButtonRef={filterButtonRef}
+        />
         {error ? (
           <div
             role="alert"
@@ -543,7 +527,11 @@ export default function WeddingCardsBrowser({
           <WeddingCardsSkeleton productLabel={productLabel} />
         ) : visible.length ? (
           <>
-            <h2 className="sr-only">{collectionType === "boxes" ? "Browse Wedding Box Designs" : "Browse Wedding Invitation Designs"}</h2>
+            <h2 className="sr-only">
+              {collectionType === "boxes"
+                ? "Browse Wedding Box Designs"
+                : "Browse Wedding Invitation Designs"}
+            </h2>
             <div data-wedding-grid className={gridClass}>
               {visible.map((product, index) => (
                 <WeddingCardTile
@@ -553,28 +541,40 @@ export default function WeddingCardsBrowser({
                 />
               ))}
             </div>
-            <div className="mt-10 text-center">
-              <p className="mb-4 text-base text-ink-mid">
-                Showing {(currentPage - 1) * COLLECTION_PAGE_SIZE + 1}–{Math.min(page.total, (currentPage - 1) * COLLECTION_PAGE_SIZE + visible.length)} of {page.total} designs
+            <div className={styles.pagination}>
+              <p className="mb-4">
+                Showing {(currentPage - 1) * COLLECTION_PAGE_SIZE + 1}–
+                {Math.min(
+                  page.total,
+                  (currentPage - 1) * COLLECTION_PAGE_SIZE + visible.length,
+                )}{" "}
+                of {page.total} designs
               </p>
-              <ProductPagination currentPage={currentPage}
+              <ProductPagination
+                currentPage={currentPage}
                 getPageHref={(pageNumber) => {
                   const query = new URLSearchParams(filterKey);
                   if (pageNumber > 1) query.set("page", String(pageNumber));
-                  const pathname = collectionType === "boxes"
-                    ? "/wedding-boxes"
-                    : collectionType
-                      ? `/collections/wedding-card-${collectionType}`
-                      : "/wedding-cards";
+                  const pathname =
+                    collectionType === "boxes"
+                      ? "/wedding-boxes"
+                      : collectionType
+                        ? `/collections/wedding-card-${collectionType}`
+                        : "/wedding-cards";
                   return `${pathname}${query.size ? `?${query}` : ""}`;
                 }}
-                totalPages={Math.max(1, Math.ceil(page.total / COLLECTION_PAGE_SIZE))}
-                onPageChange={goToPage} disabled={loading !== null}
-                label={`${productLabel} pages`} />
+                totalPages={Math.max(
+                  1,
+                  Math.ceil(page.total / COLLECTION_PAGE_SIZE),
+                )}
+                onPageChange={goToPage}
+                disabled={loading !== null}
+                label={`${productLabel} pages`}
+              />
             </div>
           </>
         ) : !error ? (
-          <div className="border border-carbon/10 bg-white px-6 py-12 text-center">
+          <div className={styles.empty}>
             <p className="text-xl font-normal text-maroon">
               No designs match these filters.
             </p>
@@ -605,7 +605,7 @@ export default function WeddingCardsBrowser({
           role="dialog"
           aria-modal="true"
           aria-labelledby={sheetTitleId}
-          className="absolute inset-y-0 left-0 w-full max-w-sm overflow-y-auto overscroll-contain bg-[#faf8f5] p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl"
+          className="absolute inset-y-0 left-0 w-full max-w-sm overflow-y-auto overscroll-contain bg-white p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))] shadow-2xl"
         >
           <div className="mb-6 flex items-center justify-between gap-4 border-b border-carbon/10 pb-3">
             <h3 id={sheetTitleId} className="text-xl font-semibold text-maroon">

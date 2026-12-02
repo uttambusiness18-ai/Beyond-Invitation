@@ -1,6 +1,8 @@
 import type { Metadata } from "next";
 
 import FilterableProductGrid from "@/components/FilterableProductGrid";
+import ProductFaq from "@/components/ProductFaq";
+import styles from "@/components/ProductListing.module.css";
 import { loadCatalogPage, catalogPagePath, type CatalogSearchParams } from "@/lib/catalog-page";
 import { getProductPreviewImages } from "@/lib/seo-images";
 import { DEFAULT_OG_IMAGE, SITE_NAME, siteUrl } from "@/lib/site-config";
@@ -43,35 +45,15 @@ export default async function WeddingCardPage({ searchParams }: PageProps) {
 
   return (
     <main className="bg-white">
-      <section className="border-b border-gold/20 bg-paper">
-        <div className="mx-auto max-w-[1800px] px-4 py-6 sm:px-6 lg:px-8">
-          <p className="text-sm font-semibold uppercase tracking-[0.1em] text-gold-ink">
-            Collection
+      <section className={styles.container}>
+        <header className={styles.header}>
+          <h1 className={styles.title}>Wedding Cards</h1>
+          <p className={styles.intro}>
+            Browse all Hindu, Muslim, Christian and general wedding card designs.
           </p>
-
-          <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <h1 className="font-serif text-3xl font-semibold text-maroon sm:text-4xl">
-                Wedding Cards
-              </h1>
-
-              <p className="mt-2 max-w-2xl text-base leading-6 text-ink-mid">
-                Browse all Hindu, Muslim, Christian and general wedding card
-                designs.
-              </p>
-            </div>
-
-            <p className="text-base font-semibold text-carbon">
-              {page.total}{" "}
-              {page.total === 1 ? "Product" : "Products"}
-            </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="mx-auto max-w-[1800px] px-4 py-7 sm:px-6 lg:px-8">
+        </header>
         {page.products.length === 0 ? (
-          <div className="rounded-2xl border border-gold/20 bg-paper p-8 text-center">
+          <div className={styles.empty}>
             <h2 className="font-serif text-2xl font-semibold text-maroon">
               No wedding cards found
             </h2>
@@ -81,9 +63,10 @@ export default async function WeddingCardPage({ searchParams }: PageProps) {
             </p>
           </div>
         ) : (
-          <FilterableProductGrid initialPage={page} initialPageNumber={pageNumber} paginationPath="/collections/wedding-card" scope={{ subjects: SUBJECTS }} />
+          <FilterableProductGrid initialPage={page} initialPageNumber={pageNumber} paginationPath="/collections/wedding-card" scope={{ subjects: SUBJECTS }} priorityFirstImage />
         )}
       </section>
+      <ProductFaq />
     </main>
   );
 }

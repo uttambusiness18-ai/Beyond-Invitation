@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { searchProducts } from "@/lib/products";
 import { ProductGrid } from "@/components/ProductGrid";
+import ProductFaq from "@/components/ProductFaq";
+import styles from "@/components/ProductListing.module.css";
 
 // Next.js 15: searchParams is a Promise and must be awaited.
 interface PageProps {
@@ -28,22 +30,20 @@ export default async function SearchPage({ searchParams }: PageProps) {
   const results = query ? await searchProducts(query) : [];
 
   return (
-    <div className="mx-auto min-w-0 max-w-[1800px] px-4 py-10 sm:px-6 sm:py-14 lg:px-8">
-      <div className="mb-10">
-        <p className="text-sm font-semibold uppercase tracking-[0.1em] text-gold-ink">
-          Search Results
-        </p>
+    <>
+    <div className={styles.container}>
+      <header className={styles.header}>
         {query ? (
-          <h1 className="mt-1 break-words font-display text-2xl font-semibold text-maroon-dark [overflow-wrap:anywhere] sm:text-3xl">
+          <h1 className={`${styles.title} [overflow-wrap:anywhere]`}>
             {results.length} {results.length === 1 ? "result" : "results"} for
-            &ldquo;{query}&rdquo;
+            {" "}&ldquo;{query}&rdquo;
           </h1>
         ) : (
-          <h1 className="mt-1 break-words font-display text-2xl font-semibold text-maroon-dark sm:text-3xl">
+          <h1 className={styles.title}>
             Search our cards
           </h1>
         )}
-      </div>
+      </header>
 
       {!query && (
         <p className="text-ink-mid">
@@ -53,7 +53,7 @@ export default async function SearchPage({ searchParams }: PageProps) {
       )}
 
       {query && results.length === 0 && (
-        <div className="rounded-xl border border-gold/25 bg-white px-4 py-12 text-center sm:py-16">
+        <div className={styles.empty}>
           <div className="text-5xl">🔍</div>
           <p className="mt-4 break-words text-base font-medium text-ink [overflow-wrap:anywhere]">
             No products matched &ldquo;{query}&rdquo;
@@ -70,7 +70,9 @@ export default async function SearchPage({ searchParams }: PageProps) {
         </div>
       )}
 
-      {query && results.length > 0 && <ProductGrid products={results} />}
+      {query && results.length > 0 && <ProductGrid products={results} variant="listing" priorityFirstImage />}
     </div>
+    <ProductFaq />
+    </>
   );
 }

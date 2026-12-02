@@ -1,13 +1,11 @@
 ﻿"use client";
 
-import { Suspense, useLayoutEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { Suspense, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useWishlist } from "@/components/WishlistProvider";
 import {
   parseSharedSlugs,
   sortWishlistProducts,
-  type WishlistSortKey,
 } from "@/lib/wishlist";
 import type { Product } from "@/types";
 import WishlistCard from "@/components/wishlist/WishlistCard";
@@ -24,7 +22,6 @@ import { useWishlistProducts } from "@/components/wishlist/useWishlistProducts";
 import {
   contentClass,
   gridClass,
-  secondaryClass,
   WishlistHeader,
   WishlistError,
 } from "@/components/wishlist/WishlistUI";
@@ -34,15 +31,11 @@ function PersonalContent({
   loading,
   error,
   retry,
-  sortKey,
-  setSortKey,
 }: {
   products: Product[];
   loading: boolean;
   error: string;
   retry: () => void;
-  sortKey: WishlistSortKey;
-  setSortKey: (key: WishlistSortKey) => void;
 }) {
   const wishlist = useWishlist();
   const current = useRef(wishlist);
@@ -50,7 +43,6 @@ function PersonalContent({
   const motion = useWishlistMotion();
   const [removing, setRemoving] = useState<string | null>(null);
   const removeLock = useRef(false);
-  useLayoutEffect(() => motion.reorderEnd(), [sortKey, motion]);
   const missingSlugs = wishlist.slugs.filter(
     (slug) => !products.some((product) => product.slug === slug),
   );
@@ -77,27 +69,6 @@ function PersonalContent({
   return (
     <main className={contentClass}>
       <WishlistHeader />
-      {wishlist.ready && !wishlist.signedIn && wishlist.slugs.length > 0 && (
-        <div
-          data-motion="nudge"
-          className="mb-7 rounded-2xl border border-gold/20 bg-white/80 px-5 py-4 sm:flex sm:items-center sm:justify-between sm:gap-5"
-        >
-          <div>
-            <p className="text-base font-semibold text-carbon">
-              Keep this list on every device.
-            </p>
-            <p className="mt-1 text-base text-ink-mid">
-              Sign in and your saved designs come with you.
-            </p>
-          </div>
-          <Link
-            href="/sign-in?next=%2Fwishlist"
-            className={`mt-4 shrink-0 sm:mt-0 ${secondaryClass}`}
-          >
-            Sign in
-          </Link>
-        </div>
-      )}
       {!wishlist.ready && wishlist.error ? (
         <WishlistError
           message="We could not load your saved wishlist."
@@ -116,12 +87,7 @@ function PersonalContent({
           <WishlistToolbar
             products={products}
             slugs={wishlist.slugs}
-            sortKey={sortKey}
             disabled={busy}
-            onSort={(key) => {
-              motion.reorderStart();
-              setSortKey(key);
-            }}
           />
           <div className={gridClass}>
             {products.map((product) => (
@@ -143,8 +109,7 @@ function PersonalContent({
 function PersonalWishlist() {
   const { slugs, ready } = useWishlist();
   const lookup = useWishlistProducts(slugs, ready);
-  const [sortKey, setSortKey] = useState<WishlistSortKey>("recent");
-  const products = sortWishlistProducts(lookup.products, slugs, sortKey);
+  const products = sortWishlistProducts(lookup.products, slugs, "recent");
   const phase =
     !ready || lookup.loading
       ? "loading"
@@ -164,8 +129,6 @@ function PersonalWishlist() {
       <PersonalContent
         {...lookup}
         products={products}
-        sortKey={sortKey}
-        setSortKey={setSortKey}
       />
     </WishlistMotion>
   );

@@ -1,6 +1,9 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
-import { HIDDEN_STOREFRONT_SUBJECTS, SHAGUN_ENVELOPES_ENABLED } from "@/lib/storefront-availability";
+import {
+  HIDDEN_STOREFRONT_SUBJECTS,
+  SHAGUN_ENVELOPES_ENABLED,
+} from "@/lib/storefront-availability";
 import { discountPercent } from "@/types";
 import { formatProductName, productImageAlt } from "@/lib/product-name";
 import {
@@ -77,8 +80,15 @@ function summary(product: CatalogProduct): CatalogProduct {
 }
 
 function catalogueImageAlt(product: CatalogProduct): string {
-  const title = formatProductName(product.name.trim() || product.itemCode || product.slug, product.printName);
-  const descriptiveAlt = productImageAlt(title, product.description, product.itemCode);
+  const title = formatProductName(
+    product.name.trim() || product.itemCode || product.slug,
+    product.printName,
+  );
+  const descriptiveAlt = productImageAlt(
+    title,
+    product.description,
+    product.itemCode,
+  );
   // Older items can have only a code and no description. Use verified catalogue
   // classification, without assuming everything in a collection is a card.
   const imageLabels: Record<string, string> = {
@@ -96,7 +106,8 @@ function catalogueImageAlt(product: CatalogProduct): string {
     "sagun envelopes": "Shagun envelope",
     envelopes: "Envelope",
   };
-  const imageLabel = imageLabels[product.subject.trim().toLowerCase()] ||
+  const imageLabel =
+    imageLabels[product.subject.trim().toLowerCase()] ||
     imageLabels[product.itemCategory?.trim().toLowerCase() ?? ""];
   return descriptiveAlt === title && imageLabel
     ? productImageAlt(title, imageLabel, product.itemCode)
@@ -150,24 +161,26 @@ const readCatalogBrowsePage = unstable_cache(
     // The existing RPC scopes one item category, not a union. Reuse the cached
     // published category readers below rather than post-filtering a page or
     // changing the database contract.
-    const result = options.itemCategories?.length ? null : await readStorefrontPage({
-      p_offset: options.offset,
-      p_limit: COLLECTION_PAGE_SIZE,
-      p_margin_percent: margin,
-      p_sort:
-        options.sort === "featured"
-          ? options.category === "wedding"
-            ? "recommended"
-            : "catalogue"
-          : options.sort === "discount"
-            ? "discount"
-            : `generic-${options.sort}`,
-      ...(options.category === "wedding"
-        ? { p_wedding_only: true }
-        : { p_category: options.category }),
-      p_subjects: options.subjects,
-      ...bounds,
-    });
+    const result = options.itemCategories?.length
+      ? null
+      : await readStorefrontPage({
+          p_offset: options.offset,
+          p_limit: COLLECTION_PAGE_SIZE,
+          p_margin_percent: margin,
+          p_sort:
+            options.sort === "featured"
+              ? options.category === "wedding"
+                ? "recommended"
+                : "catalogue"
+              : options.sort === "discount"
+                ? "discount"
+                : `generic-${options.sort}`,
+          ...(options.category === "wedding"
+            ? { p_wedding_only: true }
+            : { p_category: options.category }),
+          p_subjects: options.subjects,
+          ...bounds,
+        });
     if (result !== null)
       return {
         products: result.products.map(mapCatalogRowToProduct).map(summary),
@@ -178,10 +191,23 @@ const readCatalogBrowsePage = unstable_cache(
     // Filtering and sorting run on the scoped set before slicing. Exact category
     // reads retain publication/visibility rules and avoid loading unrelated items.
     let source = options.itemCategories?.length
-      ? [...new Map((await Promise.all(options.itemCategories.map((category) =>
-          fetchProductsByItemCategoryBase(category),
-        ))).flat().map((product) => [product.slug, product])).values()]
-          .sort((a, b) => (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0) || a.catalogId.localeCompare(b.catalogId))
+      ? [
+          ...new Map(
+            (
+              await Promise.all(
+                options.itemCategories.map((category) =>
+                  fetchProductsByItemCategoryBase(category),
+                ),
+              )
+            )
+              .flat()
+              .map((product) => [product.slug, product]),
+          ).values(),
+        ].sort(
+          (a, b) =>
+            (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0) ||
+            a.catalogId.localeCompare(b.catalogId),
+        )
       : await fetchErpProductsBase();
     if (options.category)
       source = source.filter(
@@ -201,14 +227,18 @@ const readCatalogBrowsePage = unstable_cache(
         ({ shown }) =>
           // A missing Selling price is "Price on request", not a zero-price
           // envelope in the lowest numeric band. Preserve other scope policies.
-          (!options.itemCategories?.length || options.price === "all" ||
+          (!options.itemCategories?.length ||
+            options.price === "all" ||
             (Number.isFinite(shown.price) && shown.price > 0)) &&
           (bounds.p_price_min === undefined ||
             shown.price >= bounds.p_price_min) &&
           (bounds.p_price_max === undefined ||
             shown.price < bounds.p_price_max),
       );
-    if (options.itemCategories?.length && (options.sort === "price-asc" || options.sort === "price-desc")) {
+    if (
+      options.itemCategories?.length &&
+      (options.sort === "price-asc" || options.sort === "price-desc")
+    ) {
       filtered.sort((a, b) => {
         const aPriced = Number.isFinite(a.shown.price) && a.shown.price > 0;
         const bPriced = Number.isFinite(b.shown.price) && b.shown.price > 0;
@@ -235,7 +265,7 @@ const readCatalogBrowsePage = unstable_cache(
       total: filtered.length,
     };
   },
-  ["catalogBrowsePage-v4-item-categories", HIDDEN_STOREFRONT_SUBJECTS.join("|")],
+  ["catalogBrowsePage-v5-card-scope", HIDDEN_STOREFRONT_SUBJECTS.join("|")],
   { revalidate: 60, tags: ["catalogue"] },
 );
 
@@ -244,8 +274,17 @@ export async function fetchCatalogProductPage(
 ): Promise<CatalogBrowsePage> {
   const offset = options.offset ?? 0;
   validateOffset(offset);
-  const itemCategories = options.itemCategories?.map((category) => category.trim());
-  if (itemCategories?.some((category) => !CATALOG_ITEM_CATEGORIES.includes(category as typeof CATALOG_ITEM_CATEGORIES[number]))) {
+  const itemCategories = options.itemCategories?.map((category) =>
+    category.trim(),
+  );
+  if (
+    itemCategories?.some(
+      (category) =>
+        !CATALOG_ITEM_CATEGORIES.includes(
+          category as (typeof CATALOG_ITEM_CATEGORIES)[number],
+        ),
+    )
+  ) {
     throw new Error("Provide valid catalogue item categories.");
   }
   // The supported item categories are envelope collections. Honour their pause
@@ -260,7 +299,9 @@ export async function fetchCatalogProductPage(
       price: CATALOG_PRICES.includes(options.price!) ? options.price! : "all",
       sort: CATALOG_SORTS.includes(options.sort!) ? options.sort! : "featured",
       ...(options.category ? { category: options.category } : {}),
-      ...(itemCategories?.length ? { itemCategories: [...new Set(itemCategories)].sort() } : {}),
+      ...(itemCategories?.length
+        ? { itemCategories: [...new Set(itemCategories)].sort() }
+        : {}),
       ...(options.subjects?.length
         ? {
             subjects: [
@@ -327,7 +368,7 @@ const readWeddingCategoryCounts = unstable_cache(
       })),
     };
   },
-  ["weddingCategoryCounts-v2-visibility", HIDDEN_STOREFRONT_SUBJECTS.join("|")],
+  ["weddingCategoryCounts-v3-card-scope", HIDDEN_STOREFRONT_SUBJECTS.join("|")],
   { revalidate: 60, tags: ["catalogue"] },
 );
 
@@ -444,7 +485,7 @@ const readWeddingBrowsePage = unstable_cache(
       facets,
     };
   },
-  ["weddingBrowsePage-v9-visibility", HIDDEN_STOREFRONT_SUBJECTS.join("|")],
+  ["weddingBrowsePage-v10-card-scope", HIDDEN_STOREFRONT_SUBJECTS.join("|")],
   { revalidate: 60, tags: ["catalogue"] },
 );
 

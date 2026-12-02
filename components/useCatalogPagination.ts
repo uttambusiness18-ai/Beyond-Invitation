@@ -15,11 +15,24 @@ import {
 
 const DEFAULT_FILTERS = { price: "all", sort: "featured" } as const;
 type Filters = { price: CatalogPrice; sort: CatalogSort };
-type PageRequest = { query: string; offset: number; pageNumber: number; clear: boolean; scroll: boolean };
+type PageRequest = {
+  query: string;
+  offset: number;
+  pageNumber: number;
+  clear: boolean;
+  scroll: boolean;
+};
 
-export type CatalogNavigation = { paginationPath?: string; initialPageNumber?: number };
+export type CatalogNavigation = {
+  paginationPath?: string;
+  initialPageNumber?: number;
+};
 
-export function useCatalogPagination(initialPage: CatalogBrowsePage, scope: CatalogScope = {}, { paginationPath, initialPageNumber = 1 }: CatalogNavigation = {}) {
+export function useCatalogPagination(
+  initialPage: CatalogBrowsePage,
+  scope: CatalogScope = {},
+  { paginationPath, initialPageNumber = 1 }: CatalogNavigation = {},
+) {
   const scopeQuery = catalogBrowseQuery(scope);
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [page, setPage] = useState(initialPage);
@@ -33,7 +46,10 @@ export function useCatalogPagination(initialPage: CatalogBrowsePage, scope: Cata
   const queryRef = useRef(scopeQuery);
   const controllerRef = useRef<AbortController | null>(null);
   const failedRequestRef = useRef<PageRequest | null>(null);
-  const { listRef, restoreSnapshot } = useProductListHistory(`catalog-pages:${scopeQuery}:${paginationPath ?? ""}:${initialPageNumber}`, { page, filters, currentPage });
+  const { listRef, restoreSnapshot } = useProductListHistory(
+    `catalog-pages-v2-card-scope:${scopeQuery}:${paginationPath ?? ""}:${initialPageNumber}`,
+    { page, filters, currentPage },
+  );
 
   useLayoutEffect(() => {
     controllerRef.current?.abort();
@@ -81,33 +97,56 @@ export function useCatalogPagination(initialPage: CatalogBrowsePage, scope: Cata
     }
 
     try {
-      const response = await fetch(`/api/catalog/browse?${request.query}&offset=${request.offset}`, {
-        credentials: "same-origin",
-        cache: "no-store",
-        signal: controller.signal,
-      });
+      const response = await fetch(
+        `/api/catalog/browse?${request.query}&offset=${request.offset}`,
+        {
+          credentials: "same-origin",
+          cache: "no-store",
+          signal: controller.signal,
+        },
+      );
       if (!response.ok) throw new Error("Catalogue unavailable");
-      const result = await response.json() as CatalogBrowsePage;
-      if (controller.signal.aborted || controllerRef.current !== controller) return;
+      const result = (await response.json()) as CatalogBrowsePage;
+      if (controller.signal.aborted || controllerRef.current !== controller)
+        return;
       if (
-        !Array.isArray(result.products) || !Number.isSafeInteger(result.total) || result.total < 0 ||
-        !(result.nextOffset === null || (Number.isSafeInteger(result.nextOffset) && result.nextOffset > request.offset))
-      ) throw new Error("Invalid catalogue page");
+        !Array.isArray(result.products) ||
+        !Number.isSafeInteger(result.total) ||
+        result.total < 0 ||
+        !(
+          result.nextOffset === null ||
+          (Number.isSafeInteger(result.nextOffset) &&
+            result.nextOffset > request.offset)
+        )
+      )
+        throw new Error("Invalid catalogue page");
 
       // A catalogue update can remove the final page while it is being requested.
-      const lastPage = Math.max(1, Math.ceil(result.total / COLLECTION_PAGE_SIZE));
+      const lastPage = Math.max(
+        1,
+        Math.ceil(result.total / COLLECTION_PAGE_SIZE),
+      );
       if (request.pageNumber > lastPage) {
-        void requestPage({ ...request, pageNumber: lastPage, offset: (lastPage - 1) * COLLECTION_PAGE_SIZE });
+        void requestPage({
+          ...request,
+          pageNumber: lastPage,
+          offset: (lastPage - 1) * COLLECTION_PAGE_SIZE,
+        });
         return;
       }
-      const products = [...new Map(result.products.map((product) => [product.slug, product])).values()];
+      const products = [
+        ...new Map(
+          result.products.map((product) => [product.slug, product]),
+        ).values(),
+      ];
       pageRef.current = { ...result, products };
       currentPageRef.current = request.pageNumber;
       shouldScrollRef.current = request.scroll;
       setPage(pageRef.current);
       setCurrentPage(request.pageNumber);
     } catch {
-      if (controller.signal.aborted || controllerRef.current !== controller) return;
+      if (controller.signal.aborted || controllerRef.current !== controller)
+        return;
       failedRequestRef.current = request;
       setError("We couldn't load these products. Please try again.");
     } finally {
@@ -131,31 +170,71 @@ export function useCatalogPagination(initialPage: CatalogBrowsePage, scope: Cata
     currentPageRef.current = 1;
     setCurrentPage(1);
     setFilters(next);
-    void requestPage({ query, offset: 0, pageNumber: 1, clear: true, scroll: false });
+    void requestPage({
+      query,
+      offset: 0,
+      pageNumber: 1,
+      clear: true,
+      scroll: false,
+    });
   }
 
   const totalPages = Math.max(1, Math.ceil(page.total / COLLECTION_PAGE_SIZE));
-  const rangeStart = page.products.length ? (currentPage - 1) * COLLECTION_PAGE_SIZE + 1 : 0;
-  const rangeEnd = page.products.length ? Math.min(page.total, rangeStart + page.products.length - 1) : 0;
+  const rangeStart = page.products.length
+    ? (currentPage - 1) * COLLECTION_PAGE_SIZE + 1
+    : 0;
+  const rangeEnd = page.products.length
+    ? Math.min(page.total, rangeStart + page.products.length - 1)
+    : 0;
 
   return {
-    page, loading, error, listRef, currentPage, totalPages, rangeStart, rangeEnd, ...filters,
+    page,
+    loading,
+    error,
+    listRef,
+    currentPage,
+    totalPages,
+    rangeStart,
+    rangeEnd,
+    ...filters,
     // Unfiltered pages are server-addressable; transient client filters keep
     // their existing API pagination instead of linking to a different result.
-    getPageHref: paginationPath && filters.price === "all" && filters.sort === "featured"
-      ? (pageNumber: number) => pageNumber > 1 ? `${paginationPath}?page=${pageNumber}` : paginationPath
-      : undefined,
-    setPrice: (price: CatalogPrice) => changeFilters({ ...filtersRef.current, price }),
-    setSort: (sort: CatalogSort) => changeFilters({ ...filtersRef.current, sort }),
+    getPageHref:
+      paginationPath && filters.price === "all" && filters.sort === "featured"
+        ? (pageNumber: number) =>
+            pageNumber > 1
+              ? `${paginationPath}?page=${pageNumber}`
+              : paginationPath
+        : undefined,
+    setPrice: (price: CatalogPrice) =>
+      changeFilters({ ...filtersRef.current, price }),
+    setSort: (sort: CatalogSort) =>
+      changeFilters({ ...filtersRef.current, sort }),
     clearFilters: () => changeFilters(DEFAULT_FILTERS),
     goToPage(pageNumber: number) {
-      const lastPage = Math.max(1, Math.ceil(pageRef.current.total / COLLECTION_PAGE_SIZE));
-      if (controllerRef.current || !Number.isSafeInteger(pageNumber) || pageNumber < 1 ||
-          pageNumber > lastPage || pageNumber === currentPageRef.current) return;
-      void requestPage({ query: queryRef.current, offset: (pageNumber - 1) * COLLECTION_PAGE_SIZE, pageNumber, clear: false, scroll: true });
+      const lastPage = Math.max(
+        1,
+        Math.ceil(pageRef.current.total / COLLECTION_PAGE_SIZE),
+      );
+      if (
+        controllerRef.current ||
+        !Number.isSafeInteger(pageNumber) ||
+        pageNumber < 1 ||
+        pageNumber > lastPage ||
+        pageNumber === currentPageRef.current
+      )
+        return;
+      void requestPage({
+        query: queryRef.current,
+        offset: (pageNumber - 1) * COLLECTION_PAGE_SIZE,
+        pageNumber,
+        clear: false,
+        scroll: true,
+      });
     },
     retry() {
-      if (!controllerRef.current && failedRequestRef.current) void requestPage(failedRequestRef.current);
+      if (!controllerRef.current && failedRequestRef.current)
+        void requestPage(failedRequestRef.current);
     },
   };
 }

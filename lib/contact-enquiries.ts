@@ -2,6 +2,7 @@ import "server-only";
 
 import { randomUUID } from "node:crypto";
 import { isValidIndianMobile, normaliseMobile } from "@/lib/contact";
+import { buildConsultationMessage, DESIGN_CONSULTATION_REQUIREMENT, validateConsultationDetails } from "@/lib/design-consultation";
 import type { ContactEnquiry, ContactEnquiryPage } from "@/lib/contact-enquiry-types";
 import { getSupabaseAdminClient } from "@/lib/supabase/admin";
 
@@ -71,7 +72,7 @@ export function validateContactEnquiry(body: Record<string, unknown>): { request
   };
   const rawRequirement = text(body.requirement, "requirement", 100);
   const requirement = requirementAliases[rawRequirement] || rawRequirement;
-  if (!["Wedding Cards", "Sagun Envelopes", "Rakhi Packaging Item"].includes(requirement)) throw new ContactEnquiryError("Choose a valid requirement.");
+  if (!["Wedding Cards", "Sagun Envelopes", "Rakhi Packaging Item", DESIGN_CONSULTATION_REQUIREMENT].includes(requirement)) throw new ContactEnquiryError("Choose a valid requirement.");
   const subAliases: Record<string, string> = {
     "None of the Above": "None Of The Above", "None of The Above": "None Of The Above",
     "Hindu Wedding Card": "Hindu Wedding Cards", "Muslim Wedding Card": "Muslim Wedding Cards",
@@ -96,9 +97,19 @@ export function validateContactEnquiry(body: Record<string, unknown>): { request
   if (eventDate && (!/^\d{4}-\d{2}-\d{2}$/.test(eventDate) || !Number.isFinite(Date.parse(`${eventDate}T00:00:00Z`)) || new Date(`${eventDate}T00:00:00Z`).toISOString().slice(0, 10) !== eventDate)) {
     throw new ContactEnquiryError("Choose a valid event date.");
   }
+  let message: string;
+  if (requirement === DESIGN_CONSULTATION_REQUIREMENT) {
+    try {
+      message = buildConsultationMessage(validateConsultationDetails(body.consultation));
+    } catch (error) {
+      throw new ContactEnquiryError(error instanceof Error ? error.message : "Enter valid consultation details.");
+    }
+  } else {
+    message = text(body.message, "message", 2000);
+  }
   return { requestId, data: {
     name, mobile, email, source: "Website", requirement, subRequirement, quantity, eventDate,
-    budgetPerUnit, totalBudget, message: text(body.message, "message", 2000),
+    budgetPerUnit, totalBudget, message,
   } };
 }
 

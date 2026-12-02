@@ -1,11 +1,12 @@
 import type { Product } from "@/types";
+import styles from "./ProductListing.module.css";
 
 type ProductPriceProps = Pick<Product, "price"> & {
   mrp?: number;
   priceClassName?: string;
   oldPriceClassName?: string;
   unavailableLabel?: string;
-  variant?: "default" | "card";
+  variant?: "default" | "card" | "listing";
 };
 
 /** The old price is informational; cart totals always use the selling price. */
@@ -22,19 +23,29 @@ export default function ProductPrice({
   const formatPrice = (value: number) =>
     `₹${value.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 
-  if (variant === "card") {
+  if (variant === "card" || variant === "listing") {
     const cardPrice = (value: number) =>
       `Rs. ${value.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     return (
       <>
         {showOldPrice && (
-          <del className="max-w-full break-words text-sm font-normal leading-normal text-neutral-600 decoration-[#b91c0c]">
+          <del
+            className={
+              variant === "listing"
+                ? styles.oldPrice
+                : "max-w-full break-words text-sm font-normal leading-normal text-neutral-600 decoration-[#b91c0c]"
+            }
+          >
             <span className="sr-only">Old price: </span>
             {cardPrice(mrp)}
           </del>
         )}
         <span
-          className={`max-w-full break-words text-base font-semibold leading-normal ${hasPrice ? "text-[#b91c0c]" : "text-neutral-600"}`}
+          className={
+            variant === "listing" && hasPrice
+              ? styles.price
+              : `max-w-full break-words text-base font-semibold leading-normal ${hasPrice ? "text-[#b91c0c]" : "text-neutral-600"}`
+          }
         >
           {hasPrice ? (
             <>

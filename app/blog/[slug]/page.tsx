@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Poppins } from "next/font/google";
 import { ChevronRight, Clock3 } from "lucide-react";
 import { getPublishedBlog, getPublishedBlogs } from "@/lib/blog-server";
-import { blogDate } from "@/lib/blog";
+import { blogDate, blogCategoryPath } from "@/lib/blog";
 import { getSiteUrl } from "@/lib/site-config";
 import { getBusinessIdentity } from "@/lib/business-schema";
 import { absoluteUrl } from "@/lib/seo";
@@ -97,7 +97,12 @@ export default async function ArticlePage({ params }: Props) {
                 <ChevronRight size={12} aria-hidden="true" />
                 <Link href="/blog">Blog</Link>
                 <ChevronRight size={12} aria-hidden="true" />
-                <span className={styles.category}>{post.category}</span>
+                <Link
+                  href={blogCategoryPath(post.category)}
+                  className={styles.category}
+                >
+                  {post.category}
+                </Link>
               </nav>
               <h1>{post.title}</h1>
               <div className={styles.heroMeta}>
@@ -126,7 +131,9 @@ export default async function ArticlePage({ params }: Props) {
                 <span>
                   Written by <strong>{post.author}</strong>
                 </span>
-                <Link href="/blog">Back to all stories</Link>
+                <Link href={blogCategoryPath(post.category)}>
+                  More in {post.category}
+                </Link>
               </footer>
             </div>
           </div>

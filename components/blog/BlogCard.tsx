@@ -1,10 +1,15 @@
 import Link from "next/link";
-import { ArrowUpRight, Clock3 } from "lucide-react";
 import { blogDate, type BlogSummary } from "@/lib/blog";
 import BlogImage from "./BlogImage";
-import styles from "./Blog.module.css";
+import styles from "./BlogCard.module.css";
 
-export default function BlogCard({ post }: { post: BlogSummary }) {
+export default function BlogCard({
+  post,
+  priority = false,
+}: {
+  post: BlogSummary;
+  priority?: boolean;
+}) {
   return (
     <article className={styles.card}>
       <Link
@@ -13,31 +18,26 @@ export default function BlogCard({ post }: { post: BlogSummary }) {
         tabIndex={-1}
         aria-hidden="true"
       >
-        <BlogImage src={post.cover_image} alt="" />
+        <BlogImage src={post.cover_image} alt="" priority={priority} />
       </Link>
       <div className={styles.cardBody}>
-        <div className={styles.meta}>
-          <span>{post.category}</span>
-          <span>
-            <Clock3 size={13} />
-            {post.reading_minutes} min read
-          </span>
-        </div>
-        <h3>
+        <h2>
           <Link href={`/blog/${post.slug}`}>{post.title}</Link>
-        </h3>
+        </h2>
+        <time
+          className={styles.date}
+          dateTime={post.published_at || undefined}
+        >
+          {blogDate(post.published_at)}
+        </time>
         <p>{post.excerpt}</p>
-        <div className={styles.cardBottom}>
-          <div className={styles.cardByline}>
-            <span>By {post.author}</span>
-            <time dateTime={post.published_at || undefined}>
-              {blogDate(post.published_at)}
-            </time>
-          </div>
-          <Link href={`/blog/${post.slug}`} aria-label={`Read ${post.title}`}>
-            <ArrowUpRight size={20} />
-          </Link>
-        </div>
+        <Link
+          href={`/blog/${post.slug}`}
+          className={styles.readMore}
+          aria-label={`Read more: ${post.title}`}
+        >
+          Read more
+        </Link>
       </div>
     </article>
   );

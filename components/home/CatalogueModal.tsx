@@ -142,8 +142,8 @@ export default function CatalogueModal({ range, onClose }: {
       <div className="flex max-h-[90dvh] flex-col">
         <header className="flex shrink-0 items-start justify-between gap-4 border-b border-gold/20 px-5 py-5 sm:px-8 sm:py-6">
           <div>
-            <p className="mb-2 text-sm font-bold uppercase tracking-[0.1em] text-gold-ink">Explore the catalogue</p>
-            <h2 id={`${id}-title`} className="font-serif text-2xl font-semibold text-maroon sm:text-3xl">{range.title} wedding cards</h2>
+            <p className="mb-2 text-sm font-bold uppercase tracking-[0.1em] text-gold-ink">Shop by Price</p>
+            <h2 id={`${id}-title`} className="font-serif text-2xl font-semibold text-maroon sm:text-3xl">Wedding cards · {range.title}</h2>
             <p id={`${id}-description`} className="mt-2 text-base text-ink-mid">{range.price} per card. Browse designs and view product details.</p>
           </div>
           <button ref={closeRef} type="button" onClick={onClose} aria-label="Close catalogue"

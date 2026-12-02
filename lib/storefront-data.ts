@@ -5,7 +5,11 @@ import { getSupabaseServerClient } from "@/lib/supabase/server";
 import type { WebProductRow } from "@/lib/catalog";
 import { applyCatalogPrintNames } from "@/lib/catalog-titles";
 import { catalogueErrorMessage } from "@/lib/catalog-errors";
-import { HIDDEN_STOREFRONT_SUBJECTS, isStorefrontSubjectVisible } from "@/lib/storefront-availability";
+import {
+  HIDDEN_STOREFRONT_SUBJECTS,
+  isStorefrontSubjectVisible,
+} from "@/lib/storefront-availability";
+import { isPotliBagProduct } from "@/lib/product-quantity";
 
 export interface StorefrontRow extends WebProductRow {
   item_category: string;
@@ -64,42 +68,60 @@ function missingContract(
 }
 
 // The existing page RPC already filters subjects before pagination and facets.
-// Cache only the narrow subject list so a paused collection needs no DB change.
-const readVisibleSubjectKeys = unstable_cache(async (): Promise<string[] | null> => {
-  const resource = "v_storefront_products";
-  if ((unavailableUntil.get(resource) ?? 0) > Date.now()) return null;
-  const subjects = new Set<string>();
-  const pageSize = 1000;
-  for (let offset = 0; ; offset += pageSize) {
-    const { data, error } = await getSupabaseServerClient().from(resource)
-      .select("subject_key")
-      .order("id", { ascending: true })
-      .range(offset, offset + pageSize - 1)
-      .returns<{ subject_key: string }[]>();
-    if (error) {
-      if (missingContract(error, resource)) return null;
-      throw new Error(`Product catalogue unavailable: ${catalogueErrorMessage(error)}`);
+// Cache only the narrow subject list so collection scoping needs no DB change.
+const readVisibleSubjectKeys = unstable_cache(
+  async (): Promise<string[] | null> => {
+    const resource = "v_storefront_products";
+    if ((unavailableUntil.get(resource) ?? 0) > Date.now()) return null;
+    const subjects = new Set<string>();
+    const pageSize = 1000;
+    for (let offset = 0; ; offset += pageSize) {
+      const { data, error } = await getSupabaseServerClient()
+        .from(resource)
+        .select("subject_key")
+        .order("id", { ascending: true })
+        .range(offset, offset + pageSize - 1)
+        .returns<{ subject_key: string }[]>();
+      if (error) {
+        if (missingContract(error, resource)) return null;
+        throw new Error(
+          `Product catalogue unavailable: ${catalogueErrorMessage(error)}`,
+        );
+      }
+      for (const row of data ?? []) {
+        if (isStorefrontSubjectVisible(row.subject_key))
+          subjects.add(row.subject_key);
+      }
+      if ((data?.length ?? 0) < pageSize) break;
     }
-    for (const row of data ?? []) {
-      if (isStorefrontSubjectVisible(row.subject_key)) subjects.add(row.subject_key);
-    }
-    if ((data?.length ?? 0) < pageSize) break;
-  }
-  return [...subjects].sort();
-}, ["visible-storefront-subjects-v1", HIDDEN_STOREFRONT_SUBJECTS.join("|")], {
-  revalidate: 60, tags: ["catalogue"],
-});
+    return [...subjects].sort();
+  },
+  ["visible-storefront-subjects-v1", HIDDEN_STOREFRONT_SUBJECTS.join("|")],
+  {
+    revalidate: 60,
+    tags: ["catalogue"],
+  },
+);
 
 /** null means the migration is not installed; [] is a valid empty result. */
 export async function readStorefrontRows(
-  options: { slug?: string; slugs?: string[]; offset?: number; limit?: number } = {},
+  options: {
+    slug?: string;
+    slugs?: string[];
+    offset?: number;
+    limit?: number;
+  } = {},
 ): Promise<StorefrontRow[] | null> {
   if (options.slugs?.length === 0) return [];
   const resource = "v_storefront_products";
   if ((unavailableUntil.get(resource) ?? 0) > Date.now()) return null;
   let query = getSupabaseServerClient().from(resource).select("*");
   if (HIDDEN_STOREFRONT_SUBJECTS.length) {
-    query = query.not("subject_key", "in", `(${HIDDEN_STOREFRONT_SUBJECTS.map((subject) => JSON.stringify(subject)).join(",")})`);
+    query = query.not(
+      "subject_key",
+      "in",
+      `(${HIDDEN_STOREFRONT_SUBJECTS.map((subject) => JSON.stringify(subject)).join(",")})`,
+    );
   }
   if (options.slug !== undefined) query = query.eq("slug", options.slug);
   if (options.slugs !== undefined) query = query.in("slug", options.slugs);
@@ -111,7 +133,9 @@ export async function readStorefrontRows(
     .returns<StorefrontRow[]>();
   if (error) {
     if (missingContract(error, resource)) return null;
-    throw new Error(`Product catalogue unavailable: ${catalogueErrorMessage(error)}`);
+    throw new Error(
+      `Product catalogue unavailable: ${catalogueErrorMessage(error)}`,
+    );
   }
   if (!Array.isArray(data)) {
     throw new Error("Product catalogue returned an invalid product list.");
@@ -126,18 +150,35 @@ export async function readStorefrontPage(
   const resource = "storefront_product_page";
   if ((unavailableUntil.get(resource) ?? 0) > Date.now()) return null;
   let visibleQuery = query;
-  if (HIDDEN_STOREFRONT_SUBJECTS.length) {
-    const subjects = query.p_subjects !== undefined
-      ? query.p_subjects.filter(isStorefrontSubjectVisible)
-      : await readVisibleSubjectKeys();
+  const weddingCardsOnly = query.p_wedding_only || query.p_wedding_collection;
+  if (HIDDEN_STOREFRONT_SUBJECTS.length || weddingCardsOnly) {
+    const subjects =
+      query.p_subjects !== undefined
+        ? query.p_subjects
+            .map((subject) => subject.trim().toLowerCase())
+            .filter(isStorefrontSubjectVisible)
+        : await readVisibleSubjectKeys();
     if (subjects === null) return null;
     // An empty array intentionally yields no rows; undefined would expose all.
-    visibleQuery = { ...query, p_subjects: subjects };
+    // Older database views consider Potli Bags wedding-eligible. Scope the RPC
+    // before it calculates totals, facets and page offsets, including when an
+    // ERP item category would otherwise override the product's subject.
+    visibleQuery = {
+      ...query,
+      p_subjects: weddingCardsOnly
+        ? subjects.filter((subject) => !isPotliBagProduct({ subject }))
+        : subjects,
+    };
   }
-  const { data, error } = await getSupabaseServerClient().rpc(resource, visibleQuery);
+  const { data, error } = await getSupabaseServerClient().rpc(
+    resource,
+    visibleQuery,
+  );
   if (error) {
     if (missingContract(error, resource)) return null;
-    throw new Error(`Product catalogue unavailable: ${catalogueErrorMessage(error)}`);
+    throw new Error(
+      `Product catalogue unavailable: ${catalogueErrorMessage(error)}`,
+    );
   }
   if (
     !data ||

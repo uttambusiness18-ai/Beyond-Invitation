@@ -3,6 +3,7 @@ import { getAllCategories } from "@/lib/products";
 import { fetchErpProductsBase } from "@/lib/catalog";
 import { getSiteUrl } from "@/lib/site-config";
 import { getPublishedBlogs } from "@/lib/blog-server";
+import { BLOG_CATEGORIES, blogCategoryPath } from "@/lib/blog";
 import { SHAGUN_ENVELOPES_ENABLED } from "@/lib/storefront-availability";
 import { getProductCardImages } from "@/lib/product-card-media";
 
@@ -26,17 +27,19 @@ function knownModifiedDate(value?: string | null): Date | undefined {
 }
 
 function productImageUrls(images: string[], siteUrl: string): string[] {
-  const crawlableImages = images.filter((image) =>
-    !/^[a-z][a-z\d+.-]*:/i.test(image.trim()) || /^https?:\/\//i.test(image.trim()),
+  const crawlableImages = images.filter(
+    (image) =>
+      !/^[a-z][a-z\d+.-]*:/i.test(image.trim()) ||
+      /^https?:\/\//i.test(image.trim()),
   );
   const urls = getProductCardImages(crawlableImages).flatMap((image) => {
     try {
       // Bare filenames use the same /products/ location as the storefront.
       const url = new URL(image.trim(), `${siteUrl}/products/`);
       return url.protocol === "https:" || url.protocol === "http:"
-        // Next 15's sitemap serializer inserts image URLs verbatim into XML.
-        // Escape query separators so signed/transformed image URLs stay valid.
-        ? [url.href.replace(/&/g, "&amp;")]
+        ? // Next 15's sitemap serializer inserts image URLs verbatim into XML.
+          // Escape query separators so signed/transformed image URLs stay valid.
+          [url.href.replace(/&/g, "&amp;")]
         : [];
     } catch {
       return [];
@@ -207,10 +210,19 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     priority: 0.65,
   }));
 
+  const blogCategoryRoutes: MetadataRoute.Sitemap = BLOG_CATEGORIES.map(
+    (category) => ({
+      url: `${siteUrl}${blogCategoryPath(category)}`,
+      changeFrequency: "weekly",
+      priority: 0.6,
+    }),
+  );
+
   return uniqueByUrl([
     ...staticRoutes,
     ...categoryRoutes,
     ...productRoutes,
     ...blogRoutes,
+    ...blogCategoryRoutes,
   ]);
 }

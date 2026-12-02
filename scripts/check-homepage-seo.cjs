@@ -6,27 +6,42 @@ const { JSDOM } = require("jsdom");
 const origin = process.argv[2] || "http://127.0.0.1:3200";
 const canonical = "https://www.beyondinvitation.co.in/";
 const title = "Wedding Cards in Kolkata | Beyond Invitation";
-const description = "Explore Bengali, traditional and designer wedding cards, shagun envelopes and wedding stationery at Beyond Invitation, Kolkata. Delivery across India.";
+const description =
+  "Explore Bengali, traditional and designer wedding cards, shagun envelopes and wedding stationery at Beyond Invitation, Kolkata. Delivery across India.";
 
 async function read(path) {
-  const response = await fetch(new URL(path, origin), { signal: AbortSignal.timeout(60000) });
+  const response = await fetch(new URL(path, origin), {
+    signal: AbortSignal.timeout(60000),
+  });
   assert.equal(response.status, 200, `${path} should return HTTP 200`);
   return { response, body: await response.text() };
 }
 
 (async () => {
   const [home, robots, sitemap, favicon] = await Promise.all([
-    read("/"), read("/robots.txt"), read("/sitemap.xml"), read("/logo.ico"),
+    read("/"),
+    read("/robots.txt"),
+    read("/sitemap.xml"),
+    read("/logo.ico"),
   ]);
-  assert.doesNotMatch(home.response.headers.get("x-robots-tag") || "", /noindex|none/i);
+  assert.doesNotMatch(
+    home.response.headers.get("x-robots-tag") || "",
+    /noindex|none/i,
+  );
   const document = new JSDOM(home.body).window.document;
   const single = (selector) => {
     const matches = document.querySelectorAll(selector);
     assert.equal(matches.length, 1, `Expected one ${selector}`);
-    assert.ok(document.head.contains(matches[0]), `${selector} must be in initial head HTML`);
+    assert.ok(
+      document.head.contains(matches[0]),
+      `${selector} must be in initial head HTML`,
+    );
     return matches[0];
   };
-  const meta = (name) => single(`meta[name="${name}"],meta[property="${name}"]`).getAttribute("content");
+  const meta = (name) =>
+    single(`meta[name="${name}"],meta[property="${name}"]`).getAttribute(
+      "content",
+    );
   assert.equal(single("title").textContent, title);
   assert.equal(meta("description"), description);
   assert.equal(document.querySelectorAll('meta[name="keywords"]').length, 0);
@@ -46,7 +61,13 @@ async function read(path) {
   assert.ok(meta("og:image:alt").includes("AC-623"));
   for (const name of ["robots", "googlebot"]) {
     const directives = meta(name).split(/,\s*/);
-    for (const expected of ["index", "follow", "max-video-preview:-1", "max-image-preview:large", "max-snippet:-1"]) {
+    for (const expected of [
+      "index",
+      "follow",
+      "max-video-preview:-1",
+      "max-image-preview:large",
+      "max-snippet:-1",
+    ]) {
       assert.ok(directives.includes(expected), `${name} missing ${expected}`);
     }
   }
@@ -58,35 +79,92 @@ async function read(path) {
   assert.equal(meta("publisher"), "Beyond Invitation");
   assert.match(favicon.response.headers.get("content-type"), /image\//);
   assert.equal(document.querySelectorAll("h1").length, 1);
-  assert.equal(document.querySelector("h1").textContent, "Wedding Invitation Cards in Kolkata");
-  const sectionCopy = [...document.querySelectorAll("p,h2,h3")].map(node => node.textContent.trim());
+  assert.equal(
+    document.querySelector("h1").textContent,
+    "Wedding Invitation Cards in Kolkata",
+  );
+  const sectionCopy = [...document.querySelectorAll("p,h2,h3")].map((node) =>
+    node.textContent.trim(),
+  );
   for (const text of [
-    "Limited time offer", "Sale Collection", "Fresh from our catalogue", "Trendy Collection",
-    "Exclusive & elegant", "Premium Invitations", "Custom Printing", "Pan-India Delivery",
-    "Premium Quality", "Bulk Discounts",
+    "Limited time offer",
+    "Sale Collection",
+    "Fresh from our catalogue",
+    "Trendy Collection",
+    "Exclusive & elegant",
+    "Premium Invitations",
+    "Your Invitation In Just Five Steps",
+    "Choose Invitation",
   ]) {
-    assert.equal(sectionCopy.filter(value => value === text).length, 1, `Streamed HTML must contain ${text} once`);
+    assert.equal(
+      sectionCopy.filter((value) => value === text).length,
+      1,
+      `Streamed HTML must contain ${text} once`,
+    );
   }
-  const featuredDesign = document.querySelector('[data-product-slug="414040"] h3');
-  if (featuredDesign) assert.equal(featuredDesign.textContent, "Ivory White, Gold and Blush Pink Floral Wedding Invitation (414040)");
-  for (const image of document.images) assert.ok(image.hasAttribute("alt"), `Missing alt: ${image.src}`);
-  assert.equal(document.querySelectorAll('a[href="/collections/shagun-boxes"]').length, 0);
-  assert.equal(document.querySelectorAll('a[href*="weddingcardsmanufacturer2022"]').length, 0);
-  assert.ok(document.querySelector('a[href="https://www.facebook.com/beyondinvitationofficial"]'));
-  const graphs = [...document.querySelectorAll('script[type="application/ld+json"]')].map(el => JSON.parse(el.textContent));
-  const entities = graphs.flatMap(graph => graph["@graph"] || []);
-  assert.deepEqual(entities.map(entity => entity["@type"]).sort(), ["Brand", "LocalBusiness", "Organization", "WebSite"]);
-  assert.equal(new Set(entities.map(entity => entity["@id"])).size, 4);
-  const byType = Object.fromEntries(entities.map(entity => [entity["@type"], entity]));
-  assert.equal(byType.Organization.legalName, "Bharat Agency Wedding Cards Pvt. Ltd.");
+  const featuredDesign = document.querySelector(
+    '[data-product-slug="414040"] h3',
+  );
+  if (featuredDesign)
+    assert.equal(
+      featuredDesign.textContent,
+      "Ivory White, Gold and Blush Pink Floral Wedding Invitation (414040)",
+    );
+  for (const image of document.images)
+    assert.ok(image.hasAttribute("alt"), `Missing alt: ${image.src}`);
+  assert.equal(
+    document.querySelectorAll('a[href="/collections/shagun-boxes"]').length,
+    0,
+  );
+  assert.equal(
+    document.querySelectorAll('a[href*="weddingcardsmanufacturer2022"]').length,
+    0,
+  );
+  assert.ok(
+    document.querySelector(
+      'a[href="https://www.facebook.com/beyondinvitationofficial"]',
+    ),
+  );
+  const graphs = [
+    ...document.querySelectorAll('script[type="application/ld+json"]'),
+  ].map((el) => JSON.parse(el.textContent));
+  const entities = graphs.flatMap((graph) => graph["@graph"] || []);
+  assert.deepEqual(entities.map((entity) => entity["@type"]).sort(), [
+    "Brand",
+    "LocalBusiness",
+    "Organization",
+    "WebSite",
+  ]);
+  assert.equal(new Set(entities.map((entity) => entity["@id"])).size, 4);
+  const byType = Object.fromEntries(
+    entities.map((entity) => [entity["@type"], entity]),
+  );
+  assert.equal(
+    byType.Organization.legalName,
+    "Bharat Agency Wedding Cards Pvt. Ltd.",
+  );
   assert.equal(byType.Brand.name, "Beyond Invitation");
   assert.equal(byType.Organization.brand["@id"], byType.Brand["@id"]);
-  assert.equal(byType.LocalBusiness.parentOrganization["@id"], byType.Organization["@id"]);
+  assert.equal(
+    byType.LocalBusiness.parentOrganization["@id"],
+    byType.Organization["@id"],
+  );
   assert.equal(byType.WebSite.publisher["@id"], byType.Organization["@id"]);
   assert.match(robots.body, /^Allow: \/\s*$/m);
   assert.doesNotMatch(robots.body, /^Disallow: \/\s*$/m);
   assert.ok(robots.body.includes(`Sitemap: ${canonical}sitemap.xml`));
-  const xml = new JSDOM(sitemap.body, { contentType: "application/xml" }).window.document;
-  assert.equal([...xml.querySelectorAll("url > loc")].filter(el => el.textContent === canonical).length, 1);
-  console.log(`PASS: initial HTML metadata, entity graph, H1, ${document.images.length} image alt attributes, social/box links, robots, sitemap and favicon.`);
-})().catch(error => { console.error(error); process.exitCode = 1; });
+  const xml = new JSDOM(sitemap.body, { contentType: "application/xml" }).window
+    .document;
+  assert.equal(
+    [...xml.querySelectorAll("url > loc")].filter(
+      (el) => el.textContent === canonical,
+    ).length,
+    1,
+  );
+  console.log(
+    `PASS: initial HTML metadata, entity graph, H1, ${document.images.length} image alt attributes, social/box links, robots, sitemap and favicon.`,
+  );
+})().catch((error) => {
+  console.error(error);
+  process.exitCode = 1;
+});
