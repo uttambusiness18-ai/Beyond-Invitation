@@ -2,19 +2,21 @@
 
 import type { Metadata } from "next";
 import Link from "next/link";
+import JsonLd from "@/components/seo/JsonLd";
 import { BRAND, TAGLINE } from "@/components/siteConfig";
-import { BUSINESS_ADDRESS_TEXT, siteUrl } from "@/lib/site-config";
+import { getBrandIdentity, getOrganizationIdentity } from "@/lib/business-schema";
+import { BUSINESS_ADDRESS_TEXT, BUSINESS_DESCRIPTION, siteUrl } from "@/lib/site-config";
 import { SHAGUN_ENVELOPES_ENABLED } from "@/lib/storefront-availability";
 
 export const metadata: Metadata = {
-  title: `About Us | ${BRAND}`,
-  description: SHAGUN_ENVELOPES_ENABLED
-    ? "Learn about Beyond Invitation, a brand of Bharat Agency Wedding Cards Pvt. Ltd., carrying a 65+ year legacy in wedding cards, shagun envelopes and celebration stationery."
-    : "Learn about Beyond Invitation, a brand of Bharat Agency Wedding Cards Pvt. Ltd., carrying a 65+ year legacy in wedding cards and celebration stationery.",
+  title: "About Our Wedding Card Manufacturing",
+  description: BUSINESS_DESCRIPTION,
   alternates: {
     canonical: "/about",
   },
   openGraph: {
+    title: `About Our Wedding Card Manufacturing | ${BRAND}`,
+    description: BUSINESS_DESCRIPTION,
     url: siteUrl("/about"),
   },
 };
@@ -23,7 +25,7 @@ const highlights = [
   { value: "65+", label: "Years of Legacy" },
   { value: SHAGUN_ENVELOPES_ENABLED ? "3" : "2", label: "Celebrations Categories" },
   { value: "Premium", label: SHAGUN_ENVELOPES_ENABLED ? "Cards, Envelopes & Packaging" : "Cards & Packaging" },
-  { value: "Kolkata", label: "Based Wedding Card House" },
+  { value: "Kolkata", label: "Wedding Card Manufacturer" },
 ];
 
 const values = [
@@ -75,6 +77,18 @@ const process = [
 export default function AboutPage() {
   return (
     <main className="overflow-x-clip bg-white text-ink">
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@type": "AboutPage",
+          "@id": `${siteUrl("/about")}#webpage`,
+          url: siteUrl("/about"),
+          name: `About Our Wedding Card Manufacturing | ${BRAND}`,
+          description: BUSINESS_DESCRIPTION,
+          mainEntity: getBrandIdentity(),
+          about: getOrganizationIdentity(),
+        }}
+      />
       {/* Hero */}
       <section className="relative overflow-hidden bg-paper">
         <div className="absolute inset-0 pointer-events-none opacity-[0.05]">
@@ -85,19 +99,22 @@ export default function AboutPage() {
         <div className="relative mx-auto grid min-w-0 max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 md:px-8 lg:grid-cols-2 lg:gap-12 lg:px-10 lg:py-24">
           <div className="min-w-0 max-w-2xl">
             <p className="mb-4 text-sm font-semibold uppercase tracking-[0.1em] text-carbon">
-              Our Story
+              About Beyond Invitation
             </p>
 
             <h1 className="break-words font-display text-4xl leading-[1.08] text-carbon sm:text-5xl lg:text-[3.25rem] xl:text-6xl">
-              Invitations that carry a legacy.
+              Wedding card manufacturer in Kolkata.
             </h1>
 
             <p className="mt-6 text-base leading-8 text-ink-mid sm:text-lg">
-              {BRAND} is the brand of Bharat Agency Wedding Cards Pvt. Ltd.,
-              a company with a legacy of over 65 years. What started as a
-              greeting card business gradually grew into a trusted wedding card
-              house, and today we create {SHAGUN_ENVELOPES_ENABLED ? "wedding cards, shagun envelopes and boxes" : "wedding cards and boxes"} for celebrations that deserve a beautiful
-              beginning.
+              {BUSINESS_DESCRIPTION}
+            </p>
+
+            <p className="mt-4 text-base leading-8 text-ink-mid sm:text-lg">
+              We manufacture wedding invitation cards and sell them under the
+              {" "}{BRAND} brand. Our business carries a legacy of over 65 years,
+              beginning with greeting cards and growing into wedding invitations.
+              Today, our collections include {SHAGUN_ENVELOPES_ENABLED ? "wedding cards, shagun envelopes and boxes" : "wedding cards and boxes"} for celebrations that deserve a beautiful beginning.
             </p>
 
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">

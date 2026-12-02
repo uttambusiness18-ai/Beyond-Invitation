@@ -1,6 +1,7 @@
 ﻿import { MIN_ORDER_QUANTITY, WEDDING_BOX_MIN_ORDER_QUANTITY } from "@/lib/product-quantity";
 
 import { SHAGUN_ENVELOPES_ENABLED } from "@/lib/storefront-availability";
+import { BUSINESS_DESCRIPTION } from "@/lib/site-config";
 
 export type FaqItem = {
   id: string;
@@ -11,6 +12,12 @@ export type FaqItem = {
 
 // Keep answers aligned with the product page, checkout and published policies.
 export const faqItems: FaqItem[] = [
+  {
+    id: "wedding-card-manufacturer",
+    question: "Is Beyond Invitation a wedding card manufacturer?",
+    answer: `Yes. ${BUSINESS_DESCRIPTION} We manufacture wedding invitation cards and sell them under the Beyond Invitation brand. You can browse our designs online or visit our Kolkata showroom.`,
+    links: [{ label: "About our manufacturing business", href: "/about" }],
+  },
   {
     id: "place-order",
     question: "How do I place an order?",

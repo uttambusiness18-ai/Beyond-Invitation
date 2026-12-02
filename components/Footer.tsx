@@ -1,7 +1,7 @@
 import Link from "@/components/NavigationLink";
 import { BRAND, TAGLINE } from "./siteConfig";
 import { CookiePreferencesButton } from "./CookiesConsent";
-import { CONTACT } from "@/lib/site-config";
+import { BUSINESS_DESCRIPTION, CONTACT } from "@/lib/site-config";
 import FooterBottom from "./FooterBottom";
 
 const footerColumns = [
@@ -99,8 +99,7 @@ export default function Footer() {
             </div>
 
             <p className="mt-6 max-w-[35ch] text-base leading-relaxed text-white/90">
-              Invitation cards tailored to your theme and finished by hand —
-              exclusive designs paired with unparalleled service.
+              {BUSINESS_DESCRIPTION}
             </p>
 
             <div className="mt-8 flex flex-wrap gap-4">

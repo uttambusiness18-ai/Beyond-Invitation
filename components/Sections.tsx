@@ -3,7 +3,11 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 
 import type { Category } from "@/types";
-import { BUSINESS_ADDRESS_TEXT, CONTACT } from "@/lib/site-config";
+import {
+  BUSINESS_ADDRESS_TEXT,
+  BUSINESS_DESCRIPTION,
+  CONTACT,
+} from "@/lib/site-config";
 import {
   isStorefrontCollectionVisible,
   SHAGUN_ENVELOPES_ENABLED,
@@ -298,7 +302,21 @@ export function WhyUs() {
   return (
     <section className="bg-white px-4 py-20 sm:px-6 lg:px-8">
       <div className="mx-auto max-w-7xl">
-        <SectionHeading eyebrow="Why choose us" title="Made for Moments" />
+        <SectionHeading
+          eyebrow="Why choose us"
+          title="Wedding Card Manufacturer in Kolkata"
+        />
+
+        <p className="mx-auto mb-10 max-w-3xl text-center text-base leading-8 text-stone-600 sm:text-lg">
+          {BUSINESS_DESCRIPTION}{" "}
+          <Link
+            href="/about"
+            className="text-amber-800 underline underline-offset-4"
+          >
+            Read our story
+          </Link>
+          .
+        </p>
 
         <div className="grid gap-6 md:grid-cols-3">
           {cards.map((c) => (

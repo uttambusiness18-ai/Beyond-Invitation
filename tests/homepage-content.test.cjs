@@ -6,19 +6,31 @@ const React = require("react");
 const { renderToStaticMarkup } = require("react-dom/server");
 const { JSDOM } = require("jsdom");
 const { load, root } = require("./channels/helper.cjs");
-const { ImageConfigContext } = require("next/dist/shared/lib/image-config-context.shared-runtime");
+const {
+  ImageConfigContext,
+} = require("next/dist/shared/lib/image-config-context.shared-runtime");
 const { imageConfigDefault } = require("next/dist/shared/lib/image-config");
 const { PHASE_PRODUCTION_SERVER } = require("next/constants");
-const imageConfig = { ...imageConfigDefault, ...require("../next.config.js")(PHASE_PRODUCTION_SERVER).images };
+const imageConfig = {
+  ...imageConfigDefault,
+  ...require("../next.config.js")(PHASE_PRODUCTION_SERVER).images,
+};
 
 function documentFor(component, props = {}) {
-  const element = React.createElement(ImageConfigContext.Provider, { value: imageConfig }, React.createElement(component, props));
+  const element = React.createElement(
+    ImageConfigContext.Provider,
+    { value: imageConfig },
+    React.createElement(component, props),
+  );
   return new JSDOM(renderToStaticMarkup(element)).window.document;
 }
 
-const { CelebrationGrid, FeatureStrip, OurShowroom } = load("components/Sections.tsx", {
-  "@/components/ProductGrid": { ProductSection: () => null },
-});
+const { CelebrationGrid, FeatureStrip, OurShowroom } = load(
+  "components/Sections.tsx",
+  {
+    "@/components/ProductGrid": { ProductSection: () => null },
+  },
+);
 
 test("every homepage category links to an existing route and has an accessible name", () => {
   const document = documentFor(CelebrationGrid, { categories: [] });
@@ -29,9 +41,13 @@ test("every homepage category links to an existing route and has an accessible n
     const href = link.getAttribute("href");
     assert.ok(link.getAttribute("aria-label")?.trim(), href);
     const staticRoute = fs.existsSync(path.join(root, "app", href, "page.tsx"));
-    const dynamicCategory = href.startsWith("/collections/") &&
+    const dynamicCategory =
+      href.startsWith("/collections/") &&
       categories.some((category) => href === `/collections/${category.slug}`);
-    assert.ok(staticRoute || dynamicCategory, `Missing category destination: ${href}`);
+    assert.ok(
+      staticRoute || dynamicCategory,
+      `Missing category destination: ${href}`,
+    );
     const image = link.querySelector("img");
     assert.ok(image?.getAttribute("alt")?.trim(), href);
     assert.equal(image.getAttribute("loading"), "lazy");
@@ -40,26 +56,45 @@ test("every homepage category links to an existing route and has an accessible n
 });
 
 test("homepage headings identify the page and give service headings a parent section", () => {
-  const HeroVideo = load("components/HeroVideo.tsx", { "./HeroVideo.module.css": {} }).default;
+  const HeroVideo = load("components/HeroVideo.tsx", {
+    "./HeroVideo.module.css": {},
+  }).default;
   const hero = documentFor(HeroVideo);
   assert.equal(hero.querySelectorAll("h1").length, 1);
-  assert.equal(hero.querySelector("h1").textContent, "Wedding Invitation Cards in Kolkata");
-  const headings = [...documentFor(FeatureStrip).querySelectorAll("h1,h2,h3,h4,h5,h6")];
+  assert.equal(
+    hero.querySelector("h1").textContent,
+    "Wedding Invitation Card Manufacturer in Kolkata",
+  );
+  const headings = [
+    ...documentFor(FeatureStrip).querySelectorAll("h1,h2,h3,h4,h5,h6"),
+  ];
   assert.equal(headings[0].tagName, "H2");
-  assert.equal(headings.filter((heading) => heading.tagName === "H3").length, 4);
+  assert.equal(
+    headings.filter((heading) => heading.tagName === "H3").length,
+    4,
+  );
 });
 
 test("footer uses the official Facebook profile and top-level headings for its navigation groups", () => {
   const Footer = load("components/Footer.tsx", {
-    "./CookiesConsent": { CookiePreferencesButton: () => React.createElement("button", null, "Cookie preferences") },
+    "./CookiesConsent": {
+      CookiePreferencesButton: () =>
+        React.createElement("button", null, "Cookie preferences"),
+    },
   }).default;
   const document = documentFor(Footer);
-  assert.equal(document.querySelector('a[aria-label="Facebook"]').getAttribute("href"), "https://www.facebook.com/beyondinvitationofficial");
+  assert.equal(
+    document.querySelector('a[aria-label="Facebook"]').getAttribute("href"),
+    "https://www.facebook.com/beyondinvitationofficial",
+  );
   const headings = [...document.querySelectorAll("h1,h2,h3,h4,h5,h6")];
   assert.equal(headings.length, 2);
   assert.ok(headings.every((heading) => heading.tagName === "H2"));
   for (const link of document.querySelectorAll("a")) {
-    assert.ok(link.getAttribute("aria-label")?.trim() || link.textContent.trim(), link.getAttribute("href"));
+    assert.ok(
+      link.getAttribute("aria-label")?.trim() || link.textContent.trim(),
+      link.getAttribute("href"),
+    );
   }
 });
 
@@ -70,11 +105,21 @@ test("showroom and decorative catalogue images provide responsive sizing without
   assert.equal(showroom.getAttribute("width"), "1086");
   assert.equal(showroom.getAttribute("height"), "1448");
   assert.equal(showroom.getAttribute("loading"), "lazy");
-  const CatalogueAnimatedCard = load("components/CatalogueAnimatedCard.tsx").default;
+  const CatalogueAnimatedCard = load(
+    "components/CatalogueAnimatedCard.tsx",
+  ).default;
   const card = documentFor(CatalogueAnimatedCard, {
-    title: "Affordable", price: "MRP below ₹50", image: "/collections/cat1.png", onClick: () => {},
+    title: "Affordable",
+    price: "MRP below ₹50",
+    image: "/collections/cat1.png",
+    onClick: () => {},
   });
-  assert.ok(card.querySelector("button").getAttribute("aria-label").includes("Affordable"));
+  assert.ok(
+    card
+      .querySelector("button")
+      .getAttribute("aria-label")
+      .includes("Affordable"),
+  );
   const image = card.querySelector("img");
   assert.equal(image.getAttribute("alt"), "");
   assert.ok(image.getAttribute("sizes"));

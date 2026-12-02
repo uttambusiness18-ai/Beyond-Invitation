@@ -1,5 +1,5 @@
 import { SHAGUN_ENVELOPES_ENABLED } from "@/lib/storefront-availability";
-import { BRAND_NAME, BUSINESS_NAME, BUSINESS_ADDRESS_TEXT, CONTACT } from "@/lib/site-config";
+import { BUSINESS_DESCRIPTION, BUSINESS_ADDRESS_TEXT, CONTACT } from "@/lib/site-config";
 
 // Public facts only. Sources: app/visit-us/page.tsx, components/Footer.tsx,
 // lib/faq.ts, app/about/page.tsx, app/terms-and-conditions/page.tsx,
@@ -29,7 +29,7 @@ export const CHATBOT_MISSING_FACTS = [
 ] as const;
 
 export const CHATBOT_KNOWLEDGE = `
-Brand: ${BUSINESS_NAME}, a brand of ${BRAND_NAME}
+Business and manufacturer identity: ${BUSINESS_DESCRIPTION}
 Products: Wedding invitation cards, including Hindu, Muslim and Christian cards; ${SHAGUN_ENVELOPES_ENABLED ? "shagun envelopes; " : ""}wedding boxes; rakhi products; festive gifting stationery and packaging.
 ${SHAGUN_ENVELOPES_ENABLED ? "" : "Website availability: Shagun envelopes are temporarily unavailable on the website. Do not recommend them or promise a return date or showroom availability."}
 Showroom address: ${CHATBOT_SHOWROOM.address}

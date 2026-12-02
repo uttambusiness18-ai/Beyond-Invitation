@@ -1,5 +1,6 @@
 import {
   BUSINESS_NAME,
+  BUSINESS_DESCRIPTION,
   BUSINESS_IMAGE,
   BUSINESS_ADDRESS,
   CONTACT,
@@ -20,7 +21,12 @@ function getBrandLogo() {
 }
 
 function getSocialProfiles() {
-  return [CONTACT.instagram, CONTACT.facebook, CONTACT.youtube, CONTACT.threads];
+  return [
+    CONTACT.instagram,
+    CONTACT.facebook,
+    CONTACT.youtube,
+    CONTACT.threads,
+  ];
 }
 
 export function getBrandIdentity() {
@@ -28,7 +34,7 @@ export function getBrandIdentity() {
     "@type": "Brand",
     "@id": `${getSiteUrl()}/#brand`,
     name: SITE_NAME,
-    description: `${SITE_NAME} is a brand owned and operated by ${LEGAL_COMPANY_NAME}`,
+    description: BUSINESS_DESCRIPTION,
     url: `${getSiteUrl()}/`,
     logo: getBrandLogo(),
     sameAs: getSocialProfiles(),
@@ -42,6 +48,7 @@ export function getOrganizationIdentity() {
     name: LEGAL_COMPANY_NAME,
     legalName: LEGAL_COMPANY_NAME,
     alternateName: "Bharat Agency",
+    description: BUSINESS_DESCRIPTION,
     url: `${getSiteUrl()}/`,
     brand: { "@id": `${getSiteUrl()}/#brand` },
     telephone: CONTACT.displayPhone.replace(/\s/g, ""),
@@ -60,6 +67,7 @@ export function getBusinessIdentity() {
     legalName: LEGAL_COMPANY_NAME,
     url: `${getSiteUrl()}/`,
     image: siteUrl(BUSINESS_IMAGE),
+    description: BUSINESS_DESCRIPTION,
     logo: getBrandLogo(),
     brand: getBrandIdentity(),
     parentOrganization: getOrganizationIdentity(),

@@ -2,14 +2,23 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
-import { BUSINESS_ADDRESS_TEXT, BUSINESS_IMAGE, BUSINESS_NAME, CONTACT, SITE_NAME, siteUrl } from "@/lib/site-config";
+import {
+  BUSINESS_ADDRESS_TEXT,
+  BUSINESS_IMAGE,
+  BUSINESS_NAME,
+  CONTACT,
+  SITE_NAME,
+  siteUrl,
+} from "@/lib/site-config";
 import { getBusinessIdentity } from "@/lib/business-schema";
 import JsonLd from "@/components/seo/JsonLd";
 import { SHAGUN_ENVELOPES_ENABLED } from "@/lib/storefront-availability";
 
 const title = `Visit ${BUSINESS_NAME}`;
-const description = `Visit ${BUSINESS_NAME} at ${BUSINESS_ADDRESS_TEXT}.`;
-const images = [{ url: siteUrl(BUSINESS_IMAGE), alt: `${BUSINESS_NAME} showroom in Kolkata` }];
+const description = `Visit the showroom of ${BUSINESS_NAME}, a wedding invitation card manufacturer, at ${BUSINESS_ADDRESS_TEXT}.`;
+const images = [
+  { url: siteUrl(BUSINESS_IMAGE), alt: `${BUSINESS_NAME} showroom in Kolkata` },
+];
 
 export const metadata: Metadata = {
   title: { absolute: title },
@@ -32,21 +41,26 @@ export default function VisitUsPage() {
   const business = getBusinessIdentity();
   return (
     <main className="min-h-screen bg-[#fffaf5]">
-      <JsonLd data={{
-        "@context": "https://schema.org",
-        "@graph": [
-          business,
-          {
-            "@type": "WebPage",
-            "@id": `${siteUrl("/visit-us")}#webpage`,
-            url: siteUrl("/visit-us"),
-            name: title,
-            description,
-            mainEntity: { "@id": business["@id"] },
-            primaryImageOfPage: { "@type": "ImageObject", url: siteUrl(BUSINESS_IMAGE) },
-          },
-        ],
-      }} />
+      <JsonLd
+        data={{
+          "@context": "https://schema.org",
+          "@graph": [
+            business,
+            {
+              "@type": "WebPage",
+              "@id": `${siteUrl("/visit-us")}#webpage`,
+              url: siteUrl("/visit-us"),
+              name: title,
+              description,
+              mainEntity: { "@id": business["@id"] },
+              primaryImageOfPage: {
+                "@type": "ImageObject",
+                url: siteUrl(BUSINESS_IMAGE),
+              },
+            },
+          ],
+        }}
+      />
       <section className="border-b border-amber-100 bg-gradient-to-br from-[#fff7ed] via-white to-[#fef3c7]">
         <div className="mx-auto grid min-w-0 max-w-6xl items-center gap-10 px-4 py-12 sm:px-6 sm:py-16 lg:grid-cols-[minmax(0,1fr)_minmax(320px,400px)] lg:px-8 lg:py-20 xl:grid-cols-[minmax(0,1fr)_430px]">
           {/* Text */}
@@ -60,15 +74,19 @@ export default function VisitUsPage() {
             </h1>
 
             <p className="mt-5 max-w-2xl text-base leading-8 text-neutral-700 sm:text-lg">
-              Visit our Kolkata showroom to explore {SHAGUN_ENVELOPES_ENABLED ? "wedding cards, boxes and fancy money envelopes" : "wedding cards and boxes"}. Our team will help you
-              choose designs, understand finishes and plan the right invitation
-              for your celebration.
+              Meet {BUSINESS_NAME}, a wedding invitation card manufacturer, at
+              our Kolkata showroom. Explore{" "}
+              {SHAGUN_ENVELOPES_ENABLED
+                ? "wedding cards, boxes and fancy money envelopes"
+                : "wedding cards and boxes"}
+              . Our team will help you choose designs, understand finishes and
+              plan the right invitation for your celebration.
             </p>
 
             <div className="mt-8 grid gap-4 sm:grid-cols-2">
               <div className="min-w-0 rounded-2xl border border-amber-100 bg-white p-5 shadow-sm">
                 <p className="text-base font-semibold uppercase tracking-[0.1em] text-amber-700">
-                  Address
+                  Showroom Address
                 </p>
                 <p className="mt-3 break-words text-base leading-7 text-neutral-800 [overflow-wrap:anywhere]">
                   {BUSINESS_ADDRESS_TEXT}
@@ -118,7 +136,7 @@ export default function VisitUsPage() {
               <div className="relative aspect-[3/4] overflow-hidden rounded-[1.5rem]">
                 <Image
                   src="/visit-us/bharat-agency-storefront.jpg"
-                  alt="Bharat Agency Wedding Cards Pvt. Ltd. storefront in Kolkata"
+                  alt={`${BUSINESS_NAME} showroom in Kolkata`}
                   fill
                   priority
                   sizes="(max-width: 768px) 100vw, 430px"
@@ -129,10 +147,10 @@ export default function VisitUsPage() {
 
             <div className="absolute bottom-6 left-6 right-6 rounded-2xl border border-white/60 bg-white/90 p-4 shadow-lg backdrop-blur">
               <p className="text-base font-semibold text-neutral-950">
-                Bharat Agency Wedding Cards Pvt. Ltd.
+                {BUSINESS_NAME}
               </p>
               <p className="mt-1 text-sm leading-5 text-neutral-600">
-                {SHAGUN_ENVELOPES_ENABLED ? "Distributor of Khushi Wedding Cards, Boxes & Fancy Money Envelopes." : "Distributor of Khushi Wedding Cards & Boxes."}
+                Wedding invitation card manufacturer in Kolkata.
               </p>
             </div>
           </div>
@@ -168,7 +186,7 @@ export default function VisitUsPage() {
                   <span className="font-semibold text-neutral-950">
                     Business:
                   </span>{" "}
-                  Bharat Agency Wedding Cards Pvt. Ltd.
+                  {BUSINESS_NAME}
                 </p>
                 <p>
                   <span className="font-semibold text-neutral-950">

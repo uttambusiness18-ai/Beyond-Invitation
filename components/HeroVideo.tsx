@@ -22,13 +22,22 @@ export default function HeroVideo() {
     // and looping preserve the five-second delay and 18-second display window.
     const update = () => {
       const time = Math.max(0, video.currentTime - OVERLAY_START_SECONDS);
-      overlay.hidden = video.currentTime < OVERLAY_START_SECONDS || time >= OVERLAY_DURATION_SECONDS;
-      overlay.style.setProperty("--overlay-time", `${-Math.min(time, OVERLAY_DURATION_SECONDS)}s`);
+      overlay.hidden =
+        video.currentTime < OVERLAY_START_SECONDS ||
+        time >= OVERLAY_DURATION_SECONDS;
+      overlay.style.setProperty(
+        "--overlay-time",
+        `${-Math.min(time, OVERLAY_DURATION_SECONDS)}s`,
+      );
     };
     const tick = () => {
       frame = null;
       update();
-      if (!video.paused && !video.ended && video.currentTime < OVERLAY_START_SECONDS + OVERLAY_DURATION_SECONDS) {
+      if (
+        !video.paused &&
+        !video.ended &&
+        video.currentTime < OVERLAY_START_SECONDS + OVERLAY_DURATION_SECONDS
+      ) {
         frame = window.requestAnimationFrame(tick);
       }
     };
@@ -36,7 +45,15 @@ export default function HeroVideo() {
       if (frame !== null) window.cancelAnimationFrame(frame);
       tick();
     };
-    const events = ["playing", "pause", "seeking", "seeked", "timeupdate", "loadedmetadata", "ended"];
+    const events = [
+      "playing",
+      "pause",
+      "seeking",
+      "seeked",
+      "timeupdate",
+      "loadedmetadata",
+      "ended",
+    ];
     events.forEach((event) => video.addEventListener(event, sync));
     sync();
     return () => {
@@ -51,7 +68,9 @@ export default function HeroVideo() {
       data-no-text-motion
       className={styles.hero}
     >
-      <h1 className="sr-only">Wedding Invitation Cards in Kolkata</h1>
+      <h1 className="sr-only">
+        Wedding Invitation Card Manufacturer in Kolkata
+      </h1>
       <video
         ref={videoRef}
         className={styles.video}
@@ -72,8 +91,10 @@ export default function HeroVideo() {
       />
       <div ref={overlayRef} className={styles.overlay} hidden>
         <p className={styles.headline}>
-          <span className={styles.line}>Beautifully crafted to make{" "}</span>
-          <span className={`${styles.line} ${styles.lastLine}`}>every celebration special</span>
+          <span className={styles.line}>Beautifully crafted to make </span>
+          <span className={`${styles.line} ${styles.lastLine}`}>
+            every celebration special
+          </span>
         </p>
       </div>
     </section>

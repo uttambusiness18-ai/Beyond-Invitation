@@ -5,9 +5,9 @@ const { JSDOM } = require("jsdom");
 
 const origin = process.argv[2] || "http://127.0.0.1:3200";
 const canonical = "https://www.beyondinvitation.co.in/";
-const title = "Wedding Cards in Kolkata | Beyond Invitation";
+const title = "Wedding Card Manufacturer in Kolkata | Beyond Invitation";
 const description =
-  "Explore Bengali, traditional and designer wedding cards, shagun envelopes and wedding stationery at Beyond Invitation, Kolkata. Delivery across India.";
+  "Beyond Invitation (A brand of Bharat Agency Wedding Cards Pvt Ltd). Wedding invitation card manufacturer in Kolkata. Delivery across India.";
 
 async function read(path) {
   const response = await fetch(new URL(path, origin), {
@@ -75,13 +75,16 @@ async function read(path) {
   assert.equal(single("meta[charset]").getAttribute("charset"), "utf-8");
   assert.match(meta("viewport"), /width=device-width/);
   assert.equal(meta("application-name"), "Beyond Invitation");
-  assert.equal(meta("author"), "Bharat Agency Wedding Cards Pvt. Ltd.");
+  assert.equal(
+    meta("author"),
+    "Beyond Invitation (A brand of Bharat Agency Wedding Cards Pvt Ltd)",
+  );
   assert.equal(meta("publisher"), "Beyond Invitation");
   assert.match(favicon.response.headers.get("content-type"), /image\//);
   assert.equal(document.querySelectorAll("h1").length, 1);
   assert.equal(
     document.querySelector("h1").textContent,
-    "Wedding Invitation Cards in Kolkata",
+    "Wedding Invitation Card Manufacturer in Kolkata",
   );
   const sectionCopy = [...document.querySelectorAll("p,h2,h3")].map((node) =>
     node.textContent.trim(),
@@ -144,6 +147,15 @@ async function read(path) {
     "Bharat Agency Wedding Cards Pvt. Ltd.",
   );
   assert.equal(byType.Brand.name, "Beyond Invitation");
+  assert.match(
+    byType.Organization.description,
+    /wedding invitation card manufacturer based in Kolkata/,
+  );
+  assert.equal(byType.Brand.description, byType.Organization.description);
+  assert.ok(
+    sectionCopy.includes(byType.Organization.description),
+    "Manufacturer identity must be visible in page text",
+  );
   assert.equal(byType.Organization.brand["@id"], byType.Brand["@id"]);
   assert.equal(
     byType.LocalBusiness.parentOrganization["@id"],

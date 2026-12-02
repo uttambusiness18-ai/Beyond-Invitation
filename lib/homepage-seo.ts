@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
-import { getSiteUrl, SITE_NAME } from "@/lib/site-config";
+import { getSiteUrl, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site-config";
 
-export const HOMEPAGE_TITLE = "Wedding Cards in Kolkata | Beyond Invitation";
-export const HOMEPAGE_DESCRIPTION =
-  "Explore Bengali, traditional and designer wedding cards, shagun envelopes and wedding stationery at Beyond Invitation, Kolkata. Delivery across India.";
+export const HOMEPAGE_TITLE =
+  "Wedding Card Manufacturer in Kolkata | Beyond Invitation";
+export const HOMEPAGE_DESCRIPTION = SITE_DESCRIPTION;
 
 // Retain the verified public photo already used by the homepage until a branded
 // sharing image is supplied. Metadata must not wait for a catalogue database read.

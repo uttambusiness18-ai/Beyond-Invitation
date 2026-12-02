@@ -16,7 +16,7 @@ import {
   isPotliBagProduct,
 } from "@/lib/product-quantity";
 import { BRAND } from "@/components/siteConfig";
-import { BRAND_NAME, getSiteUrl } from "@/lib/site-config";
+import { SITE_NAME, getSiteUrl } from "@/lib/site-config";
 import { getPublicProductImageUrls } from "@/lib/seo-images";
 import { getBusinessIdentity } from "@/lib/business-schema";
 import { ProductGrid } from "@/components/ProductGrid";
@@ -278,7 +278,7 @@ export async function generateMetadata({
       images: images.slice(0, 1),
     },
     other: {
-      "product:brand": BRAND_NAME,
+      "product:brand": SITE_NAME,
       "product:retailer_item_id": getSku(product),
       ...(hasProductPrice(product)
         ? {
@@ -369,7 +369,7 @@ function buildProductJsonLd(product: ProductLike) {
     // mpn property removed
     brand: {
       "@type": "Brand",
-      name: BRAND_NAME,
+      name: SITE_NAME,
     },
     category: categoryLabel,
     material: product.material ? stripHtml(product.material) : undefined,

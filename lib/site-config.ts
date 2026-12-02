@@ -10,7 +10,8 @@ function normalizeUrl(value?: string | null) {
 
   if (!clean) return "";
 
-  if (/^[a-z][a-z\d+.-]*:/i.test(clean) && !/^https?:\/\//i.test(clean)) return "";
+  if (/^[a-z][a-z\d+.-]*:/i.test(clean) && !/^https?:\/\//i.test(clean))
+    return "";
 
   if (/^https?:\/\//i.test(clean)) {
     return clean;
@@ -20,10 +21,10 @@ function normalizeUrl(value?: string | null) {
 }
 
 export const SITE_NAME = "Beyond Invitation";
-export const BUSINESS_NAME = "Beyond Invitation (Bharat Agency)";
+export const BUSINESS_NAME =
+  "Beyond Invitation (A brand of Bharat Agency Wedding Cards Pvt Ltd)";
 export const LEGAL_COMPANY_NAME = "Bharat Agency Wedding Cards Pvt. Ltd.";
-// Kept for existing editorial/product consumers that use the legal company name.
-export const BRAND_NAME = LEGAL_COMPANY_NAME;
+export const BUSINESS_DESCRIPTION = `${BUSINESS_NAME} is a wedding invitation card manufacturer based in Kolkata.`;
 export const DEFAULT_OG_IMAGE = "/logo.png";
 export const BUSINESS_IMAGE = "/visit-us/bharat-agency-storefront.jpg";
 
@@ -40,9 +41,7 @@ export const CONTACT = {
   googleMaps: "https://share.google/OGSfid2VgyLRllfAo",
 } as const;
 
-export const SITE_DESCRIPTION = SHAGUN_ENVELOPES_ENABLED
-  ? "Shop premium wedding cards, wedding invitation cards, shagun envelopes, shagun boxes, and invitation stationery from Beyond Invitation in Kolkata."
-  : "Shop premium wedding cards, wedding invitation cards, shagun boxes, and invitation stationery from Beyond Invitation in Kolkata.";
+export const SITE_DESCRIPTION = `${BUSINESS_NAME}. Wedding invitation card manufacturer in Kolkata. Delivery across India.`;
 
 export const PRIMARY_KEYWORDS = [
   "wedding cards",
@@ -79,12 +78,20 @@ export function getSiteUrl(): string {
   if (!configured) return DEFAULT_SITE_URL;
   try {
     const url = new URL(configured);
-    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
+    if (
+      !["http:", "https:"].includes(url.protocol) ||
+      url.username ||
+      url.password
+    ) {
       return DEFAULT_SITE_URL;
     }
     // Both production aliases resolve to the HTTPS WWW storefront. Keep custom
     // development origins usable without publishing an alternate business URL.
-    if (["beyondinvitation.co.in", "www.beyondinvitation.co.in"].includes(url.hostname)) {
+    if (
+      ["beyondinvitation.co.in", "www.beyondinvitation.co.in"].includes(
+        url.hostname,
+      )
+    ) {
       return DEFAULT_SITE_URL;
     }
     return url.origin;

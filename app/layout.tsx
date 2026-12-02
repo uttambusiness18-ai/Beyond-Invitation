@@ -5,7 +5,12 @@ import { Assistant } from "next/font/google";
 import "./globals.css";
 
 import { SITE_NAME } from "@/components/siteConfig";
-import { getSiteUrl, DEFAULT_OG_IMAGE } from "@/lib/site-config";
+import {
+  getSiteUrl,
+  DEFAULT_OG_IMAGE,
+  SITE_DESCRIPTION,
+  BUSINESS_NAME,
+} from "@/lib/site-config";
 import { SHAGUN_ENVELOPES_ENABLED } from "@/lib/storefront-availability";
 import GoogleTagHead from "@/components/GoogleTagHead";
 
@@ -21,15 +26,13 @@ const assistant = Assistant({
 });
 
 const siteUrl = getSiteUrl();
-const description = SHAGUN_ENVELOPES_ENABLED
-  ? "Discover premium wedding invitation cards, shagun envelopes, boxes, and celebration stationery by Beyond Invitation."
-  : "Discover premium wedding invitation cards, boxes, and celebration stationery by Beyond Invitation.";
+const description = SITE_DESCRIPTION;
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
 
   title: {
-    default: `${SITE_NAME} – Wedding Invitation Cards`,
+    default: `${SITE_NAME} – Wedding Card Manufacturer in Kolkata`,
     template: `%s | ${SITE_NAME}`,
   },
 
@@ -39,7 +42,7 @@ export const metadata: Metadata = {
 
   authors: [
     {
-      name: "Bharat Agency Wedding Cards Pvt. Ltd.",
+      name: BUSINESS_NAME,
     },
   ],
 
