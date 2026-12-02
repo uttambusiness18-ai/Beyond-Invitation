@@ -9,6 +9,8 @@ import { NativeSelect, NativeSelectOption } from "@/components/ui/native-select"
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { ProductGrid } from "./ProductGrid";
 import CatalogSidebarGrid from "./CatalogSidebarGrid";
+import CollectionStructuredData from "@/components/seo/CollectionStructuredData";
+import type { CollectionSchemaConfig } from "@/lib/collection-schema";
 
 interface PriceRange {
   key: CatalogPrice;
@@ -41,6 +43,8 @@ interface FilterableProductGridProps extends CatalogNavigation {
   initialPage: CatalogBrowsePage;
   scope?: CatalogScope;
   layout?: "default" | "sidebar";
+  priorityFirstImage?: boolean;
+  structuredData?: CollectionSchemaConfig;
 }
 
 export default function FilterableProductGrid({
@@ -49,16 +53,27 @@ export default function FilterableProductGrid({
   paginationPath,
   initialPageNumber,
   layout = "default",
+  priorityFirstImage = false,
+  structuredData,
 }: FilterableProductGridProps) {
   const pagination = useCatalogPagination(initialPage, scope, { paginationPath, initialPageNumber });
   const { page, price: priceKey, sort: sortKey, setPrice, setSort, clearFilters, loading, error } = pagination;
   const isFiltered = priceKey !== "all" || sortKey !== "featured";
+  // Filters are transient controls; retain this document's server canonical
+  // while keeping the list aligned with the products currently on screen.
+  const schema = structuredData && paginationPath ? (
+    <CollectionStructuredData config={structuredData} products={page.products}
+      canonical={initialPageNumber && initialPageNumber > 1 ? `${paginationPath}?page=${initialPageNumber}` : paginationPath}
+      pageNumber={pagination.currentPage} />
+  ) : null;
 
   if (layout === "sidebar") {
-    return <CatalogSidebarGrid pagination={pagination} priceRanges={PRICE_RANGES} sortOptions={SORT_OPTIONS} />;
+    return <>{schema}<CatalogSidebarGrid pagination={pagination} priceRanges={PRICE_RANGES} sortOptions={SORT_OPTIONS} priorityFirstImage={priorityFirstImage} /></>;
   }
 
   return (
+    <>
+    {schema}
     <div ref={pagination.listRef} tabIndex={-1} className="scroll-mt-28 space-y-6 outline-none">
       <div className="flex flex-col gap-4 rounded-2xl border border-gold/20 bg-white/70 p-4 shadow-sm md:flex-row md:items-center md:justify-between">
         <RadioGroup
@@ -142,9 +157,10 @@ export default function FilterableProductGrid({
               </div>
             ))}
           </div>
-        ) : !error || page.products.length > 0 ? <ProductGrid products={page.products} /> : null}
+        ) : !error || page.products.length > 0 ? <ProductGrid products={page.products} priorityFirstImage={priorityFirstImage} /> : null}
         <CatalogPaginationControls {...pagination} />
       </div>
     </div>
+    </>
   );
 }

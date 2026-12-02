@@ -188,7 +188,7 @@ export function CelebrationGrid({
           {categoryItems.map((cat) => (
             <Link
               key={cat.slug}
-              href={`/collections/${cat.slug}`}
+              href={cat.slug === "shagun-boxes" ? "/wedding-boxes" : `/collections/${cat.slug}`}
               aria-label={cat.name}
               className="group flex min-w-0 flex-col text-center outline-offset-4 focus-visible:outline focus-visible:outline-2 focus-visible:outline-[#70070b]"
             >
@@ -199,7 +199,7 @@ export function CelebrationGrid({
                       src={cat.image}
                       alt={cat.name}
                       fill
-                      sizes={SHAGUN_ENVELOPES_ENABLED ? "(min-width: 1800px) 195px, (min-width: 1280px) 12vw, (min-width: 640px) 25vw, 50vw" : "(min-width: 1800px) 330px, (min-width: 1280px) 18vw, (min-width: 640px) 30vw, 50vw"}
+                      sizes={SHAGUN_ENVELOPES_ENABLED ? "(min-width: 1800px) 267px, (min-width: 1280px) calc(15.25vw - 8px), (min-width: 640px) calc(33.333vw - 35px), calc(50vw - 30px)" : "(min-width: 1800px) 326px, (min-width: 1280px) calc(18.468vw - 8px), (min-width: 640px) calc(33.333vw - 35px), calc(50vw - 30px)"}
                       className="object-cover motion-safe:transition-transform motion-safe:duration-500 motion-safe:group-hover:scale-105"
                     />
                   )}
@@ -250,6 +250,7 @@ export function FeatureStrip() {
   return (
     <section className="bg-[#85172b] px-4 py-10 text-white sm:px-6 sm:py-12 lg:px-8 lg:py-14">
       <div className="mx-auto max-w-7xl">
+        <h2 className="sr-only">Wedding invitation services</h2>
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
           {items.map((it, i) => (
             <div
@@ -448,8 +449,9 @@ export function OurShowroom() {
           <Image
             src="/showroom.jpeg"
             alt="Beyond Invitation Kolkata showroom"
-            width={800}
-            height={500}
+            width={1086}
+            height={1448}
+            sizes="(min-width: 1408px) 682px, (min-width: 1280px) calc(55vw - 92px), (min-width: 1024px) calc(55vw - 66px), (min-width: 640px) calc(100vw - 64px), calc(100vw - 32px)"
             className="h-[320px] w-full object-cover sm:h-[420px] lg:h-[460px]"
           />
         </div>

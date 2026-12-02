@@ -321,9 +321,10 @@ export default function CatalogueAnimatedCard({
     >
       <Image
         src={image}
-        alt={title}
-        width={900}
-        height={600}
+        alt=""
+        width={1254}
+        height={1254}
+        sizes="(min-width: 1344px) 425px, (min-width: 1024px) calc(33.333vw - 23px), (min-width: 768px) calc(33.333vw - 17.333px), (min-width: 640px) calc(100vw - 48px), calc(100vw - 32px)"
         className="catalogue-card-image absolute inset-0 h-full w-full object-cover will-change-transform"
       />
 

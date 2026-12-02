@@ -4,6 +4,8 @@ import { WEDDING_BOX_FAQS, type WeddingProductPage, type WeddingFilters, type We
 import { WeddingCardsMotion } from "@/components/wedding-cards/WeddingCardsMotion";
 import WeddingCardsBrowser, { WeddingCardsSkeleton } from "@/components/wedding-cards/WeddingCardsBrowser";
 import WeddingCardsFaq from "@/components/wedding-cards/WeddingCardsFaq";
+import WeddingCardsStructuredData from "@/components/wedding-cards/WeddingCardsStructuredData";
+import type { WeddingCardsSchemaConfig } from "@/lib/wedding-cards-schema";
 
 export default function WeddingCardsCollection({
   title = "Wedding cards",
@@ -17,6 +19,7 @@ export default function WeddingCardsCollection({
   children,
   faqs,
   faqTitle,
+  structuredData,
 }: {
   title?: string;
   initialPage: WeddingProductPage;
@@ -24,11 +27,12 @@ export default function WeddingCardsCollection({
   collectionType?: WeddingCollectionType;
   errorMessage?: string;
   emptyTitle?: string;
-  intro?: string;
+  intro?: ReactNode;
   headerContent?: ReactNode;
   children?: ReactNode;
   faqs?: readonly { question: string; answer: string }[];
   faqTitle?: string;
+  structuredData?: WeddingCardsSchemaConfig;
 }) {
   const productLabel = collectionType === "boxes" ? "wedding boxes" : "wedding cards";
 
@@ -42,6 +46,12 @@ export default function WeddingCardsCollection({
         </header>
         {errorMessage || !initialPage.facets.categoryTotal ? (
           <div className="rounded-3xl border border-gold/20 bg-white/80 p-8 text-center sm:p-12">
+            {structuredData && <WeddingCardsStructuredData
+              page={{ ...initialPage, products: [] }}
+              filters={initialFilters}
+              pageNumber={initialPage.pageNumber ?? 1}
+              config={structuredData}
+            />}
             <h2 className="text-2xl font-normal text-maroon">
               {errorMessage ? `Unable to load ${productLabel}.` : emptyTitle}
             </h2>
@@ -59,7 +69,7 @@ export default function WeddingCardsCollection({
           </div>
         ) : (
           <Suspense fallback={<WeddingCardsSkeleton productLabel={productLabel} />}>
-            <WeddingCardsBrowser initialPage={initialPage} initialFilters={initialFilters} collectionType={collectionType} />
+            <WeddingCardsBrowser initialPage={initialPage} initialFilters={initialFilters} collectionType={collectionType} structuredData={structuredData} />
           </Suspense>
         )}
       </section>

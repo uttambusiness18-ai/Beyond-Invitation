@@ -16,9 +16,10 @@ type Props = {
   pagination: ReturnType<typeof useCatalogPagination>;
   priceRanges: readonly { key: CatalogPrice; label: string }[];
   sortOptions: readonly { key: string; label: string }[];
+  priorityFirstImage?: boolean;
 };
 
-export default function CatalogSidebarGrid({ pagination, priceRanges, sortOptions }: Props) {
+export default function CatalogSidebarGrid({ pagination, priceRanges, sortOptions, priorityFirstImage = false }: Props) {
   const sortId = useId();
   const { page, price, sort, setPrice, setSort, clearFilters, loading, error } = pagination;
   const isFiltered = price !== "all" || sort !== "featured";
@@ -126,6 +127,7 @@ export default function CatalogSidebarGrid({ pagination, priceRanges, sortOption
         ) : page.products.length ? (
           <ProductGrid
             products={page.products}
+            priorityFirstImage={priorityFirstImage}
             imageSizes="(min-width:1800px) 363px, (min-width:1024px) calc(25vw - 87px), (min-width:768px) calc(33.333vw - 29.333px), (min-width:640px) calc(50vw - 34px), calc(50vw - 22px)"
           />
         ) : !error ? (

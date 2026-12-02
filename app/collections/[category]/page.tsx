@@ -8,9 +8,8 @@ import { formatProductName } from "@/lib/product-name";
 import { loadCatalogPage, catalogPagePath, type CatalogSearchParams } from "@/lib/catalog-page";
 import { COLLECTION_PAGE_SIZE } from "@/lib/catalog-browse-options";
 import { getAllCategories, getCategoryBySlug } from "@/lib/products";
+import { getCollectionMetadata } from "@/lib/collection-seo";
 import {
-  DEFAULT_OG_IMAGE,
-  PRIMARY_KEYWORDS,
   SITE_NAME,
   getSiteUrl,
   siteUrl,
@@ -56,24 +55,16 @@ function getCategorySeo(
       title: `${categoryName} | Wedding Invitation Cards in Kolkata`,
       description:
         "Browse premium wedding cards from Beyond Invitation. Explore Indian wedding invitation cards, designer wedding cards and luxury wedding card options in Kolkata.",
-      keywords: PRIMARY_KEYWORDS,
     };
   }
 
   const label = titleCase(categoryName);
 
   return {
-    title: `${label} Invitation Cards | Beyond Invitation`,
+    title: `${label} Invitation Cards`,
     description:
       description ||
       `Explore ${label.toLowerCase()} invitation cards and premium celebration stationery from Beyond Invitation in Kolkata.`,
-    keywords: [
-      `${label} invitation cards`,
-      `${label} cards Kolkata`,
-      `${label} cards online India`,
-      "invitation cards Kolkata",
-      "Beyond Invitation",
-    ],
   };
 }
 
@@ -95,46 +86,13 @@ export async function generateMetadata({
   );
 
   const { page, pageNumber } = await loadCatalogPage(await searchParams ?? {}, { category: category.slug });
-  const canonicalPath = catalogPagePath(`/collections/${category.slug}`, pageNumber);
-  const title = `${seo.title}${pageNumber > 1 ? ` – Page ${pageNumber}` : ""}`;
-  const productImages = getProductPreviewImages(page.products);
-  const images = productImages.length ? productImages : [{ url: siteUrl(DEFAULT_OG_IMAGE), alt: SITE_NAME }];
-
-  return {
-    metadataBase: new URL(getSiteUrl()),
-    title,
+  return getCollectionMetadata({
+    title: seo.title,
     description: seo.description,
-    keywords: seo.keywords,
-    alternates: {
-      canonical: canonicalPath,
-    },
-    openGraph: {
-      title,
-      description: seo.description,
-      url: siteUrl(canonicalPath),
-      siteName: SITE_NAME,
-      type: "website",
-      locale: "en_IN",
-      images,
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description: seo.description,
-      images,
-    },
-    robots: {
-      index: true,
-      follow: true,
-      googleBot: {
-        index: true,
-        follow: true,
-        "max-image-preview": "large",
-        "max-snippet": -1,
-        "max-video-preview": -1,
-      },
-    },
-  };
+    path: `/collections/${category.slug}`,
+    pageNumber,
+    images: getProductPreviewImages(page.products),
+  });
 }
 
 export default async function CollectionPage({ params, searchParams }: PageProps) {

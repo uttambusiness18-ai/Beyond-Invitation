@@ -13,12 +13,14 @@ interface ProductCardProps {
   product: Product & { subject?: string };
   categoryLabel?: string;
   imageSizes?: string;
+  imageAlt?: string;
   priority?: boolean;
   placeholderLabel?: string;
 }
 
 export default function ProductCard({
   product,
+  imageAlt = product.imageAlt,
   imageSizes = "(min-width:1800px) 419px, (min-width:1024px) calc(25vw - 31px), (min-width:768px) calc(33.333vw - 29.333px), (min-width:640px) calc(50vw - 34px), calc(50vw - 22px)",
   priority = false,
   placeholderLabel = "Image coming soon",
@@ -34,6 +36,7 @@ export default function ProductCard({
         title={title}
         src={image}
         imageSizes={imageSizes}
+        imageAlt={imageAlt}
         priority={priority}
         discount={discountPercent(product)}
         placeholderLabel={placeholderLabel}

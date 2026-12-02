@@ -52,6 +52,13 @@ export function initializeGoogleTag(
         page_referrer: cleanUrl(browserDocument.referrer),
       });
       browserWindow.gtag("js", new Date());
+      // GTM's page-load triggers need its own start event, in addition to the
+      // gtag initialization above. Keep it behind the shared guard so retries
+      // and client navigation cannot fire the container's initial tags twice.
+      browserWindow.dataLayer.push({
+        "gtm.start": Date.now(),
+        event: "gtm.js",
+      });
       browserWindow.__beyondGoogleTagInitialized = true;
     }
     if (!browserDocument.getElementById(scriptId)) {

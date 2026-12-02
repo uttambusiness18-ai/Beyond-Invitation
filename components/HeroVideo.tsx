@@ -51,7 +51,7 @@ export default function HeroVideo() {
       data-no-text-motion
       className={styles.hero}
     >
-      <h1 className="sr-only">Beyond Invitation wedding cards and gifting</h1>
+      <h1 className="sr-only">Wedding Invitation Cards in Kolkata</h1>
       <video
         ref={videoRef}
         className={styles.video}

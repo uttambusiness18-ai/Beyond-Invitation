@@ -1,7 +1,8 @@
 import "server-only";
 import { unstable_cache } from "next/cache";
-import { HIDDEN_STOREFRONT_SUBJECTS } from "@/lib/storefront-availability";
+import { HIDDEN_STOREFRONT_SUBJECTS, SHAGUN_ENVELOPES_ENABLED } from "@/lib/storefront-availability";
 import { discountPercent } from "@/types";
+import { formatProductName, productImageAlt } from "@/lib/product-name";
 import {
   fetchErpProductsBase,
   mapCatalogRowToProduct,
@@ -26,6 +27,7 @@ import {
   COLLECTION_PAGE_SIZE,
   CATALOG_PRICES,
   CATALOG_SORTS,
+  CATALOG_ITEM_CATEGORIES,
   type CatalogBrowseOptions,
   type CatalogBrowsePage,
 } from "@/lib/catalog-browse-options";
@@ -65,12 +67,40 @@ function forDisplay(product: CatalogProduct, margin: number) {
 function summary(product: CatalogProduct): CatalogProduct {
   return {
     ...product,
+    imageAlt: catalogueImageAlt(product),
     imageCount: product.images.length,
     images: product.images.slice(0, 1),
     videos: [],
     description: "",
     dimensions: undefined,
   };
+}
+
+function catalogueImageAlt(product: CatalogProduct): string {
+  const title = formatProductName(product.name.trim() || product.itemCode || product.slug, product.printName);
+  const descriptiveAlt = productImageAlt(title, product.description, product.itemCode);
+  // Older items can have only a code and no description. Use verified catalogue
+  // classification, without assuming everything in a collection is a card.
+  const imageLabels: Record<string, string> = {
+    "hindu wedding card": "Hindu wedding invitation card",
+    "muslim wedding card": "Muslim wedding invitation card",
+    "christian wedding card": "Christian wedding invitation card",
+    bengali: "Bengali wedding invitation card",
+    "wedding card": "Wedding invitation card",
+    "wedding cards": "Wedding invitation card",
+    "wedding box": "Wedding invitation box",
+    "potli bag": "Potli bag",
+    "potli bags": "Potli bag",
+    "shagun envelope": "Shagun envelope",
+    "shagun envelopes": "Shagun envelope",
+    "sagun envelopes": "Shagun envelope",
+    envelopes: "Envelope",
+  };
+  const imageLabel = imageLabels[product.subject.trim().toLowerCase()] ||
+    imageLabels[product.itemCategory?.trim().toLowerCase() ?? ""];
+  return descriptiveAlt === title && imageLabel
+    ? productImageAlt(title, imageLabel, product.itemCode)
+    : descriptiveAlt;
 }
 
 function browserProduct(product: CatalogProduct): BrowserProduct {
@@ -82,6 +112,7 @@ function browserProduct(product: CatalogProduct): BrowserProduct {
     price: product.price,
     mrp: product.mrp,
     image: product.images[0] || "",
+    imageAlt: catalogueImageAlt(product),
     imageCount: product.images.length,
     subject: product.subject,
     itemCategory: product.itemCategory ?? "",
@@ -112,11 +143,14 @@ function genericPriceBounds(
 const readCatalogBrowsePage = unstable_cache(
   async (
     options: Required<Pick<CatalogBrowseOptions, "offset" | "price" | "sort">> &
-      Pick<CatalogBrowseOptions, "category" | "subjects">,
+      Pick<CatalogBrowseOptions, "category" | "subjects" | "itemCategories">,
     margin: number,
   ): Promise<CatalogBrowsePage> => {
     const bounds = genericPriceBounds(options.price);
-    const result = await readStorefrontPage({
+    // The existing RPC scopes one item category, not a union. Reuse the cached
+    // published category readers below rather than post-filtering a page or
+    // changing the database contract.
+    const result = options.itemCategories?.length ? null : await readStorefrontPage({
       p_offset: options.offset,
       p_limit: COLLECTION_PAGE_SIZE,
       p_margin_percent: margin,
@@ -141,9 +175,14 @@ const readCatalogBrowsePage = unstable_cache(
         nextOffset: result.nextOffset,
       };
 
-    // Temporary compatibility until the migration is applied. Filtering still
-    // runs on the entire scoped set before slicing; the client only gets a page.
-    let source = await fetchErpProductsBase();
+    // Filtering and sorting run on the scoped set before slicing. Exact category
+    // reads retain publication/visibility rules and avoid loading unrelated items.
+    let source = options.itemCategories?.length
+      ? [...new Map((await Promise.all(options.itemCategories.map((category) =>
+          fetchProductsByItemCategoryBase(category),
+        ))).flat().map((product) => [product.slug, product])).values()]
+          .sort((a, b) => (Date.parse(b.updatedAt) || 0) - (Date.parse(a.updatedAt) || 0) || a.catalogId.localeCompare(b.catalogId))
+      : await fetchErpProductsBase();
     if (options.category)
       source = source.filter(
         options.category === "wedding"
@@ -160,14 +199,28 @@ const readCatalogBrowsePage = unstable_cache(
       .map((base) => ({ base, shown: forDisplay(base, margin) }))
       .filter(
         ({ shown }) =>
+          // A missing Selling price is "Price on request", not a zero-price
+          // envelope in the lowest numeric band. Preserve other scope policies.
+          (!options.itemCategories?.length || options.price === "all" ||
+            (Number.isFinite(shown.price) && shown.price > 0)) &&
           (bounds.p_price_min === undefined ||
             shown.price >= bounds.p_price_min) &&
           (bounds.p_price_max === undefined ||
             shown.price < bounds.p_price_max),
       );
-    if (options.sort === "price-asc")
+    if (options.itemCategories?.length && (options.sort === "price-asc" || options.sort === "price-desc")) {
+      filtered.sort((a, b) => {
+        const aPriced = Number.isFinite(a.shown.price) && a.shown.price > 0;
+        const bPriced = Number.isFinite(b.shown.price) && b.shown.price > 0;
+        if (aPriced !== bPriced) return Number(bPriced) - Number(aPriced);
+        if (!aPriced) return 0;
+        return options.sort === "price-desc"
+          ? b.shown.price - a.shown.price
+          : a.shown.price - b.shown.price;
+      });
+    } else if (options.sort === "price-asc")
       filtered.sort((a, b) => a.shown.price - b.shown.price);
-    if (options.sort === "price-desc")
+    else if (options.sort === "price-desc")
       filtered.sort((a, b) => b.shown.price - a.shown.price);
     if (options.sort === "discount")
       filtered.sort(
@@ -182,7 +235,7 @@ const readCatalogBrowsePage = unstable_cache(
       total: filtered.length,
     };
   },
-  ["catalogBrowsePage-v3-visibility", HIDDEN_STOREFRONT_SUBJECTS.join("|")],
+  ["catalogBrowsePage-v4-item-categories", HIDDEN_STOREFRONT_SUBJECTS.join("|")],
   { revalidate: 60, tags: ["catalogue"] },
 );
 
@@ -191,6 +244,15 @@ export async function fetchCatalogProductPage(
 ): Promise<CatalogBrowsePage> {
   const offset = options.offset ?? 0;
   validateOffset(offset);
+  const itemCategories = options.itemCategories?.map((category) => category.trim());
+  if (itemCategories?.some((category) => !CATALOG_ITEM_CATEGORIES.includes(category as typeof CATALOG_ITEM_CATEGORIES[number]))) {
+    throw new Error("Provide valid catalogue item categories.");
+  }
+  // The supported item categories are envelope collections. Honour their pause
+  // flag even when a published item has no Subject for the usual visibility rule.
+  if (itemCategories?.length && !SHAGUN_ENVELOPES_ENABLED) {
+    return { products: [], total: 0, nextOffset: null };
+  }
   const reseller = await getActiveResellerFromCookies();
   const page = await readCatalogBrowsePage(
     {
@@ -198,6 +260,7 @@ export async function fetchCatalogProductPage(
       price: CATALOG_PRICES.includes(options.price!) ? options.price! : "all",
       sort: CATALOG_SORTS.includes(options.sort!) ? options.sort! : "featured",
       ...(options.category ? { category: options.category } : {}),
+      ...(itemCategories?.length ? { itemCategories: [...new Set(itemCategories)].sort() } : {}),
       ...(options.subjects?.length
         ? {
             subjects: [

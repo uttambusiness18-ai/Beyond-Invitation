@@ -50,7 +50,7 @@ const socials = [
   },
   {
     label: "Facebook",
-    href: "https://www.facebook.com/weddingcardsmanufacturer2022",
+    href: CONTACT.facebook,
     icon: (
       <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
         <path d="M13.5 21v-8h2.7l.4-3.1h-3.1V7.9c0-.9.25-1.5 1.55-1.5H17V3.6c-.3-.04-1.3-.13-2.5-.13-2.5 0-4.2 1.5-4.2 4.3v2.4H7.6V13h2.7v8h3.2Z" />
@@ -125,9 +125,9 @@ export default function Footer() {
               key={col.heading}
               className="min-w-0 lg:border-r lg:border-white/10 lg:pr-6 last:border-r-0 xl:pr-10"
             >
-              <h4 className="text-base font-semibold uppercase tracking-[0.08em] text-[#f0d99b]">
+              <h2 className="text-base font-semibold uppercase tracking-[0.08em] text-[#f0d99b]">
                 {col.heading}
-              </h4>
+              </h2>
 
               <ul className="mt-6 space-y-4">
                 {col.links.map((link) => (

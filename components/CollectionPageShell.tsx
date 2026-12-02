@@ -1,6 +1,9 @@
 import Link from "next/link";
 
 import FilterableProductGrid from "@/components/FilterableProductGrid";
+import type { CatalogNavigation } from "@/components/useCatalogPagination";
+import CollectionStructuredData from "@/components/seo/CollectionStructuredData";
+import type { CollectionSchemaConfig } from "@/lib/collection-schema";
 import type { CatalogBrowsePage, CatalogScope } from "@/lib/catalog-browse-options";
 
 type BreadcrumbItem = {
@@ -8,7 +11,7 @@ type BreadcrumbItem = {
   href?: string;
 };
 
-type CollectionPageShellProps = {
+type CollectionPageShellProps = CatalogNavigation & {
   eyebrow?: string;
   title: string;
   description: string;
@@ -19,6 +22,9 @@ type CollectionPageShellProps = {
   emptyDescription: string;
   breadcrumb: BreadcrumbItem[];
   accentIcon?: string;
+  gridTitle?: string;
+  priorityFirstImage?: boolean;
+  structuredData?: CollectionSchemaConfig;
 };
 
 export default function CollectionPageShell({
@@ -31,13 +37,23 @@ export default function CollectionPageShell({
   emptyTitle,
   emptyDescription,
   breadcrumb,
+  paginationPath,
+  initialPageNumber,
+  gridTitle = "Choose your favourite design",
+  priorityFirstImage = false,
+  structuredData,
   accentIcon = "✦",
 }: CollectionPageShellProps) {
   return (
-    <main className="bg-white">
+    <div className="bg-white">
+      {structuredData && paginationPath && (errorMessage || initialPage.products.length === 0) ? (
+        <CollectionStructuredData products={[]} config={structuredData}
+          canonical={initialPageNumber && initialPageNumber > 1 ? `${paginationPath}?page=${initialPageNumber}` : paginationPath}
+          pageNumber={initialPageNumber ?? 1} />
+      ) : null}
       <section className="border-b border-gold/20 bg-gradient-to-br from-paper via-white to-[#fff8f2]">
         <div className="mx-auto max-w-[1800px] px-4 py-5 sm:px-6 lg:px-8">
-          <div className="mb-3 flex flex-wrap items-center gap-2 text-sm text-ink-mid">
+          <nav aria-label="Breadcrumb" className="mb-3 flex flex-wrap items-center gap-2 text-sm text-ink-mid">
             {breadcrumb.map((item, index) => (
               <div key={`${item.label}-${index}`} className="flex items-center gap-2">
                 {item.href ? (
@@ -48,15 +64,15 @@ export default function CollectionPageShell({
                     {item.label}
                   </Link>
                 ) : (
-                  <span className="font-medium text-maroon">{item.label}</span>
+                  <span aria-current={index === breadcrumb.length - 1 ? "page" : undefined} className="font-medium text-maroon">{item.label}</span>
                 )}
 
                 {index < breadcrumb.length - 1 && (
-                  <span className="text-gold">/</span>
+                  <span aria-hidden="true" className="text-gold">/</span>
                 )}
               </div>
             ))}
-          </div>
+          </nav>
 
           <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
             <div className="max-w-3xl">
@@ -145,15 +161,17 @@ export default function CollectionPageShell({
                 </p>
 
                 <h2 className="mt-1 font-serif text-2xl font-semibold text-carbon">
-                  Choose your favourite design
+                  {gridTitle}
                 </h2>
               </div>
             </div>
 
-            <FilterableProductGrid initialPage={initialPage} scope={scope} />
+            <FilterableProductGrid initialPage={initialPage} scope={scope}
+              paginationPath={paginationPath} initialPageNumber={initialPageNumber}
+              priorityFirstImage={priorityFirstImage} structuredData={structuredData} />
           </>
         )}
       </section>
-    </main>
+    </div>
   );
 }

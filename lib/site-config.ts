@@ -21,7 +21,9 @@ function normalizeUrl(value?: string | null) {
 
 export const SITE_NAME = "Beyond Invitation";
 export const BUSINESS_NAME = "Beyond Invitation (Bharat Agency)";
-export const BRAND_NAME = "Bharat Agency Wedding Cards Pvt. Ltd.";
+export const LEGAL_COMPANY_NAME = "Bharat Agency Wedding Cards Pvt. Ltd.";
+// Kept for existing editorial/product consumers that use the legal company name.
+export const BRAND_NAME = LEGAL_COMPANY_NAME;
 export const DEFAULT_OG_IMAGE = "/logo.png";
 export const BUSINESS_IMAGE = "/visit-us/bharat-agency-storefront.jpg";
 
@@ -32,7 +34,9 @@ export const CONTACT = {
   email: "contact@khushionline.net",
   instagram: "https://www.instagram.com/beyond_invitationofficial/",
   instagramHandle: "@beyond_invitationofficial",
+  facebook: "https://www.facebook.com/beyondinvitationofficial",
   youtube: "https://www.youtube.com/@BeyondInvitation",
+  threads: "https://www.threads.com/@beyond_invitationofficial",
   googleMaps: "https://share.google/OGSfid2VgyLRllfAo",
 } as const;
 
@@ -75,9 +79,15 @@ export function getSiteUrl(): string {
   if (!configured) return DEFAULT_SITE_URL;
   try {
     const url = new URL(configured);
-    return ["http:", "https:"].includes(url.protocol) && !url.username && !url.password
-      ? url.origin
-      : DEFAULT_SITE_URL;
+    if (!["http:", "https:"].includes(url.protocol) || url.username || url.password) {
+      return DEFAULT_SITE_URL;
+    }
+    // Both production aliases resolve to the HTTPS WWW storefront. Keep custom
+    // development origins usable without publishing an alternate business URL.
+    if (["beyondinvitation.co.in", "www.beyondinvitation.co.in"].includes(url.hostname)) {
+      return DEFAULT_SITE_URL;
+    }
+    return url.origin;
   } catch {
     return DEFAULT_SITE_URL;
   }

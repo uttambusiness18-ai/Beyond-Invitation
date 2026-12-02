@@ -22,6 +22,8 @@ import {
 } from "@/components/ui/native-select";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import WeddingCardTile from "@/components/wedding-cards/WeddingCardTile";
+import WeddingCardsStructuredData from "@/components/wedding-cards/WeddingCardsStructuredData";
+import type { WeddingCardsSchemaConfig } from "@/lib/wedding-cards-schema";
 import { useWeddingCardsMotion } from "@/components/wedding-cards/WeddingCardsMotion";
 import {
   DEFAULT_WEDDING_FILTERS,
@@ -122,10 +124,12 @@ export default function WeddingCardsBrowser({
   initialPage,
   collectionType,
   initialFilters = weddingDefaultFilters(collectionType),
+  structuredData,
 }: {
   initialPage: WeddingProductPage;
   initialFilters?: WeddingFilters;
   collectionType?: WeddingCollectionType;
+  structuredData?: WeddingCardsSchemaConfig;
 }) {
   const productLabel =
     collectionType === "boxes" ? "wedding boxes" : "wedding cards";
@@ -424,6 +428,12 @@ export default function WeddingCardsBrowser({
       aria-busy={loading !== null}
       className="grid scroll-mt-28 items-start gap-x-6 outline-none lg:grid-cols-[200px_minmax(0,1fr)]"
     >
+      {structuredData && <WeddingCardsStructuredData
+        page={loading === "replace" ? { ...page, products: [] } : page}
+        filters={filters}
+        pageNumber={currentPage}
+        config={structuredData}
+      />}
       <aside
         aria-label={`Filter ${productLabel}`}
         data-filter-sidebar
@@ -533,12 +543,13 @@ export default function WeddingCardsBrowser({
           <WeddingCardsSkeleton productLabel={productLabel} />
         ) : visible.length ? (
           <>
+            <h2 className="sr-only">{collectionType === "boxes" ? "Browse Wedding Box Designs" : "Browse Wedding Invitation Designs"}</h2>
             <div data-wedding-grid className={gridClass}>
               {visible.map((product, index) => (
                 <WeddingCardTile
                   key={product.slug}
                   product={product}
-                  priority={index < 4}
+                  priority={index === 0}
                 />
               ))}
             </div>

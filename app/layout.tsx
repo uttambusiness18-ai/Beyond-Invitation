@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { Assistant, Inter } from "next/font/google";
+import { Assistant } from "next/font/google";
 
 import "./globals.css";
 
@@ -12,8 +12,6 @@ import GoogleTagHead from "@/components/GoogleTagHead";
 import StorefrontShell from "@/components/StorefrontShell";
 import ChatWidgetLoader from "@/components/chatbot/ChatWidgetLoader";
 import { cn } from "@/lib/utils";
-
-const inter = Inter({subsets:['latin'],variable:'--font-sans'});
 
 const assistant = Assistant({
   subsets: ["latin"],
@@ -104,7 +102,7 @@ interface RootLayoutProps {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
-    <html lang="en" className={cn("font-sans", inter.variable, assistant.variable)}>
+    <html lang="en" className={cn("font-sans", assistant.variable)}>
       <GoogleTagHead />
       {/* Suppress body-only attribute warnings from extensions such as ColorZilla. */}
       <body

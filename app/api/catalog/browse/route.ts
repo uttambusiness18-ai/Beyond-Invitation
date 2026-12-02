@@ -6,6 +6,7 @@ import {
 import {
   CATALOG_PRICES,
   CATALOG_SORTS,
+  CATALOG_ITEM_CATEGORIES,
   COLLECTION_PAGE_SIZE,
   type CatalogBrowseOptions,
 } from "@/lib/catalog-browse-options";
@@ -81,11 +82,15 @@ export async function GET(request: Request) {
   } else {
     const category = q.get("category");
     const subjects = q.get("subjects")?.split(",");
+    const itemCategories = q.get("itemCategories")?.split(",");
     if (
       (category && !categories.includes(category)) ||
       (subjects &&
         (subjects.length > 8 ||
           subjects.some((s) => !s.trim() || s.length > 100))) ||
+      (itemCategories &&
+        (itemCategories.length > CATALOG_ITEM_CATEGORIES.length ||
+          itemCategories.some((category) => !CATALOG_ITEM_CATEGORIES.includes(category as typeof CATALOG_ITEM_CATEGORIES[number])))) ||
       (price &&
         !CATALOG_PRICES.includes(
           price as CatalogBrowseOptions["price"] & string,
@@ -100,6 +105,7 @@ export async function GET(request: Request) {
           offset,
           category: (category || undefined) as CatalogBrowseOptions["category"],
           subjects,
+          itemCategories,
           price: (price || undefined) as CatalogBrowseOptions["price"],
           sort: (sort || undefined) as CatalogBrowseOptions["sort"],
         }),

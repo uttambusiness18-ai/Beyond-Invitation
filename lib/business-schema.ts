@@ -1,14 +1,54 @@
 import {
-  BRAND_NAME,
   BUSINESS_NAME,
   BUSINESS_IMAGE,
   BUSINESS_ADDRESS,
   CONTACT,
   DEFAULT_OG_IMAGE,
+  LEGAL_COMPANY_NAME,
   SITE_NAME,
   getSiteUrl,
   siteUrl,
 } from "@/lib/site-config";
+
+function getBrandLogo() {
+  return {
+    "@type": "ImageObject",
+    url: siteUrl(DEFAULT_OG_IMAGE),
+    width: 2400,
+    height: 2400,
+  };
+}
+
+function getSocialProfiles() {
+  return [CONTACT.instagram, CONTACT.facebook, CONTACT.youtube, CONTACT.threads];
+}
+
+export function getBrandIdentity() {
+  return {
+    "@type": "Brand",
+    "@id": `${getSiteUrl()}/#brand`,
+    name: SITE_NAME,
+    description: `${SITE_NAME} is a brand owned and operated by ${LEGAL_COMPANY_NAME}`,
+    url: `${getSiteUrl()}/`,
+    logo: getBrandLogo(),
+    sameAs: getSocialProfiles(),
+  };
+}
+
+export function getOrganizationIdentity() {
+  return {
+    "@type": "Organization",
+    "@id": `${getSiteUrl()}/#organization`,
+    name: LEGAL_COMPANY_NAME,
+    legalName: LEGAL_COMPANY_NAME,
+    alternateName: "Bharat Agency",
+    url: `${getSiteUrl()}/`,
+    brand: { "@id": `${getSiteUrl()}/#brand` },
+    telephone: CONTACT.displayPhone.replace(/\s/g, ""),
+    email: CONTACT.email,
+    address: { "@type": "PostalAddress", ...BUSINESS_ADDRESS },
+  };
+}
 
 // Reuse the same identity for the showroom, product seller and blog publisher.
 export function getBusinessIdentity() {
@@ -16,15 +56,52 @@ export function getBusinessIdentity() {
     "@type": "LocalBusiness",
     "@id": `${getSiteUrl()}/#localbusiness`,
     name: BUSINESS_NAME,
-    alternateName: [SITE_NAME, "Bharat Agency", BRAND_NAME],
-    legalName: BRAND_NAME,
-    url: getSiteUrl(),
+    alternateName: [SITE_NAME, "Bharat Agency", LEGAL_COMPANY_NAME],
+    legalName: LEGAL_COMPANY_NAME,
+    url: `${getSiteUrl()}/`,
     image: siteUrl(BUSINESS_IMAGE),
-    logo: { "@type": "ImageObject", url: siteUrl(DEFAULT_OG_IMAGE), width: 2400, height: 2400 },
+    logo: getBrandLogo(),
+    brand: getBrandIdentity(),
+    parentOrganization: getOrganizationIdentity(),
     telephone: CONTACT.displayPhone.replace(/\s/g, ""),
     email: CONTACT.email,
     address: { "@type": "PostalAddress", ...BUSINESS_ADDRESS },
     hasMap: CONTACT.googleMaps,
-    sameAs: [CONTACT.googleMaps, CONTACT.instagram, CONTACT.youtube],
+    sameAs: [CONTACT.googleMaps, ...getSocialProfiles()],
+  };
+}
+
+/** Define each homepage entity once, using the same IDs as seller/contact data. */
+export function getHomepageStructuredData(description: string) {
+  const organization = getOrganizationIdentity();
+  const brand = getBrandIdentity();
+  const business = {
+    ...getBusinessIdentity(),
+    brand: { "@id": brand["@id"] },
+    parentOrganization: { "@id": organization["@id"] },
+    description,
+    priceRange: "₹₹",
+    areaServed: [
+      { "@type": "City", name: "Kolkata" },
+      { "@type": "Country", name: "India" },
+    ],
+  };
+
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      organization,
+      brand,
+      business,
+      {
+        "@type": "WebSite",
+        "@id": `${getSiteUrl()}/#website`,
+        name: SITE_NAME,
+        url: `${getSiteUrl()}/`,
+        inLanguage: "en",
+        publisher: { "@id": organization["@id"] },
+        about: { "@id": brand["@id"] },
+      },
+    ],
   };
 }

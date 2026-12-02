@@ -14,26 +14,18 @@ const TRENDY_PRODUCT_SLUGS = [
 ];
 
 function ProductSectionSkeleton({
-  label,
-  title,
   count = PRODUCTS_PER_PAGE,
 }: {
-  label: string;
-  title: string;
   count?: number;
 }) {
   return (
-    <section className="bg-white py-14 md:py-20">
+    <div aria-hidden="true" className="bg-white py-14 md:py-20">
       <div className="mx-auto max-w-[1800px] px-4 sm:px-6 lg:px-8">
-        <div className="mb-8 md:mb-10">
-          <p className="mb-2 text-sm font-semibold uppercase tracking-[0.1em] text-gold-ink">
-            {label}
-          </p>
-          <h2 className="font-serif text-3xl font-semibold text-ink md:text-4xl">
-            {title}
-          </h2>
+        <div className="mb-8 motion-safe:animate-pulse md:mb-10">
+          <div className="mb-2 h-5 w-40 rounded bg-neutral-100" />
+          <div className="h-9 w-64 max-w-full rounded bg-neutral-100 md:h-10" />
         </div>
-        <div aria-hidden="true" className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-8 motion-safe:animate-pulse sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">
+        <div className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-8 motion-safe:animate-pulse sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">
           {Array.from({ length: count }, (_, index) => (
             <div key={index} className="min-w-0">
               <div className="aspect-square bg-neutral-100" />
@@ -44,25 +36,39 @@ function ProductSectionSkeleton({
             </div>
           ))}
         </div>
-        <div aria-hidden="true" className="mx-auto mt-8 h-12 w-40 rounded-full bg-stone-100 motion-safe:animate-pulse" />
+        <div className="mx-auto mt-8 h-12 w-40 rounded-full bg-stone-100 motion-safe:animate-pulse" />
       </div>
-    </section>
+    </div>
   );
 }
 
-/** Reserve each collection's grid while its products load. */
+/** Reserve the service strip without repeating its text in streamed HTML. */
+function FeatureStripSkeleton() {
+  return (
+    <div aria-hidden="true" className="bg-[#85172b] px-4 py-10 sm:px-6 sm:py-12 lg:px-8 lg:py-14">
+      <div className="mx-auto grid max-w-7xl grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {Array.from({ length: 4 }, (_, index) => (
+          <div key={index} className="min-h-[130px] rounded-2xl border border-white/15 bg-white/[0.04] p-4 motion-safe:animate-pulse sm:min-h-[145px] sm:p-5 lg:min-h-[155px]">
+            <div className="h-8 w-8 rounded-full bg-white/10 sm:h-9 sm:w-9" />
+            <div className="mt-4 h-6 w-3/4 rounded bg-white/10" />
+            <div className="mt-2 h-6 w-full rounded bg-white/10" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** The fallback and resolved content both occur in raw streamed HTML. Keep
+ * placeholder text out of that document while retaining the loading geometry. */
 export function HomeProductsSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading products">
+    <div aria-busy="true">
       <p role="status" className="sr-only">Loading products</p>
-      <ProductSectionSkeleton label="Limited time offer" title="Sale Collection" />
-      <ProductSectionSkeleton
-        label="Fresh from our catalogue"
-        title="Trendy Collection"
-        count={TRENDY_PRODUCT_SLUGS.length}
-      />
-      <FeatureStrip />
-      <ProductSectionSkeleton label="Exclusive & elegant" title="Premium Invitations" />
+      <ProductSectionSkeleton />
+      <ProductSectionSkeleton count={TRENDY_PRODUCT_SLUGS.length} />
+      <FeatureStripSkeleton />
+      <ProductSectionSkeleton />
     </div>
   );
 }

@@ -6,6 +6,8 @@ export type BrowserProduct = {
   price: number;
   mrp: number;
   image: string;
+  /** Concise description prepared on the server from existing catalogue content. */
+  imageAlt?: string;
   imageCount: number;
   subject: string;
   itemCategory: string;

@@ -12,10 +12,11 @@ import ProductCard from "./ProductCard";
 interface ProductGridProps {
   products: Product[];
   imageSizes?: string;
+  priorityFirstImage?: boolean;
 }
 
 /** A responsive grid of product cards. */
-export function ProductGrid({ products, imageSizes = "(min-width: 1800px) 419px, (min-width: 1024px) calc(25vw - 31px), (min-width: 768px) calc(33.333vw - 29.333px), (min-width: 640px) calc(50vw - 34px), calc(50vw - 22px)" }: ProductGridProps) {
+export function ProductGrid({ products, imageSizes = "(min-width: 1800px) 419px, (min-width: 1024px) calc(25vw - 31px), (min-width: 768px) calc(33.333vw - 29.333px), (min-width: 640px) calc(50vw - 34px), calc(50vw - 22px)", priorityFirstImage = false }: ProductGridProps) {
   if (products.length === 0) {
     return (
       <p className="py-10 text-center text-base text-ink-mid">
@@ -26,11 +27,12 @@ export function ProductGrid({ products, imageSizes = "(min-width: 1800px) 419px,
 
   return (
     <div className="grid min-w-0 grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">
-      {products.map((product) => (
+      {products.map((product, index) => (
         <ProductCard
           key={product.slug}
           product={product}
           imageSizes={imageSizes}
+          priority={priorityFirstImage && index === 0}
         />
       ))}
     </div>

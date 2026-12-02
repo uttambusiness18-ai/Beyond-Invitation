@@ -5,12 +5,14 @@ import { ImageOff } from "lucide-react";
 import type { Product } from "@/types";
 import Link from "@/components/NavigationLink";
 import ProductImage from "@/components/ProductImage";
+import { productImageAlt } from "@/lib/product-name";
 
 interface CardPhotosProps {
   product: Product;
   title: string;
   src: string;
   imageSizes: string;
+  imageAlt?: string;
   priority: boolean;
   discount: number;
   placeholderLabel: string;
@@ -21,6 +23,7 @@ export default function ProductCardPhotos({
   title,
   src,
   imageSizes,
+  imageAlt,
   priority,
   discount,
   placeholderLabel,
@@ -39,7 +42,7 @@ export default function ProductCardPhotos({
           <ProductImage
             key={src}
             src={src}
-            alt={title}
+            alt={imageAlt || productImageAlt(title, product.description)}
             fill
             sizes={imageSizes}
             quality={75}

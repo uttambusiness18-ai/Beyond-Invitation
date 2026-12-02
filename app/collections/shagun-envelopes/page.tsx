@@ -2,33 +2,46 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { SHAGUN_ENVELOPES_ENABLED } from "@/lib/storefront-availability";
 
-import { fetchCatalogProductPage } from "@/lib/catalog-browse";
+import { loadCatalogPage, type CatalogSearchParams } from "@/lib/catalog-page";
+import type { CatalogScope } from "@/lib/catalog-browse-options";
+import { getShagunEnvelopesMetadata, SHAGUN_ENVELOPES_DESCRIPTION, SHAGUN_ENVELOPES_PATH } from "@/lib/shagun-envelopes-seo";
 import CollectionPageShell from "@/components/CollectionPageShell";
 
 export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
-const SUBJECT = "Shagun Envelopes";
+// Published envelopes are classified by item category, with no subject assigned.
+const SCOPE: CatalogScope = { itemCategories: ["Envelopes", "Sagun Envelopes"] };
+type PageProps = { searchParams: Promise<CatalogSearchParams> };
 
-export const metadata: Metadata = SHAGUN_ENVELOPES_ENABLED ? {
-  alternates: { canonical: "/collections/shagun-envelopes" },
-  title: "Shagun Envelopes – Beyond Invitation",
-  description:
-    "Explore premium Shagun Envelopes from Beyond Invitation.",
-} : { title: "Collection unavailable", robots: { index: false, follow: false } };
+export async function generateMetadata({ searchParams }: PageProps): Promise<Metadata> {
+  if (!SHAGUN_ENVELOPES_ENABLED) notFound();
+  const { pageNumber } = await loadCatalogPage(await searchParams ?? {}, SCOPE);
+  return getShagunEnvelopesMetadata(pageNumber);
+}
 
-export default async function ShagunEnvelopesPage() {
+export default async function ShagunEnvelopesPage({ searchParams }: PageProps) {
   if (!SHAGUN_ENVELOPES_ENABLED) notFound();
 
-  const page = await fetchCatalogProductPage({ subjects: [SUBJECT] });
+  const { page, pageNumber } = await loadCatalogPage(await searchParams ?? {}, SCOPE);
 
   return (
     <CollectionPageShell
       eyebrow="Premium Collection"
       title="Shagun Envelopes"
-      description="Premium envelopes for weddings, gifting, festive celebrations and special occasions."
+      description="Discover shagun envelopes and money envelopes for weddings, festivals and special occasions. Browse the collection and contact Beyond Invitation for design details, images and pricing, with delivery across India."
       initialPage={page}
-      scope={{ subjects: [SUBJECT] }}
+      scope={SCOPE}
+      paginationPath={SHAGUN_ENVELOPES_PATH}
+      initialPageNumber={pageNumber}
+      gridTitle="Explore Our Shagun Envelope Collection"
+      priorityFirstImage
+      structuredData={{
+        name: "Shagun Envelopes",
+        breadcrumbName: "Shagun Envelopes",
+        listName: "Shagun envelope designs",
+        description: SHAGUN_ENVELOPES_DESCRIPTION,
+      }}
       emptyTitle="No Shagun Envelopes found"
       emptyDescription="This collection is being updated. Please check back soon or contact us for help finding your invitation."
       accentIcon="✉"

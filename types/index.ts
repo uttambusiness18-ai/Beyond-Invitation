@@ -13,6 +13,8 @@ export interface Product {
 
   /** Image file names located in /public/products/ or absolute catalogue image URLs */
   images: string[];
+  /** Concise, source-backed alternative prepared by catalogue listing reads. */
+  imageAlt?: string;
 
   /** Full gallery count when a listing includes only its first image. */
   imageCount?: number;

@@ -4,6 +4,7 @@ import { cache } from "react";
 import { unstable_cache } from "next/cache";
 import DOMPurify from "isomorphic-dompurify";
 import type { Product, ProductCategory } from "@/types";
+import { catalogProductName } from "@/lib/product-name";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 import { applyCatalogDetails } from "@/lib/catalog-pricing";
 import { PRODUCTS_PER_PAGE } from "@/lib/product-page";
@@ -141,7 +142,13 @@ export function mapCatalogRowToProduct(row: WebProductRow): CatalogProduct {
   return {
     catalogId: row.id,
     slug: row.slug,
-    name: row.name,
+    name: catalogProductName({
+      name: row.name,
+      designNo: row.design_no,
+      itemCode: row.item_code,
+      subject: row.subject,
+      itemCategory: row.item_category,
+    }),
     price,
     mrp: numberOrNull(row.mrp) ?? 0,
     images,

@@ -33,6 +33,7 @@ export default function WeddingCardTile({
         product={cardProduct}
         categoryLabel={product.itemGroup}
         priority={priority}
+        imageAlt={product.imageAlt}
         placeholderLabel="Photo on request"
         imageSizes="(min-width:1800px) 363px, (min-width:1024px) calc(25vw - 87px), (min-width:768px) calc(33.333vw - 29.333px), (min-width:640px) calc(50vw - 34px), calc(50vw - 22px)"
       />
