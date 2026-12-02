@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { DeliveryLocation, ShippingSelection } from "@/lib/shipping";
 import type { PaymentAttempt } from "@/lib/payment-attempt";
+import { BRAND_LOGO } from "@/lib/site-config";
 
 const SCRIPT_SRC = "https://checkout.razorpay.com/v1/checkout.js";
 
@@ -142,7 +143,10 @@ export function useRazorpayCheckout() {
 
       try {
         const ok = await loadRazorpayScript();
-        if (!isCurrent()) { reset(); return; }
+        if (!isCurrent()) {
+          reset();
+          return;
+        }
 
         if (!ok || !window.Razorpay) {
           throw new Error(
@@ -162,34 +166,56 @@ export function useRazorpayCheckout() {
             expectedAmountPaise: args.expectedAmountPaise,
             expectedShippingAmountPaise: args.expectedShippingAmountPaise,
             service: args.service ?? "standard",
-            ...(args.service === "quick" && args.deliveryLocation ? { deliveryLocation: args.deliveryLocation } : {}),
-            ...(args.service === "quick" && args.deliveryPlaceId ? { deliveryPlaceId: args.deliveryPlaceId } : {}),
+            ...(args.service === "quick" && args.deliveryLocation
+              ? { deliveryLocation: args.deliveryLocation }
+              : {}),
+            ...(args.service === "quick" && args.deliveryPlaceId
+              ? { deliveryPlaceId: args.deliveryPlaceId }
+              : {}),
           }),
         });
 
-        if (!isCurrent()) { reset(); return; }
+        if (!isCurrent()) {
+          reset();
+          return;
+        }
         const orderData = await orderRes.json();
-        if (!isCurrent()) { reset(); return; }
+        if (!isCurrent()) {
+          reset();
+          return;
+        }
 
         if (!orderRes.ok) {
           if (orderRes.status === 409) args.onQuoteChanged?.();
           throw new Error(orderData?.error || "Couldn't start checkout.");
         }
 
-        const trackingToken = typeof orderData.trackingToken === "string" && /^[A-Za-z0-9_-]{43}$/.test(orderData.trackingToken)
-          ? orderData.trackingToken : null;
-        const receiptToken = typeof orderData.receiptToken === "string" && /^[A-Za-z0-9_-]{43}$/.test(orderData.receiptToken)
-          ? orderData.receiptToken : null;
+        const trackingToken =
+          typeof orderData.trackingToken === "string" &&
+          /^[A-Za-z0-9_-]{43}$/.test(orderData.trackingToken)
+            ? orderData.trackingToken
+            : null;
+        const receiptToken =
+          typeof orderData.receiptToken === "string" &&
+          /^[A-Za-z0-9_-]{43}$/.test(orderData.receiptToken)
+            ? orderData.receiptToken
+            : null;
         let outcome: "open" | "verifying" | "settled" = "open";
-        const reportFailure = (reason: PaymentAttempt["reason"], message: string, paymentId: unknown) => {
+        const reportFailure = (
+          reason: PaymentAttempt["reason"],
+          message: string,
+          paymentId: unknown,
+        ) => {
           if (!mounted.current) return;
-          if (args.onFailure) args.onFailure({
-            reason, message,
-            paymentId: typeof paymentId === "string" ? paymentId : null,
-            websiteOrderId: orderData.websiteOrderId ?? null,
-            trackingToken,
-            receiptToken,
-          });
+          if (args.onFailure)
+            args.onFailure({
+              reason,
+              message,
+              paymentId: typeof paymentId === "string" ? paymentId : null,
+              websiteOrderId: orderData.websiteOrderId ?? null,
+              trackingToken,
+              receiptToken,
+            });
           else args.onError?.(message);
         };
 
@@ -199,7 +225,7 @@ export function useRazorpayCheckout() {
           currency: orderData.currency,
           name: "Beyond Invitation",
           description: "Wedding & ceremony invitation cards",
-          image: "/logo.png",
+          image: BRAND_LOGO.src,
           order_id: orderData.orderId,
           prefill: {
             name: args.customer?.name,
@@ -232,7 +258,9 @@ export function useRazorpayCheckout() {
             outcome = "verifying";
             try {
               if (response.razorpay_order_id !== orderData.orderId) {
-                throw new Error("Payment details do not match this checkout. Please contact us with your payment reference.");
+                throw new Error(
+                  "Payment details do not match this checkout. Please contact us with your payment reference.",
+                );
               }
               const verifyRes = await fetch("/api/razorpay/verify", {
                 method: "POST",
@@ -250,24 +278,39 @@ export function useRazorpayCheckout() {
                 );
               }
 
-              if ((verifyData.websiteOrderId && verifyData.websiteOrderId !== orderData.websiteOrderId) ||
-                  verifyData.paymentId !== response.razorpay_payment_id) {
-                throw new Error("Payment details do not match this checkout. Please contact us with your payment reference.");
+              if (
+                (verifyData.websiteOrderId &&
+                  verifyData.websiteOrderId !== orderData.websiteOrderId) ||
+                verifyData.paymentId !== response.razorpay_payment_id
+              ) {
+                throw new Error(
+                  "Payment details do not match this checkout. Please contact us with your payment reference.",
+                );
               }
 
               // Finish verification after navigation, but do not clear a newer cart
               // or redirect the customer from an abandoned checkout page.
-              if (mounted.current) args.onSuccess?.({
-                paymentId: verifyData.paymentId,
-                websiteOrderId: verifyData.websiteOrderId ?? orderData.websiteOrderId ?? null,
-                paymentPending: !!verifyData.paymentPending,
-                trackingToken,
-                receiptToken,
-              });
+              if (mounted.current)
+                args.onSuccess?.({
+                  paymentId: verifyData.paymentId,
+                  websiteOrderId:
+                    verifyData.websiteOrderId ??
+                    orderData.websiteOrderId ??
+                    null,
+                  paymentPending: !!verifyData.paymentPending,
+                  trackingToken,
+                  receiptToken,
+                });
             } catch (e) {
               // The gateway reported completion. Verification errors are uncertain,
               // not evidence of a failed payment, so do not invite another payment.
-              reportFailure("verification", e instanceof Error ? e.message : "Payment confirmation is pending.", response.razorpay_payment_id);
+              reportFailure(
+                "verification",
+                e instanceof Error
+                  ? e.message
+                  : "Payment confirmation is pending.",
+                response.razorpay_payment_id,
+              );
             } finally {
               outcome = "settled";
               reset();
@@ -279,20 +322,30 @@ export function useRazorpayCheckout() {
           if (outcome !== "open") return;
           outcome = "settled";
           // Close before leaving checkout, and ignore the resulting ondismiss event.
-          try { rzp.close(); } catch { /* The gateway may have closed itself. */ }
+          try {
+            rzp.close();
+          } catch {
+            /* The gateway may have closed itself. */
+          }
           reset();
-          reportFailure("failed", typeof resp?.error?.description === "string"
-            ? resp.error.description : "Your payment could not be completed.", resp?.error?.metadata?.payment_id);
+          reportFailure(
+            "failed",
+            typeof resp?.error?.description === "string"
+              ? resp.error.description
+              : "Your payment could not be completed.",
+            resp?.error?.metadata?.payment_id,
+          );
         });
 
         rzp.open();
       } catch (e) {
         reset();
-        if (isCurrent()) args.onError?.(
-          e instanceof Error
-            ? e.message
-            : "Something went wrong starting checkout.",
-        );
+        if (isCurrent())
+          args.onError?.(
+            e instanceof Error
+              ? e.message
+              : "Something went wrong starting checkout.",
+          );
       } finally {
         if (pendingOrder.current === controller) pendingOrder.current = null;
       }

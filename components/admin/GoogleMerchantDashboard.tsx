@@ -3,6 +3,7 @@
 import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { BRAND_LOGO } from "@/lib/site-config";
 import { BookOpen, Download, LayoutGrid, Mail, MessageSquare, Network, Package, RefreshCw, SlidersHorizontal, Upload } from "lucide-react";
 import type { MerchantProductSnapshot } from "@/lib/channels/core/types";
 import type { MerchantDashboardData } from "@/lib/channels/google-merchant/service";
@@ -55,7 +56,7 @@ function ProductThumbnail({ product }: { product: MerchantProductSnapshot }) {
 function MerchantShell({ children }: { children: ReactNode }) {
   return <div className={workspace.app}>
     <aside className={workspace.sidebar}>
-      <Link href="/admin" className={workspace.brand}><Image src="/logo.png" width={44} height={44} alt="" className={workspace.brandMark} /><span>Beyond Invitation<small>ADMIN WORKSPACE</small></span></Link>
+      <Link href="/admin" className={workspace.brand}><Image src={BRAND_LOGO.src} width={56} height={42} alt="" className={workspace.brandMark} /><span>Beyond Invitation<small>ADMIN WORKSPACE</small></span></Link>
       <div className={workspace.sidebarLabel}>WORKSPACE</div>
       <Link href="/admin" className={workspace.navButton}><LayoutGrid size={18} />All items</Link>
       <Link href="/admin/blogs" className={workspace.navButton}><BookOpen size={18} />Blogs</Link>

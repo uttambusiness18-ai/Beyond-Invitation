@@ -1,0 +1,187 @@
+.hero {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  align-items: center;
+  min-height: clamp(26.25rem, 34.0624vw, 50rem);
+  overflow: hidden;
+  background: #f3e4d7;
+}
+
+.media {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+
+.image {
+  object-fit: cover;
+  object-position: center;
+}
+
+.media::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(
+    90deg,
+    rgb(250 239 227 / 72%),
+    rgb(250 239 227 / 40%) 32%,
+    transparent 55%
+  );
+}
+
+.inner {
+  width: 100%;
+  padding: 4rem clamp(2rem, 3.15vw, 5rem);
+}
+
+.content {
+  max-width: 47%;
+}
+
+.heading {
+  margin: 0;
+  color: #7b1c2e;
+  font-size: clamp(2rem, 2.75vw, 3.75rem);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: 0.015em;
+  text-wrap: balance;
+}
+
+.subtitle {
+  margin: 1.25rem 0 0;
+  color: #513a2d;
+  font-size: clamp(1.125rem, 1.5vw, 2rem);
+  font-weight: 500;
+  line-height: 1.45;
+  letter-spacing: 0.025em;
+  text-wrap: pretty;
+}
+
+.description {
+  margin: 0.875rem 0 0;
+  color: #604a3c;
+  font-size: clamp(1rem, 1.1vw, 1.375rem);
+  line-height: 1.6;
+  letter-spacing: 0.035em;
+  text-wrap: pretty;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 1.75rem;
+}
+
+.primaryAction,
+.secondaryAction {
+  display: inline-flex;
+  min-height: 3.375rem;
+  align-items: center;
+  justify-content: center;
+  padding: 0.875rem 1.625rem;
+  border: 1px solid transparent;
+  font-size: 0.875rem;
+  font-weight: 700;
+  line-height: 1.4;
+  letter-spacing: 0.075em;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  transition: background-color 160ms ease, border-color 160ms ease;
+}
+
+.primaryAction {
+  background: #7b1c2e;
+  color: #fff;
+}
+
+.primaryAction:hover {
+  background: #5a1220;
+}
+
+.secondaryAction {
+  background: #fffaf2;
+  color: #7b1c2e;
+}
+
+.secondaryAction:hover {
+  border-color: #7b1c2e;
+  background: #fff;
+}
+
+.primaryAction:focus-visible,
+.secondaryAction:focus-visible {
+  outline: 2px solid #7b1c2e;
+  outline-offset: 4px;
+}
+
+@media (max-width: 767px) {
+  .hero {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+  }
+
+  .media {
+    position: relative;
+    inset: auto;
+    z-index: auto;
+    order: 2;
+    width: 100%;
+    height: clamp(16rem, 60vw, 25rem);
+  }
+
+  .image {
+    object-position: right center;
+  }
+
+  .media::after {
+    display: none;
+  }
+
+  .inner {
+    padding: 2.75rem 1.5rem 2rem;
+  }
+
+  .content {
+    max-width: none;
+  }
+
+  .heading {
+    font-size: clamp(2rem, 6.5vw, 2.75rem);
+  }
+
+  .subtitle {
+    margin-top: 1rem;
+    font-size: 1.25rem;
+  }
+
+  .description {
+    margin-top: 0.75rem;
+    letter-spacing: 0.015em;
+  }
+
+  .actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 24rem;
+    margin-top: 1.5rem;
+  }
+
+  .primaryAction,
+  .secondaryAction {
+    padding-inline: 0.75rem;
+    font-size: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .primaryAction,
+  .secondaryAction {
+    transition: none;
+  }
+}

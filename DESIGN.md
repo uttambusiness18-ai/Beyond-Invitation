@@ -5,7 +5,7 @@ description: >-
   A premium Indian wedding stationery brand specializing in bespoke invitation cards, designer wedding boxes, and
   celebration stationery with pan-India delivery.
 logo:
-  src: https://www.beyondinvitation.co.in/logo.png
+  src: https://res.cloudinary.com/ezm1daef/image/upload/v1796215793/Beyond_Invitation_Brand_Lockup_1.png
 colors:
   surface: "#ffffff"
   surface-dim: "#f8ead0"

@@ -5,6 +5,7 @@ import {
   BUSINESS_ADDRESS,
   CONTACT,
   DEFAULT_OG_IMAGE,
+  BRAND_LOGO,
   LEGAL_COMPANY_NAME,
   SITE_NAME,
   getSiteUrl,
@@ -15,8 +16,8 @@ function getBrandLogo() {
   return {
     "@type": "ImageObject",
     url: siteUrl(DEFAULT_OG_IMAGE),
-    width: 2400,
-    height: 2400,
+    width: BRAND_LOGO.width,
+    height: BRAND_LOGO.height,
   };
 }
 

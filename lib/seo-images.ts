@@ -7,6 +7,9 @@ export function getPublicProductImageUrls(
   images?: readonly string[],
 ): string[] {
   const origin = getSiteUrl();
+  const logos = [DEFAULT_OG_IMAGE, "/logo.png", "/logo.ico"].map(
+    (image) => new URL(image, origin),
+  );
   const candidates = (images ?? [])
     .map((image) =>
       image.trim().replace(/^https?:\/\//i, (scheme) => scheme.toLowerCase()),
@@ -26,8 +29,7 @@ export function getPublicProductImageUrls(
         url.password
       )
         return [];
-      const logo = new URL(DEFAULT_OG_IMAGE, origin);
-      if (url.origin === logo.origin && url.pathname === logo.pathname)
+      if (logos.some((logo) => url.origin === logo.origin && url.pathname === logo.pathname))
         return [];
       if (
         decodeURIComponent(url.pathname)

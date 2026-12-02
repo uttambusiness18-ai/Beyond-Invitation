@@ -1,6 +1,7 @@
 "use client";
 import Image from "next/image";
 import Link from "next/link";
+import { BRAND_LOGO } from "@/lib/site-config";
 import { BookOpen, ArrowUpRight, LayoutGrid, PenLine, Package, MessageSquare, Mail, Network } from "lucide-react";
 import type { ReactNode, MouseEvent } from "react";
 import styles from "./ItemDashboard.module.css";
@@ -29,10 +30,10 @@ export default function BlogAdminShell({
       <aside className={styles.sidebar}>
         <a href="/admin" className={styles.brand} onClick={navigate}>
           <Image
-            src="/logo.png"
+            src={BRAND_LOGO.src}
             alt=""
-            width={44}
-            height={44}
+            width={56}
+            height={42}
             className={styles.brandMark}
           />
           <span>

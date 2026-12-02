@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import { BRAND_LOGO } from "@/lib/site-config";
 import {
   ArrowDownToLine,
   ArrowRight,
@@ -415,10 +416,10 @@ export default function ItemDashboard() {
       <aside className={styles.sidebar}>
         <a href="/admin" className={styles.brand}>
           <Image
-            src="/logo.png"
+            src={BRAND_LOGO.src}
             alt=""
-            width={44}
-            height={44}
+            width={56}
+            height={42}
             priority
             className={styles.brandMark}
           />
@@ -527,10 +528,10 @@ export default function ItemDashboard() {
               </select>
             </label>
             <Image
-              src="/logo.png"
+              src={BRAND_LOGO.src}
               alt="Beyond Invitation logo"
-              width={37}
-              height={37}
+              width={48}
+              height={36}
               className={styles.avatar}
             />
           </div>

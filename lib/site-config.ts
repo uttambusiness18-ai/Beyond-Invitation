@@ -25,7 +25,12 @@ export const BUSINESS_NAME =
   "Beyond Invitation (A brand of Bharat Agency Wedding Cards Pvt Ltd)";
 export const LEGAL_COMPANY_NAME = "Bharat Agency Wedding Cards Pvt. Ltd.";
 export const BUSINESS_DESCRIPTION = `${BUSINESS_NAME} is a wedding invitation card manufacturer based in Kolkata.`;
-export const DEFAULT_OG_IMAGE = "/logo.png";
+export const BRAND_LOGO = {
+  src: "https://res.cloudinary.com/ezm1daef/image/upload/v1796215793/Beyond_Invitation_Brand_Lockup_1.png",
+  width: 1448,
+  height: 1086,
+} as const;
+export const DEFAULT_OG_IMAGE = BRAND_LOGO.src;
 export const BUSINESS_IMAGE = "/visit-us/bharat-agency-storefront.jpg";
 
 export const CONTACT = {

@@ -5,7 +5,7 @@ import EnquiryForm from "@/components/contact/EnquiryForm";
 import { Card } from "@/components/ui/card";
 import { fetchErpProductBySlug } from "@/lib/catalog";
 import type { EnquiryProduct } from "@/lib/contact";
-import { BUSINESS_NAME, DEFAULT_OG_IMAGE, SITE_NAME, siteUrl } from "@/lib/site-config";
+import { BRAND_LOGO, BUSINESS_NAME, DEFAULT_OG_IMAGE, SITE_NAME, siteUrl } from "@/lib/site-config";
 import { getBusinessIdentity } from "@/lib/business-schema";
 import JsonLd from "@/components/seo/JsonLd";
 import { SHAGUN_ENVELOPES_ENABLED } from "@/lib/storefront-availability";
@@ -14,7 +14,7 @@ const title = `Contact ${BUSINESS_NAME}`;
 const description = SHAGUN_ENVELOPES_ENABLED
     ? `Contact ${BUSINESS_NAME}, a wedding card manufacturer in Kolkata, for wedding invitations, shagun envelopes and celebration stationery.`
     : `Contact ${BUSINESS_NAME}, a wedding card manufacturer in Kolkata, for wedding invitations, boxes and celebration stationery.`;
-const images = [{ url: siteUrl(DEFAULT_OG_IMAGE), width: 2400, height: 2400, alt: `${BUSINESS_NAME} logo` }];
+const images = [{ url: siteUrl(DEFAULT_OG_IMAGE), width: BRAND_LOGO.width, height: BRAND_LOGO.height, alt: `${BUSINESS_NAME} logo` }];
 
 export const metadata: Metadata = {
   title: { absolute: title },

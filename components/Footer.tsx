@@ -1,7 +1,8 @@
 import Link from "@/components/NavigationLink";
+import Image from "next/image";
 import { BRAND, TAGLINE } from "./siteConfig";
 import { CookiePreferencesButton } from "./CookiesConsent";
-import { BUSINESS_DESCRIPTION, CONTACT } from "@/lib/site-config";
+import { BRAND_LOGO, BUSINESS_DESCRIPTION, CONTACT } from "@/lib/site-config";
 import FooterBottom from "./FooterBottom";
 
 const footerColumns = [
@@ -13,6 +14,7 @@ const footerColumns = [
         href: "/collections/wedding-card-bengali",
       },
       { label: "Our Story", href: "/about" },
+      { label: "Wholesale & Trade", href: "/wholesale" },
       { label: "Contact Us", href: "/contact" },
       { label: "Visit Us", href: "/visit-us" },
       { label: "Blogs", href: "/blog" },
@@ -86,9 +88,19 @@ export default function Footer() {
       <div className="relative mx-auto max-w-7xl px-4 pb-8 pt-14 sm:px-6 sm:pt-16 md:pt-20 lg:px-8">
         <div className="grid min-w-0 gap-10 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] lg:gap-10 xl:gap-16">
           <div className="min-w-0 sm:col-span-2 lg:col-span-1 lg:border-r lg:border-white/10 lg:pr-8 xl:pr-12">
-            <div className="font-display text-[1.625rem] font-semibold tracking-[0.02em] text-white">
-              {BRAND}
-            </div>
+            <Link
+              href="/"
+              aria-label={BRAND}
+              className="inline-flex focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-4 focus-visible:ring-offset-carbon"
+            >
+              <Image
+                src={BRAND_LOGO.src}
+                alt={BRAND}
+                width={208}
+                height={156}
+                className="h-auto w-52 object-contain"
+              />
+            </Link>
 
             <div className="mt-2 flex max-w-full items-center gap-2 sm:gap-3">
               <span className="h-px w-5 shrink-0 bg-[#d6b36a] sm:w-8" />

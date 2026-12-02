@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { BRAND_LOGO } from "@/lib/site-config";
 import { BookOpen, Check, CircleAlert, LayoutGrid, LoaderCircle, Mail, MessageSquare, Network, Package, RefreshCw, Search } from "lucide-react";
 import { ORDER_HELP_STATUSES, ORDER_HELP_TOPICS, type OrderHelpAdminRequest, type OrderHelpStatus } from "@/lib/order-help-types";
 import workspace from "./ItemDashboard.module.css";
@@ -41,7 +42,7 @@ function HelpShell({ children }: { children: ReactNode }) {
   return <div className={workspace.app}>
     <aside className={workspace.sidebar}>
       <Link href="/admin" className={workspace.brand}>
-        <Image src="/logo.png" alt="" width={44} height={44} className={workspace.brandMark} />
+        <Image src={BRAND_LOGO.src} alt="" width={56} height={42} className={workspace.brandMark} />
         <span>Beyond Invitation<small>ADMIN WORKSPACE</small></span>
       </Link>
       <div className={workspace.sidebarLabel}>WORKSPACE</div>

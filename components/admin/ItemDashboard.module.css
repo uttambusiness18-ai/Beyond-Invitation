@@ -80,8 +80,8 @@
   margin-top:4px
 }
 .brandMark {
-  width:44px;
-  height:44px;
+  width:56px;
+  height:42px;
   object-fit:contain;
   flex-shrink:0
 }
@@ -182,8 +182,8 @@
   gap:22px
 }
 .avatar {
-  width:37px;
-  height:37px;
+  width:48px;
+  height:36px;
   object-fit:contain;
   flex-shrink:0;
   border-radius:8px
@@ -1323,8 +1323,8 @@
     font-size:0.875rem
   }
   .brandMark {
-    width:32px;
-    height:32px
+    width:40px;
+    height:30px
   }
   .workspace {
     margin-left:205px

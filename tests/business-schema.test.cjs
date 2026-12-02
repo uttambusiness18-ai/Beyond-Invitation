@@ -82,9 +82,9 @@ test("business identity retains verified showroom details and official brand pro
     "https://www.youtube.com/@BeyondInvitation",
     "https://www.threads.com/@beyond_invitationofficial",
   ]);
-  assert.equal(showroom.logo.url, `${config.getSiteUrl()}/logo.png`);
-  assert.equal(showroom.logo.width, 2400);
-  assert.equal(showroom.logo.height, 2400);
+  assert.equal(showroom.logo.url, config.BRAND_LOGO.src);
+  assert.equal(showroom.logo.width, 1448);
+  assert.equal(showroom.logo.height, 1086);
   const serialized = JSON.stringify(
     schema.getHomepageStructuredData("Description"),
   );

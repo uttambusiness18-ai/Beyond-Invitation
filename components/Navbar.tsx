@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { subscribeMediaQuery } from "@/lib/media-query";
 import { isStorefrontCollectionVisible } from "@/lib/storefront-availability";
+import { BRAND_LOGO } from "@/lib/site-config";
 
 import CartButton from "./CartButton";
 import SearchBar from "./SearchBar";
@@ -427,7 +428,7 @@ export default function Navbar() {
     };
   }, [mobileOpen]);
 
-  /* Keep keyboard focus inside the open navigation sheet and support Escape. */
+  /* Keep focus in the open menu and its header close control; support Escape. */
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") {
@@ -458,11 +459,15 @@ export default function Navbar() {
       }
 
       const menu = mobileMenuRef.current;
-      const focusableElements = Array.from(
-        menu.querySelectorAll<HTMLElement>(
+      const focusableElements = [
+        ...menu.querySelectorAll<HTMLElement>(
           'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
         ),
-      ).filter((element) => element.getClientRects().length > 0);
+        mobileToggleRef.current,
+      ].filter(
+        (element): element is HTMLElement =>
+          element !== null && element.getClientRects().length > 0,
+      );
 
       if (!focusableElements.length) {
         event.preventDefault();
@@ -470,25 +475,17 @@ export default function Navbar() {
         return;
       }
 
-      const firstElement = focusableElements[0];
-      const lastElement = focusableElements[focusableElements.length - 1];
-      const activeElement = document.activeElement;
+      const activeIndex = focusableElements.findIndex(
+        (element) => element === document.activeElement,
+      );
+      const nextIndex = event.shiftKey
+        ? activeIndex <= 0
+          ? focusableElements.length - 1
+          : activeIndex - 1
+        : (activeIndex + 1) % focusableElements.length;
 
-      if (
-        event.shiftKey &&
-        (activeElement === firstElement ||
-          activeElement === menu ||
-          !menu.contains(activeElement))
-      ) {
-        event.preventDefault();
-        lastElement.focus();
-      } else if (
-        !event.shiftKey &&
-        (activeElement === lastElement || !menu.contains(activeElement))
-      ) {
-        event.preventDefault();
-        firstElement.focus();
-      }
+      event.preventDefault();
+      focusableElements[nextIndex].focus();
     }
 
     document.addEventListener("keydown", onKey);
@@ -537,16 +534,16 @@ export default function Navbar() {
       <div className="relative z-30 mx-auto flex h-16 max-w-[1500px] items-center gap-2 bg-white/95 px-3 backdrop-blur-xl sm:h-[4.5rem] sm:gap-3 sm:px-6 lg:px-8">
         <Link
           href="/"
-          className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3 2xl:w-[220px] 2xl:flex-none"
+          className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3 2xl:w-[240px] 2xl:flex-none"
           aria-label={BRAND}
         >
           <Image
-            src="/logo.ico"
+            src={BRAND_LOGO.src}
             alt={BRAND}
-            width={42}
-            height={42}
+            width={64}
+            height={48}
             priority
-            className="h-9 w-9 shrink-0 rounded-xl object-contain sm:h-10 sm:w-10"
+            className="h-9 w-12 shrink-0 object-contain sm:h-12 sm:w-16"
           />
 
           <div className="min-w-0 truncate text-base font-extrabold leading-tight tracking-wide text-carbon sm:text-lg">
@@ -604,7 +601,7 @@ export default function Navbar() {
                       }
                     }}
                     id={`desktop-nav-trigger-${navIndex}`}
-                    className={`inline-flex h-11 items-center gap-1 whitespace-nowrap rounded-full px-3 text-base font-bold transition hover:bg-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-carbon/15 min-[1680px]:px-4 ${
+                    className={`inline-flex h-11 items-center gap-1 whitespace-nowrap rounded-full px-3 text-base font-bold transition hover:bg-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-carbon/15 ${
                       isActive ? "bg-paper text-carbon" : "text-carbon"
                     }`}
                     aria-expanded={activeDropdownIndex === navIndex}
@@ -618,7 +615,7 @@ export default function Navbar() {
                   <Link
                     href={item.href}
                     aria-current={isActive ? "page" : undefined}
-                    className={`inline-flex h-11 items-center whitespace-nowrap rounded-full px-3 text-base font-bold transition hover:bg-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-carbon/15 min-[1680px]:px-4 ${
+                    className={`inline-flex h-11 items-center whitespace-nowrap rounded-full px-3 text-base font-bold transition hover:bg-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-carbon/15 ${
                       isActive ? "bg-paper text-carbon" : "text-carbon"
                     }`}
                   >
@@ -677,7 +674,7 @@ export default function Navbar() {
           })}
         </nav>
 
-        <div className="hidden w-64 shrink-0 lg:block xl:w-80 2xl:w-52 min-[1680px]:w-60">
+        <div className="hidden w-64 shrink-0 lg:block xl:w-80 2xl:w-48 min-[1680px]:w-52">
           <SearchBar onNavigate={() => closeMobile()} />
         </div>
 
@@ -691,6 +688,7 @@ export default function Navbar() {
           <CartButton />
 
           <button
+            id="mobile-navigation-toggle"
             ref={mobileToggleRef}
             type="button"
             onClick={toggleMobile}
@@ -727,6 +725,21 @@ export default function Navbar() {
             </span>
           </button>
         </div>
+
+        <Link
+          href="/wholesale"
+          aria-current={
+            isHrefActive(pathname, "/wholesale") ? "page" : undefined
+          }
+          className="group hidden min-h-11 shrink-0 flex-col justify-center whitespace-nowrap border-l border-carbon/15 pl-4 pr-1 focus:outline-none focus-visible:ring-2 focus-visible:ring-carbon/20 lg:flex"
+        >
+          <span className="text-[11px] font-medium leading-4 text-ink-mid">
+            For businesses
+          </span>
+          <span className="text-sm font-semibold leading-5 text-carbon underline-offset-4 group-hover:underline">
+            Wholesale &amp; Trade
+          </span>
+        </Link>
       </div>
 
       <button
@@ -749,6 +762,7 @@ export default function Navbar() {
         role="dialog"
         aria-modal="true"
         aria-label="Navigation menu"
+        aria-owns={mobileOpen ? "mobile-navigation-toggle" : undefined}
         aria-hidden={!mobileOpen}
         tabIndex={-1}
         className="fixed inset-x-0 top-16 z-20 overflow-hidden border-t border-carbon/10 bg-white shadow-[0_18px_40px_rgba(42,26,16,0.16)] outline-none sm:inset-x-auto sm:right-6 sm:top-20 sm:w-[28rem] sm:rounded-[1.75rem] sm:border lg:right-8 2xl:hidden"
@@ -767,30 +781,14 @@ export default function Navbar() {
           <div className="px-4 py-4 sm:p-5">
             <div data-mobile-menu-item className="flex items-center gap-2">
               <div className="min-w-0 flex-1 lg:hidden">
-                <SearchBar onNavigate={() => closeMobile()} />
+                <SearchBar
+                  resultsLayout="inline"
+                  onNavigate={() => closeMobile()}
+                />
               </div>
-              <h2 className="hidden min-w-0 flex-1 text-lg font-semibold text-carbon lg:block">Menu</h2>
-
-              <button
-                type="button"
-                onClick={() => closeMobile(true)}
-                aria-label="Close navigation menu"
-                className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-carbon/10 bg-white text-carbon shadow-sm transition hover:border-carbon/25 hover:bg-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-carbon/20"
-              >
-                <svg
-                  aria-hidden="true"
-                  viewBox="0 0 20 20"
-                  fill="none"
-                  className="h-5 w-5"
-                >
-                  <path
-                    d="m5 5 10 10M15 5 5 15"
-                    stroke="currentColor"
-                    strokeWidth="1.8"
-                    strokeLinecap="round"
-                  />
-                </svg>
-              </button>
+              <h2 className="hidden min-w-0 flex-1 text-lg font-semibold text-carbon lg:block">
+                Menu
+              </h2>
             </div>
 
             <nav aria-label="Mobile navigation" className="mt-4 space-y-2">
@@ -905,6 +903,26 @@ export default function Navbar() {
               <div className="mt-3">
                 <AuthNavLink onNavigate={() => closeMobile()} />
               </div>
+            </div>
+            <div
+              data-mobile-menu-item
+              className="mt-4 border-t border-carbon/10 pt-3"
+            >
+              <Link
+                href="/wholesale"
+                onClick={() => closeMobile()}
+                aria-current={
+                  isHrefActive(pathname, "/wholesale") ? "page" : undefined
+                }
+                className="group inline-flex min-h-11 flex-col justify-center rounded px-1 text-left focus:outline-none focus-visible:ring-2 focus-visible:ring-carbon/20"
+              >
+                <span className="self-start text-xs font-medium leading-4 text-ink-mid">
+                  For businesses
+                </span>
+                <span className="text-base font-semibold leading-6 text-carbon underline-offset-4 group-hover:underline">
+                  Wholesale &amp; Trade
+                </span>
+              </Link>
             </div>
           </div>
         </div>

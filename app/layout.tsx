@@ -8,6 +8,7 @@ import { SITE_NAME } from "@/components/siteConfig";
 import {
   getSiteUrl,
   DEFAULT_OG_IMAGE,
+  BRAND_LOGO,
   SITE_DESCRIPTION,
   BUSINESS_NAME,
 } from "@/lib/site-config";
@@ -66,9 +67,9 @@ export const metadata: Metadata = {
 
     images: [
       {
-        url: `${siteUrl}${DEFAULT_OG_IMAGE}`,
-        width: 2400,
-        height: 2400,
+        url: DEFAULT_OG_IMAGE,
+        width: BRAND_LOGO.width,
+        height: BRAND_LOGO.height,
         alt: `${SITE_NAME} logo`,
       },
     ],
@@ -79,7 +80,7 @@ export const metadata: Metadata = {
     title: SITE_NAME,
 
     description,
-    images: [`${siteUrl}${DEFAULT_OG_IMAGE}`],
+    images: [DEFAULT_OG_IMAGE],
   },
 
   robots: {
@@ -95,7 +96,8 @@ export const metadata: Metadata = {
   },
 
   icons: {
-    icon: "/logo.ico",
+    icon: "/logo.ico?v=brand-lockup-1",
+    apple: { url: BRAND_LOGO.src, type: "image/png" },
   },
 };
 

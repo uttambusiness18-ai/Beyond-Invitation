@@ -6,16 +6,15 @@ import {
   CONTACT,
   DEFAULT_OG_IMAGE,
   SITE_DESCRIPTION,
-  getSiteUrl,
+  siteUrl,
 } from "@/lib/site-config";
 import { SHAGUN_ENVELOPES_ENABLED } from "@/lib/storefront-availability";
 
 // An optional plain-text directory for tools that use llms.txt. Normal HTML,
 // robots.txt and the XML sitemap remain the primary discovery mechanisms.
 export function GET() {
-  const site = getSiteUrl();
   const link = (label: string, path: string, description: string) =>
-    `- [${label}](${site}${path}): ${description}`;
+    `- [${label}](${siteUrl(path)}): ${description}`;
 
   const body = [
     `# ${BUSINESS_NAME}`,
