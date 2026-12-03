@@ -47,6 +47,24 @@ export function getCatalogueRange(id: string | null) {
   return CATALOGUE_RANGES.find((range) => range.id === id);
 }
 
+/** Only the labels are converted; range membership always uses catalogue INR. */
+export function formatCatalogueRange(
+  range: CatalogueRange,
+  formatPrice: (amount: number, options?: Intl.NumberFormatOptions) => string,
+) {
+  const money = (amount: number) => formatPrice(amount, { minimumFractionDigits: 0 });
+  if (range.max === null) {
+    return { title: `From ${money(range.min)}`, price: `${money(range.min)} and above` };
+  }
+  if (range.min === 0) {
+    return { title: `Under ${money(range.max)}`, price: `Under ${money(range.max)}` };
+  }
+  return {
+    title: `${money(range.min)} – ${money(range.max)}`,
+    price: `${money(range.min)} to under ${money(range.max)}`,
+  };
+}
+
 /** Every positive selling price belongs to exactly one band. */
 export function isInCatalogueRange(price: number, range: CatalogueRange) {
   return Number.isFinite(price) && price > 0 && price >= range.min &&

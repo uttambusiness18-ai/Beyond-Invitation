@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "@/components/NavigationLink";
 import { useCart } from "./CartProvider";
 
 type CartButtonProps = {
@@ -12,15 +11,21 @@ export default function CartButton({
   showLabel = false,
   onNavigate,
 }: CartButtonProps) {
-  const { totalItems } = useCart();
+  const { totalItems, isCartOpen, openCart } = useCart();
 
   const displayCount = totalItems > 99 ? "99+" : String(totalItems);
 
   return (
-    <Link
-      href="/cart"
-      onClick={onNavigate}
+    <button
+      type="button"
+      onClick={() => {
+        onNavigate?.();
+        openCart();
+      }}
       aria-label={`Cart${totalItems > 0 ? `, ${totalItems} items` : ""}`}
+      aria-haspopup="dialog"
+      aria-expanded={isCartOpen}
+      aria-controls="shopping-cart-drawer"
       className={`relative inline-flex min-h-11 shrink-0 items-center justify-center rounded-full border border-carbon/10 bg-white text-carbon shadow-sm transition hover:border-carbon/25 hover:bg-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-carbon/15 ${
         showLabel ? "w-full flex-wrap gap-2 px-4 py-2 text-base font-bold" : "w-11"
       }`}
@@ -54,6 +59,6 @@ export default function CartButton({
           {displayCount}
         </span>
       )}
-    </Link>
+    </button>
   );
 }

@@ -5,8 +5,9 @@ import { createPortal } from "react-dom";
 import { X } from "lucide-react";
 import ProductCard from "@/components/ProductCard";
 import ProductPagination from "@/components/ProductPagination";
+import { useCurrency } from "@/components/CurrencyProvider";
 import { COLLECTION_PAGE_SIZE, type CatalogBrowsePage } from "@/lib/catalog-browse-options";
-import type { CatalogueRange } from "@/lib/catalogue-ranges";
+import { formatCatalogueRange, type CatalogueRange } from "@/lib/catalogue-ranges";
 
 const gridClass = "grid grid-cols-2 gap-x-3 gap-y-8 sm:grid-cols-3 sm:gap-x-5 lg:grid-cols-4";
 const buttonClass = "rounded-full border border-carbon px-6 py-3 text-base font-semibold text-carbon transition-colors hover:bg-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-gold disabled:cursor-wait disabled:opacity-50";
@@ -15,6 +16,8 @@ export default function CatalogueModal({ range, onClose }: {
   range: CatalogueRange;
   onClose: () => void;
 }) {
+  const { formatPrice } = useCurrency();
+  const labels = formatCatalogueRange(range, formatPrice);
   const id = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -143,8 +146,8 @@ export default function CatalogueModal({ range, onClose }: {
         <header className="flex shrink-0 items-start justify-between gap-4 border-b border-gold/20 px-5 py-5 sm:px-8 sm:py-6">
           <div>
             <p className="mb-2 text-sm font-bold uppercase tracking-[0.1em] text-gold-ink">Shop by Price</p>
-            <h2 id={`${id}-title`} className="font-serif text-2xl font-semibold text-maroon sm:text-3xl">Wedding cards · {range.title}</h2>
-            <p id={`${id}-description`} className="mt-2 text-base text-ink-mid">{range.price} per card. Browse designs and view product details.</p>
+            <h2 id={`${id}-title`} className="font-serif text-2xl font-semibold text-maroon sm:text-3xl">Wedding cards · {labels.title}</h2>
+            <p id={`${id}-description`} className="mt-2 text-base text-ink-mid">{labels.price} per card. Browse designs and view product details.</p>
           </div>
           <button ref={closeRef} type="button" onClick={onClose} aria-label="Close catalogue"
             className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-carbon/15 text-carbon transition-colors hover:bg-paper focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-gold">
@@ -194,7 +197,7 @@ export default function CatalogueModal({ range, onClose }: {
 
           {page && (
             <div className="mt-8 text-center">
-              <ProductPagination currentPage={currentPage} totalPages={totalPages} onPageChange={(nextPage) => void loadPage(nextPage, true)} disabled={loading} label={`${range.title} catalogue pages`} />
+              <ProductPagination currentPage={currentPage} totalPages={totalPages} onPageChange={(nextPage) => void loadPage(nextPage, true)} disabled={loading} label={`${labels.title} catalogue pages`} />
             </div>
           )}
         </div>

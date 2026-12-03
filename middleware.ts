@@ -15,6 +15,7 @@ const PUBLIC_DOCUMENT_PATHS = new Set([
   "/about", "/contact", "/visit-us", "/faq", "/blog", "/blogs",
   "/wedding-card-hindu", "/wedding-card-muslim", "/wedding-card-christian",
   "/privacy-policy", "/refund-policy", "/shipping-policy", "/terms-and-conditions",
+  "/social/homepage",
 ]);
 
 function isPublicDocument(pathname: string) {

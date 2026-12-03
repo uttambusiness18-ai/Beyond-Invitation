@@ -14,6 +14,12 @@ import {
 import type { Product } from "@/types";
 import { isValidIndianPincode } from "@/lib/shipping";
 import {
+  ORDER_NOTE_MAX_LENGTH,
+  readCartNote,
+  saveCartNote,
+} from "@/lib/cart-note";
+import { readCheckoutDraft } from "@/lib/payment-attempt";
+import {
   getProductQuantityRules,
   normalizeProductQuantity,
   type MinimumQuantity,
@@ -77,10 +83,21 @@ const STORAGE_KEY = "beyond-invitation-cart-v2";
 const PINCODE_STORAGE_KEY = "beyond-invitation-delivery-pincode";
 const SHIPPING_STORAGE_KEY = "beyond-invitation-shipping-selection";
 
-function cartReducer(
-  state: CartState,
-  action: CartAction,
-): CartState {
+function isStoredCartItem(item: unknown): item is CartItem {
+  if (!item || typeof item !== "object") return false;
+  const candidate = item as Partial<CartItem>;
+  return (
+    typeof candidate.slug === "string" &&
+    Boolean(candidate.slug) &&
+    typeof candidate.name === "string" &&
+    typeof candidate.price === "number" &&
+    Number.isFinite(candidate.price) &&
+    candidate.price > 0 &&
+    (candidate.subject === undefined || typeof candidate.subject === "string")
+  );
+}
+
+function cartReducer(state: CartState, action: CartAction): CartState {
   switch (action.type) {
     case "ADD": {
       const subject = action.product.subject ?? "";
@@ -91,8 +108,7 @@ function cartReducer(
       );
 
       const existingItem = state.items.find(
-        (item) =>
-          item.slug === action.product.slug,
+        (item) => item.slug === action.product.slug,
       );
 
       if (existingItem) {
@@ -103,14 +119,10 @@ function cartReducer(
                   ...item,
                   price: action.product.price,
                   mrp: action.product.mrp,
-                  itemCode:
-                    action.product.itemCode ??
-                    item.itemCode,
+                  itemCode: action.product.itemCode ?? item.itemCode,
                   printName: action.product.printName ?? "",
                   name: action.product.name,
-                  subject:
-                    action.product.subject ??
-                    item.subject,
+                  subject: action.product.subject ?? item.subject,
                   minimumQuantity: quantityRules.minimum,
                   quantityStep: quantityRules.step,
                   quantity:
@@ -127,15 +139,13 @@ function cartReducer(
           ...state.items,
           {
             slug: action.product.slug,
-            itemCode:
-              action.product.itemCode ?? "",
+            itemCode: action.product.itemCode ?? "",
             printName: action.product.printName ?? "",
             subject,
             name: action.product.name,
             price: action.product.price,
             mrp: action.product.mrp,
-            image:
-              action.product.images[0] ?? "",
+            image: action.product.images[0] ?? "",
             emoji: action.product.emoji,
             quantity: quantityToAdd,
             minimumQuantity: quantityRules.minimum,
@@ -147,10 +157,7 @@ function cartReducer(
 
     case "REMOVE": {
       return {
-        items: state.items.filter(
-          (item) =>
-            item.slug !== action.slug,
-        ),
+        items: state.items.filter((item) => item.slug !== action.slug),
       };
     }
 
@@ -176,8 +183,7 @@ function cartReducer(
     case "HYDRATE": {
       return {
         items: action.items.map((item) => {
-          const subject =
-            item.subject ?? "";
+          const subject = item.subject ?? "";
           const quantityRules = getProductQuantityRules({
             ...item,
             subject,
@@ -188,10 +194,10 @@ function cartReducer(
             itemCode: item.itemCode ?? "",
             printName: item.printName ?? "",
             subject,
-            quantity: normalizeProductQuantity(
-              Number(item.quantity),
-              { ...item, subject },
-            ),
+            quantity: normalizeProductQuantity(Number(item.quantity), {
+              ...item,
+              subject,
+            }),
             minimumQuantity: quantityRules.minimum,
 
             /**
@@ -212,20 +218,27 @@ function cartReducer(
 
 interface CartContextValue {
   items: CartItem[];
+  ready: boolean;
+  isCartOpen: boolean;
+  openCart: () => void;
+  closeCart: () => void;
+  isCheckoutOpen: boolean;
+  openCheckout: () => void;
+  closeCheckout: () => void;
+  orderNote: string;
+  setOrderNote: (note: string) => void;
   deliveryPincode: string;
   setDeliveryPincode: (pincode: string) => void;
 
   addItem: (
     product: CartProduct,
     quantity?: number,
+    options?: { openCart?: boolean },
   ) => void;
 
   removeItem: (slug: string) => void;
 
-  setQuantity: (
-    slug: string,
-    quantity: number,
-  ) => void;
+  setQuantity: (slug: string, quantity: number) => void;
 
   clearCart: () => void;
 
@@ -234,22 +247,37 @@ interface CartContextValue {
   totalPrice: number;
 }
 
-const CartContext =
-  createContext<CartContextValue | null>(null);
+const CartContext = createContext<CartContextValue | null>(null);
 
-export function CartProvider({
-  children,
-}: {
-  children: ReactNode;
-}) {
-  const [state, dispatch] = useReducer(
-    cartReducer,
-    {
-      items: [],
-    },
-  );
+export function CartProvider({ children }: { children: ReactNode }) {
+  const [state, dispatch] = useReducer(cartReducer, {
+    items: [],
+  });
 
-  const isFirstPersist = useRef(true);
+  const [ready, setReady] = useState(false);
+  const hydrationStarted = useRef(false);
+  const cartEdited = useRef(false);
+  const noteEdited = useRef(false);
+  const [isCartOpen, setCartOpen] = useState(false);
+  const [isCheckoutOpen, setCheckoutOpen] = useState(false);
+  const [orderNote, setNote] = useState("");
+  const openCart = useCallback(() => {
+    setCheckoutOpen(false);
+    setCartOpen(true);
+  }, []);
+  const closeCart = useCallback(() => setCartOpen(false), []);
+  const openCheckout = useCallback(() => {
+    setCartOpen(false);
+    setCheckoutOpen(true);
+  }, []);
+  const closeCheckout = useCallback(() => setCheckoutOpen(false), []);
+  const setOrderNote = useCallback((note: string) => {
+    noteEdited.current = true;
+    const next = note.slice(0, ORDER_NOTE_MAX_LENGTH);
+    setNote(next);
+    // Save synchronously so navigating or reloading immediately keeps the edit.
+    saveCartNote(next);
+  }, []);
   const [deliveryPincode, setPincode] = useState("");
   const [pincodeHydrated, setPincodeHydrated] = useState(false);
   const pincodeEdited = useRef(false);
@@ -287,117 +315,114 @@ export function CartProvider({
   }, [deliveryPincode, pincodeHydrated]);
 
   useEffect(() => {
+    if (hydrationStarted.current) return;
+    hydrationStarted.current = true;
     try {
-      const storedCart =
-        localStorage.getItem(STORAGE_KEY);
-
-      if (!storedCart) {
-        return;
+      const parsedCart = JSON.parse(
+        localStorage.getItem(STORAGE_KEY) || "null",
+      );
+      if (!cartEdited.current && Array.isArray(parsedCart)) {
+        dispatch({
+          type: "HYDRATE",
+          items: parsedCart.filter(isStoredCartItem),
+        });
       }
-
-      const parsedCart =
-        JSON.parse(storedCart);
-
-      if (!Array.isArray(parsedCart)) {
-        return;
-      }
-
-      dispatch({
-        type: "HYDRATE",
-        items: parsedCart as CartItem[],
-      });
     } catch {
       // Ignore invalid or unavailable localStorage.
     }
+    if (!noteEdited.current) {
+      const note = (readCartNote() ?? readCheckoutDraft()?.notes ?? "").slice(
+        0,
+        ORDER_NOTE_MAX_LENGTH,
+      );
+      setNote(note);
+      saveCartNote(note);
+    }
+    setReady(true);
   }, []);
 
   useEffect(() => {
-    if (isFirstPersist.current) {
-      isFirstPersist.current = false;
-      return;
-    }
+    if (!ready) return;
 
     try {
-      localStorage.setItem(
-        STORAGE_KEY,
-        JSON.stringify(state.items),
-      );
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state.items));
     } catch {
       // Ignore quota or private-mode errors.
     }
-  }, [state.items]);
+  }, [state.items, ready]);
 
-  const totalItems = state.items.reduce(
-    (sum, item) =>
-      sum + item.quantity,
-    0,
+  const addItem = useCallback(
+    (
+      product: CartProduct,
+      quantity?: number,
+      options?: { openCart?: boolean },
+    ) => {
+      if (!Number.isFinite(product.price) || product.price <= 0) return;
+      cartEdited.current = true;
+      dispatch({
+        type: "ADD",
+        product,
+        quantity: quantity ?? getProductQuantityRules(product).minimum,
+      });
+      if (options?.openCart !== false) openCart();
+    },
+    [openCart],
   );
 
+  const removeItem = useCallback((slug: string) => {
+    cartEdited.current = true;
+    dispatch({ type: "REMOVE", slug });
+  }, []);
+
+  const setQuantity = useCallback((slug: string, quantity: number) => {
+    cartEdited.current = true;
+    dispatch({ type: "SET_QTY", slug, quantity });
+  }, []);
+
+  const clearCart = useCallback(() => {
+    cartEdited.current = true;
+    dispatch({ type: "CLEAR" });
+    setOrderNote("");
+  }, [setOrderNote]);
+
+  const totalItems = state.items.reduce((sum, item) => sum + item.quantity, 0);
+
   const totalPrice = state.items.reduce(
-    (sum, item) =>
-      sum +
-      item.price * item.quantity,
+    (sum, item) => sum + item.price * item.quantity,
     0,
   );
 
   const value: CartContextValue = {
     items: state.items,
+    ready,
+    isCartOpen,
+    openCart,
+    closeCart,
+    isCheckoutOpen,
+    openCheckout,
+    closeCheckout,
+    orderNote,
+    setOrderNote,
     deliveryPincode,
     setDeliveryPincode,
-
-    addItem: (product, quantity) => {
-      const defaultQuantity = getProductQuantityRules(product).minimum;
-
-      dispatch({
-        type: "ADD",
-        product,
-        quantity: quantity ?? defaultQuantity,
-      });
-    },
-
-    removeItem: (slug) => {
-      dispatch({
-        type: "REMOVE",
-        slug,
-      });
-    },
-
-    setQuantity: (
-      slug,
-      quantity,
-    ) => {
-      dispatch({
-        type: "SET_QTY",
-        slug,
-        quantity,
-      });
-    },
-
-    clearCart: () => {
-      dispatch({
-        type: "CLEAR",
-      });
-    },
+    addItem,
+    removeItem,
+    setQuantity,
+    clearCart,
 
     totalItems,
 
     totalPrice,
   };
 
-  return (
-    <CartContext.Provider value={value}>
-      {children}
-    </CartContext.Provider>
-  );
+  return <CartContext.Provider value={value}>{children}</CartContext.Provider>;
 }
 
 export function useCart(): CartContextValue {
   const context = useContext(CartContext);
 
   if (!context) {
-    throw new Error(
-      "useCart must be used inside <CartProvider>",
-    );
+    throw new Error("useCart must be used inside <CartProvider>");
   }
 
   return context;

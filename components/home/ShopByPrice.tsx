@@ -3,8 +3,10 @@
 import { useState } from "react";
 import { ChevronRight } from "lucide-react";
 import ProductImage from "@/components/ProductImage";
+import { useCurrency } from "@/components/CurrencyProvider";
 import {
   CATALOGUE_RANGES,
+  formatCatalogueRange,
   type CatalogueRange,
   type CatalogueRangePreview,
 } from "@/lib/catalogue-ranges";
@@ -15,6 +17,7 @@ export default function ShopByPrice({
 }: {
   previews: CatalogueRangePreview[];
 }) {
+  const { formatPrice } = useCurrency();
   const [selectedRange, setSelectedRange] = useState<CatalogueRange | null>(
     null,
   );
@@ -35,6 +38,7 @@ export default function ShopByPrice({
 
         <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-5">
           {CATALOGUE_RANGES.map((range) => {
+            const labels = formatCatalogueRange(range, formatPrice);
             const image = previews.find(
               (preview) => preview.rangeId === range.id,
             )?.image;
@@ -42,7 +46,7 @@ export default function ShopByPrice({
               <button
                 key={range.id}
                 type="button"
-                aria-label={`Shop wedding cards: ${range.price}`}
+                aria-label={`Shop wedding cards: ${labels.price}`}
                 aria-haspopup="dialog"
                 data-price-range={range.id}
                 data-featured-product={image?.slug}
@@ -71,7 +75,7 @@ export default function ShopByPrice({
                   )}
                 </span>
                 <span className="absolute inset-x-0 bottom-0 flex min-h-12 items-center gap-1.5 px-3 pb-1 text-[0.9rem] font-medium tracking-[0.025em] sm:min-h-14 sm:px-4 sm:text-base xl:px-5 xl:text-lg">
-                  {range.title}
+                  {labels.title}
                   <ChevronRight
                     aria-hidden="true"
                     className="h-4 w-4 shrink-0 motion-safe:transition-transform motion-safe:group-hover:translate-x-1"

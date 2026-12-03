@@ -17,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import ProductListingToolbar from "@/components/ProductListingToolbar";
+import { useCurrency } from "@/components/CurrencyProvider";
 import styles from "@/components/ProductListing.module.css";
 import WeddingCardTile from "@/components/wedding-cards/WeddingCardTile";
 import WeddingCardsStructuredData from "@/components/wedding-cards/WeddingCardsStructuredData";
@@ -24,6 +25,7 @@ import type { WeddingCardsSchemaConfig } from "@/lib/wedding-cards-schema";
 import { useWeddingCardsMotion } from "@/components/wedding-cards/WeddingCardsMotion";
 import {
   DEFAULT_WEDDING_FILTERS,
+  formatWeddingPriceBucket,
   normalizeWeddingCollectionFilters,
   parseWeddingFilters,
   serializeWeddingFilters,
@@ -147,6 +149,7 @@ export default function WeddingCardsBrowser({
   collectionType?: WeddingCollectionType;
   structuredData?: WeddingCardsSchemaConfig;
 }) {
+  const { formatPrice } = useCurrency();
   const productLabel =
     collectionType === "boxes" ? "wedding boxes" : "wedding cards";
   const normalizeFilters = useCallback(
@@ -456,7 +459,10 @@ export default function WeddingCardsBrowser({
       {collectionType || facets.showPrice ? (
         <Facet
           label="Price per piece"
-          options={facets.prices}
+          options={facets.prices.map((facet) => ({
+            ...facet,
+            label: formatWeddingPriceBucket(facet.value, formatPrice),
+          }))}
           value={filters.price}
           anyLabel="All prices"
           anyValue="any"

@@ -3,16 +3,16 @@
 import { useState } from "react";
 import Link from "next/link";
 import ProductPrice from "@/components/ProductPrice";
+import { useCurrency } from "@/components/CurrencyProvider";
+import CheckoutButton from "@/components/checkout/CheckoutButton";
 import { formatProductName } from "@/lib/product-name";
 import { useShippingQuote } from "@/components/useShippingQuote";
 import { formatDeliveryEstimate } from "@/lib/shipping";
 
-import {
-  useCart,
-  type CartItem,
-} from "@/components/CartProvider";
+import { useCart, type CartItem } from "@/components/CartProvider";
 
 export default function CartPage() {
+  const { formatPrice, currency } = useCurrency();
   const {
     items,
     removeItem,
@@ -27,48 +27,16 @@ export default function CartPage() {
   const [pincodeTouched, setPincodeTouched] = useState(false);
   const pincodeInvalid = pincodeTouched && !shipping.validPincode;
 
-  const [
-    failedImages,
-    setFailedImages,
-  ] = useState<
-    Record<string, boolean>
-  >({});
+  const [failedImages, setFailedImages] = useState<Record<string, boolean>>({});
 
-  function formatPrice(
-    value: number,
-  ) {
-    return value.toLocaleString(
-      "en-IN",
-      {
-        maximumFractionDigits: 2,
-      },
-    );
+  function decreaseQuantity(item: CartItem) {
+    const nextQuantity = item.quantity - item.quantityStep;
+
+    setQuantity(item.slug, Math.max(item.minimumQuantity, nextQuantity));
   }
 
-  function decreaseQuantity(
-    item: CartItem,
-  ) {
-    const nextQuantity =
-      item.quantity -
-      item.quantityStep;
-
-    setQuantity(
-      item.slug,
-      Math.max(
-        item.minimumQuantity,
-        nextQuantity,
-      ),
-    );
-  }
-
-  function increaseQuantity(
-    item: CartItem,
-  ) {
-    setQuantity(
-      item.slug,
-      item.quantity +
-        item.quantityStep,
-    );
+  function increaseQuantity(item: CartItem) {
+    setQuantity(item.slug, item.quantity + item.quantityStep);
   }
 
   if (items.length === 0) {
@@ -80,9 +48,7 @@ export default function CartPage() {
           </h1>
 
           <p className="mt-3 text-base text-ink-mid">
-            Browse our collection and
-            add some beautiful
-            invitation cards.
+            Browse our collection and add some beautiful invitation cards.
           </p>
 
           <Link
@@ -104,11 +70,7 @@ export default function CartPage() {
         </h1>
 
         <p className="mt-2 text-base text-ink-mid">
-          {totalItems}{" "}
-          {totalItems === 1
-            ? "item"
-            : "items"}{" "}
-          in your cart
+          {totalItems} {totalItems === 1 ? "item" : "items"} in your cart
         </p>
       </div>
 
@@ -120,29 +82,21 @@ export default function CartPage() {
               className="flex min-w-0 flex-col gap-4 rounded-3xl border border-gold/20 bg-white p-4 shadow-sm min-[420px]:flex-row"
             >
               <div className="flex h-40 w-full shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-gold-pale min-[420px]:h-24 min-[420px]:w-24">
-                {item.image &&
-                !failedImages[
-                  item.slug
-                ] ? (
+                {item.image && !failedImages[item.slug] ? (
                   // eslint-disable-next-line @next/next/no-img-element
                   <img
                     src={item.image}
                     alt={formatProductName(item.name, item.printName)}
                     onError={() => {
-                      setFailedImages(
-                        (previous) => ({
-                          ...previous,
-                          [item.slug]:
-                            true,
-                        }),
-                      );
+                      setFailedImages((previous) => ({
+                        ...previous,
+                        [item.slug]: true,
+                      }));
                     }}
                     className="h-full w-full object-cover"
                   />
                 ) : (
-                  <span className="text-3xl">
-                    {item.emoji || ""}
-                  </span>
+                  <span className="text-3xl">{item.emoji || ""}</span>
                 )}
               </div>
 
@@ -159,11 +113,7 @@ export default function CartPage() {
 
                   <button
                     type="button"
-                    onClick={() =>
-                      removeItem(
-                        item.slug,
-                      )
-                    }
+                    onClick={() => removeItem(item.slug)}
                     className="mt-4 text-base font-medium text-ink-mid underline-offset-2 hover:text-maroon hover:underline"
                   >
                     Remove
@@ -174,16 +124,9 @@ export default function CartPage() {
                   <div className="flex items-center rounded-full border border-gold/30 bg-white p-1">
                     <button
                       type="button"
-                      onClick={() =>
-                        decreaseQuantity(
-                          item,
-                        )
-                      }
+                      onClick={() => decreaseQuantity(item)}
                       aria-label={`Decrease quantity by ${item.quantityStep}`}
-                      disabled={
-                        item.quantity <=
-                        item.minimumQuantity
-                      }
+                      disabled={item.quantity <= item.minimumQuantity}
                       className="flex h-8 w-8 items-center justify-center rounded-full text-maroon transition hover:bg-gold-pale disabled:cursor-not-allowed disabled:opacity-40"
                     >
                       −
@@ -195,11 +138,7 @@ export default function CartPage() {
 
                     <button
                       type="button"
-                      onClick={() =>
-                        increaseQuantity(
-                          item,
-                        )
-                      }
+                      onClick={() => increaseQuantity(item)}
                       aria-label={`Increase quantity by ${item.quantityStep}`}
                       className="flex h-8 w-8 items-center justify-center rounded-full text-maroon transition hover:bg-gold-pale"
                     >
@@ -208,11 +147,7 @@ export default function CartPage() {
                   </div>
 
                   <p className="text-base font-semibold text-maroon">
-                    ₹
-                    {formatPrice(
-                      item.price *
-                        item.quantity,
-                    )}
+                    {formatPrice(item.price * item.quantity)}
                   </p>
                 </div>
               </div>
@@ -241,7 +176,10 @@ export default function CartPage() {
               if (shipping.validPincode) shipping.refresh();
             }}
           >
-            <label htmlFor="cart-delivery-pincode" className="block text-sm font-semibold text-maroon">
+            <label
+              htmlFor="cart-delivery-pincode"
+              className="block text-sm font-semibold text-maroon"
+            >
               Delivery pincode
             </label>
             <div className="mt-2 flex min-w-0 gap-2">
@@ -264,7 +202,11 @@ export default function CartPage() {
                 disabled={shipping.loading}
                 className="shrink-0 rounded-xl bg-maroon px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-maroon-dark disabled:opacity-60"
               >
-                {shipping.loading ? "Checking…" : shipping.error ? "Retry" : "Check"}
+                {shipping.loading
+                  ? "Checking…"
+                  : shipping.error
+                    ? "Retry"
+                    : "Check"}
               </button>
             </div>
             <p
@@ -284,12 +226,22 @@ export default function CartPage() {
                       : "Enter your pincode to see the shipping fee and delivery estimate."}
             </p>
             {shipping.quote && (
-              <div className="mt-3 border-t border-gold/20 pt-3" role="status" aria-live="polite">
-                <p className="text-sm font-semibold text-maroon">Estimated delivery</p>
-                <p className="mt-1 text-base text-ink">
-                  {formatDeliveryEstimate(shipping.quote.estimatedDeliveryDays) || "Delivery estimate unavailable."}
+              <div
+                className="mt-3 border-t border-gold/20 pt-3"
+                role="status"
+                aria-live="polite"
+              >
+                <p className="text-sm font-semibold text-maroon">
+                  Estimated delivery
                 </p>
-                <p className="mt-1 text-sm text-ink-mid">Preparation and personalisation time is additional.</p>
+                <p className="mt-1 text-base text-ink">
+                  {formatDeliveryEstimate(
+                    shipping.quote.estimatedDeliveryDays,
+                  ) || "Delivery estimate unavailable."}
+                </p>
+                <p className="mt-1 text-sm text-ink-mid">
+                  Preparation and personalisation time is additional.
+                </p>
               </div>
             )}
           </form>
@@ -297,25 +249,27 @@ export default function CartPage() {
           <div className="mt-5 space-y-3 text-base">
             <div className="flex min-w-0 justify-between gap-4">
               <span className="min-w-0 text-ink-mid">
-                Subtotal (
-                {totalItems} items)
+                Subtotal ({totalItems} items)
               </span>
 
               <span className="shrink-0 font-medium">
-                ₹
                 {formatPrice(
-                  shipping.quote ? shipping.quote.subtotalPaise / 100 : totalPrice,
+                  shipping.quote
+                    ? shipping.quote.subtotalPaise / 100
+                    : totalPrice,
                 )}
               </span>
             </div>
 
             <div className="flex justify-between gap-4">
-              <span className="text-ink-mid">
-                Shipping estimate
-              </span>
+              <span className="text-ink-mid">Shipping estimate</span>
 
               <span className="text-right font-medium">
-                {shipping.quote ? `₹${formatPrice(shipping.quote.amountPaise / 100)}` : shipping.loading ? "Checking…" : "—"}
+                {shipping.quote
+                  ? formatPrice(shipping.quote.amountPaise / 100)
+                  : shipping.loading
+                    ? "Checking…"
+                    : "—"}
               </span>
             </div>
 
@@ -323,20 +277,27 @@ export default function CartPage() {
               <span>Total</span>
 
               <span className="shrink-0">
-                {shipping.quote ? `₹${formatPrice(shipping.quote.totalPaise / 100)}` : "—"}
+                {shipping.quote
+                  ? formatPrice(shipping.quote.totalPaise / 100)
+                  : "—"}
               </span>
             </div>
           </div>
           {!shipping.quote && (
-            <p className="mt-3 text-sm text-ink-mid">Your total will include shipping once your delivery pincode is checked.</p>
+            <p className="mt-3 text-sm text-ink-mid">
+              Your total will include shipping once your delivery pincode is
+              checked.
+            </p>
           )}
 
-          <Link
-            href="/checkout"
-            className="mt-6 flex w-full items-center justify-center rounded-full bg-maroon px-5 py-3 text-base font-semibold text-white transition hover:bg-maroon-dark"
-          >
+          {currency !== "INR" && (
+            <p className="mt-3 text-sm text-ink-mid">
+              Converted prices are estimates. Payment is charged in INR.
+            </p>
+          )}
+          <CheckoutButton className="mt-6 flex w-full items-center justify-center rounded-full bg-maroon px-5 py-3 text-base font-semibold text-white transition hover:bg-maroon-dark">
             Proceed to Checkout
-          </Link>
+          </CheckoutButton>
 
           <Link
             href="/collections/wedding-card"

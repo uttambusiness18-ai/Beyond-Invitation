@@ -1,17 +1,17 @@
 import type { Metadata } from "next";
-import { getSiteUrl, SITE_DESCRIPTION, SITE_NAME } from "@/lib/site-config";
+import { getSiteUrl, SITE_DESCRIPTION, SITE_NAME, siteUrl } from "@/lib/site-config";
 
 export const HOMEPAGE_TITLE =
   "Wedding Card Manufacturer in Kolkata | Beyond Invitation";
 export const HOMEPAGE_DESCRIPTION = SITE_DESCRIPTION;
 
-// Retain the verified public photo already used by the homepage until a branded
-// sharing image is supplied. Metadata must not wait for a catalogue database read.
+// A static landscape preview uses the real AC-623 photo without cropping it.
+// Metadata and image generation do not require a catalogue database read.
 export const HOMEPAGE_SOCIAL_IMAGE = {
-  url: "https://ldjcivtrbmxmkemjqqdi.supabase.co/storage/v1/object/public/item_images/gallery/AC-623-Aakarshak/1792749456800_AC-623-Aakarshak-1.jpg",
-  width: 3468,
-  height: 4624,
-  alt: "Cream Square Indian Wedding Invitation Card with Royal Couple and Palace Illustration (AC-623)",
+  url: siteUrl("/social/homepage"),
+  width: 1200,
+  height: 630,
+  alt: "Beyond Invitation, wedding card manufacturer in Kolkata, featuring invitation AC-623",
 };
 
 export function getHomepageMetadata(): Metadata {

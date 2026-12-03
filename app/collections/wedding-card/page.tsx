@@ -18,7 +18,6 @@ const SUBJECTS = [
 ];
 
 const baseMetadata: Metadata = {
-  title: "Wedding Cards – Beyond Invitation",
   description:
     "Browse all wedding card designs available at Beyond Invitation, including Hindu, Muslim, Christian and general wedding invitation cards.",
 };

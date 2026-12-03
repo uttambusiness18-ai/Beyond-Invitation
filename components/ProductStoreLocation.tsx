@@ -6,12 +6,11 @@ import {
   BUSINESS_IMAGE,
   BUSINESS_NAME,
   CONTACT,
-  LEGAL_COMPANY_NAME,
 } from "@/lib/site-config";
 import styles from "./ProductStoreLocation.module.css";
 
 const mapQuery = encodeURIComponent(
-  `${LEGAL_COMPANY_NAME}, ${BUSINESS_ADDRESS_TEXT}`,
+  `${BUSINESS_NAME}, ${BUSINESS_ADDRESS_TEXT}`,
 );
 const mapUrl = `https://www.google.com/maps?q=${mapQuery}&z=15&output=embed`;
 const directionsUrl = `https://www.google.com/maps/dir/?api=1&destination=${mapQuery}`;

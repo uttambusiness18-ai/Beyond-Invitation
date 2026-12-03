@@ -1,0 +1,4 @@
+{
+    "editor.textMateWebAssembly": true,
+    "editor.experimentalGpuAcceleration": "on",
+}

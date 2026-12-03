@@ -16,7 +16,6 @@ import { SHAGUN_ENVELOPES_ENABLED } from "@/lib/storefront-availability";
 import GoogleTagHead from "@/components/GoogleTagHead";
 
 import StorefrontShell from "@/components/StorefrontShell";
-import ChatWidgetLoader from "@/components/chatbot/ChatWidgetLoader";
 import { cn } from "@/lib/utils";
 
 const assistant = Assistant({
@@ -115,7 +114,6 @@ export default function RootLayout({ children }: RootLayoutProps) {
         className="min-h-screen bg-white font-body text-carbon antialiased"
       >
         <StorefrontShell>{children}</StorefrontShell>
-        <ChatWidgetLoader />
       </body>
     </html>
   );

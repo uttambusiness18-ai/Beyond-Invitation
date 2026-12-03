@@ -22,7 +22,7 @@ function normalizeUrl(value?: string | null) {
 
 export const SITE_NAME = "Beyond Invitation";
 export const BUSINESS_NAME =
-  "Beyond Invitation (A brand of Bharat Agency Wedding Cards Pvt Ltd)";
+  "Beyond Invitation (Bharat Agency Wedding Cards Pvt Ltd.)";
 export const LEGAL_COMPANY_NAME = "Bharat Agency Wedding Cards Pvt. Ltd.";
 export const BUSINESS_DESCRIPTION = `${BUSINESS_NAME} is a wedding invitation card manufacturer based in Kolkata.`;
 export const BRAND_LOGO = {

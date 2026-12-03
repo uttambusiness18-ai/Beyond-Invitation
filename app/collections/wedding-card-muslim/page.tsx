@@ -8,7 +8,6 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 const pageMetadata: Metadata = {
-  title: "Muslim Wedding Cards – Beyond Invitation",
   description:
     "A curated collection of Muslim wedding invitation cards — elegant layouts, refined details and graceful designs for nikah and wedding celebrations.",
 };

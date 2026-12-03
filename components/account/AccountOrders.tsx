@@ -9,9 +9,14 @@ import { useAccountMotion } from "./AccountMotion";
 import OrderTracking from "./OrderTracking";
 import OrderHelpModal from "./OrderHelpModal";
 import OrderPrintingMatter from "@/components/OrderPrintingMatter";
+import { useCurrency } from "@/components/CurrencyProvider";
 import { cardClass, focusClass, linkClass, secondaryClass, SectionHeading } from "./AccountUI";
 
 function OrderRow({ order }: { order: AccountOrder }) {
+  const { currency, formatPrice } = useCurrency();
+  const canConvert = (order.currency ?? "INR") === "INR";
+  const displayAmount = (paise: number | undefined, fallback: string) =>
+    canConvert && typeof paise === "number" ? formatPrice(paise / 100) : fallback;
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
   const panel = useRef<HTMLDivElement>(null);
@@ -34,7 +39,10 @@ function OrderRow({ order }: { order: AccountOrder }) {
         </div>
         <div className="flex items-center gap-2 sm:gap-4">
           <div className="text-left min-[400px]:text-right">
-            <span className="mb-2 block text-base font-semibold text-ink">{order.amount}</span>
+            <span className="mb-2 block text-base font-semibold text-ink">{displayAmount(order.amountPaise, order.amount)}</span>
+            {canConvert && currency !== "INR" && typeof order.amountPaise === "number" && (
+              <span className="mb-2 block text-sm text-ink-mid">Estimated equivalent · {order.status === "paid" ? "Charged" : "Payable"} {order.amount} INR</span>
+            )}
             <span className={`inline-block rounded-full px-2.5 py-0.5 text-xs font-semibold tracking-wide ring-1 ${order.status === "paid" ? "bg-emerald-50 text-emerald-800 ring-emerald-200" : "bg-amber-50 text-amber-800 ring-amber-200"}`}>{order.status === "paid" ? "Paid" : "Awaiting payment"}</span>
           </div>
           <ChevronDown aria-hidden="true" className={`h-4 w-4 shrink-0 text-carbon transition-transform ${open ? "rotate-180" : ""}`} strokeWidth={1.5} />
@@ -45,8 +53,8 @@ function OrderRow({ order }: { order: AccountOrder }) {
           <ul className="divide-y divide-gold/20">
             {order.items.map((item, index) => (
               <li key={`${item.itemCode}-${index}`} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-4 text-base">
-                <div className="min-w-0"><p className="break-words font-medium text-ink">{formatProductName(item.name, item.printName)}</p><p className="mt-2 text-sm text-ink-mid">{item.quantity} × {item.unitPrice}</p></div>
-                <span className="font-semibold text-carbon">{item.total}</span>
+                <div className="min-w-0"><p className="break-words font-medium text-ink">{formatProductName(item.name, item.printName)}</p><p className="mt-2 text-sm text-ink-mid">{item.quantity} × {displayAmount(item.unitPricePaise, item.unitPrice)}</p></div>
+                <span className="font-semibold text-carbon">{displayAmount(item.totalPaise, item.total)}</span>
               </li>
             ))}
           </ul>

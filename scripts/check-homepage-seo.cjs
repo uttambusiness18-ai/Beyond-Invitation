@@ -7,7 +7,7 @@ const origin = process.argv[2] || "http://127.0.0.1:3200";
 const canonical = "https://www.beyondinvitation.co.in/";
 const title = "Wedding Card Manufacturer in Kolkata | Beyond Invitation";
 const description =
-  "Beyond Invitation (A brand of Bharat Agency Wedding Cards Pvt Ltd). Wedding invitation card manufacturer in Kolkata. Delivery across India.";
+  "Beyond Invitation (Bharat Agency Wedding Cards Pvt Ltd.). Wedding invitation card manufacturer in Kolkata. Delivery across India.";
 
 async function read(path) {
   const response = await fetch(new URL(path, origin), {
@@ -77,7 +77,7 @@ async function read(path) {
   assert.equal(meta("application-name"), "Beyond Invitation");
   assert.equal(
     meta("author"),
-    "Beyond Invitation (A brand of Bharat Agency Wedding Cards Pvt Ltd)",
+    "Beyond Invitation (Bharat Agency Wedding Cards Pvt Ltd.)",
   );
   assert.equal(meta("publisher"), "Beyond Invitation");
   assert.match(favicon.response.headers.get("content-type"), /image\//);
@@ -89,18 +89,19 @@ async function read(path) {
   const sectionCopy = [...document.querySelectorAll("p,h2,h3")].map((node) =>
     node.textContent.trim(),
   );
-  for (const text of [
-    "Limited time offer",
-    "Sale Collection",
-    "Fresh from our catalogue",
-    "Trendy Collection",
-    "Exclusive & elegant",
-    "Premium Invitations",
-    "Your Invitation In Just Five Steps",
-    "Choose Invitation",
+  for (const [selector, text] of [
+    ["h2", "Sale Collection"],
+    ["p", "Fresh from our catalogue"],
+    ["h2", "Trendy Collection"],
+    ["p", "Exclusive & elegant"],
+    ["h2", "Premium Invitations"],
+    ["h2", "Your Invitation In Just Five Steps"],
+    ["h3#invitation-step-title", "Choose Invitation"],
   ]) {
     assert.equal(
-      sectionCopy.filter((value) => value === text).length,
+      [...document.querySelectorAll(selector)].filter(
+        (node) => node.textContent.trim() === text,
+      ).length,
       1,
       `Streamed HTML must contain ${text} once`,
     );

@@ -24,7 +24,7 @@ test("homepage connects distinct company, brand, showroom and website identities
   assert.equal(brand.name, "Beyond Invitation");
   assert.equal(
     showroom.name,
-    "Beyond Invitation (A brand of Bharat Agency Wedding Cards Pvt Ltd)",
+    "Beyond Invitation (Bharat Agency Wedding Cards Pvt Ltd.)",
   );
   assert.equal(company.description, config.BUSINESS_DESCRIPTION);
   assert.equal(brand.description, config.BUSINESS_DESCRIPTION);

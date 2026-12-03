@@ -110,6 +110,8 @@ interface StartArgs {
   onFailure?: (attempt: PaymentAttempt) => void;
   onDismiss?: () => void;
   onQuoteChanged?: () => void;
+  /** Release the storefront's native modal before Razorpay opens its own overlay. */
+  onGatewayOpen?: () => void;
 }
 
 export function useRazorpayCheckout() {
@@ -117,12 +119,22 @@ export function useRazorpayCheckout() {
   const busy = useRef(false);
   const mounted = useRef(true);
   const pendingOrder = useRef<AbortController | null>(null);
+  const activeGateway = useRef<{ close: () => void } | null>(null);
 
   useEffect(() => {
     mounted.current = true;
     return () => {
       mounted.current = false;
       pendingOrder.current?.abort();
+      // A route change can unmount the popup while the gateway is still open.
+      // Close it after clearing mounted so its dismissal cannot reopen checkout.
+      const gateway = activeGateway.current;
+      activeGateway.current = null;
+      try {
+        gateway?.close();
+      } catch {
+        /* The gateway may already be closed. */
+      }
     };
   }, []);
 
@@ -249,6 +261,7 @@ export function useRazorpayCheckout() {
               // or cause a second navigation after the result has been handled.
               if (outcome !== "open") return;
               outcome = "settled";
+              activeGateway.current = null;
               reset();
               if (mounted.current) args.onDismiss?.();
             },
@@ -337,8 +350,17 @@ export function useRazorpayCheckout() {
           );
         });
 
+        activeGateway.current = rzp;
+        args.onGatewayOpen?.();
         rzp.open();
       } catch (e) {
+        const gateway = activeGateway.current;
+        activeGateway.current = null;
+        try {
+          gateway?.close();
+        } catch {
+          /* A gateway that failed to open may not support closing. */
+        }
         reset();
         if (isCurrent())
           args.onError?.(

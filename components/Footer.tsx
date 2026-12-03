@@ -161,6 +161,20 @@ export default function Footer() {
           ))}
         </div>
       </div>
+      <div className="relative mx-auto max-w-7xl px-4 pb-6 text-sm text-white/80 sm:px-6 lg:px-8">
+        <a
+          href="https://www.exchangerate-api.com"
+          target="_blank"
+          rel="noreferrer"
+          className="underline underline-offset-4 hover:text-white"
+        >
+          Rates By Exchange Rate API
+        </a>
+        <span>
+          {" "}
+          · Converted prices are estimates. Payments are charged in INR.
+        </span>
+      </div>
       <FooterBottom />
     </footer>
   );

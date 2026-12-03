@@ -10,9 +10,11 @@ export type AccountOrder = {
   reference: string;
   date: string;
   amount: string;
+  amountPaise?: number;
+  currency?: string;
   status: "paid" | "pending";
   itemCount: number;
-  items: { name: string; itemCode: string; printName?: string; quantity: number; unitPrice: string; total: string }[];
+  items: { name: string; itemCode: string; printName?: string; quantity: number; unitPrice: string; total: string; unitPricePaise?: number; totalPaise?: number }[];
   paymentReference: string;
 };
 
@@ -63,7 +65,7 @@ export async function fetchRecentWebsiteOrders(client: SupabaseClient, userId: s
   try {
     const cutoff = new Date(Date.now() - 24 * 60 * 60 * 1000).toISOString();
     const { data, error } = await client.from("website_orders")
-      .select("id,created_at,payment_status,amount_paise,items,razorpay_payment_id")
+      .select("id,created_at,payment_status,amount_paise,currency,items,razorpay_payment_id")
       .eq("user_id", userId)
       .or(`payment_status.eq.paid,and(payment_status.eq.pending,created_at.gte.${cutoff})`)
       .order("created_at", { ascending: false }).limit(10);
@@ -78,10 +80,13 @@ export async function fetchRecentWebsiteOrders(client: SupabaseClient, userId: s
           printName: typeof line.printName === "string" ? line.printName : "",
           unitPrice: formatInr(Math.round(Number(line.price) * 100)),
           total: formatInr(Math.round(Number(line.price) * Number(line.quantity) * 100)),
+          unitPricePaise: Math.round(Number(line.price) * 100),
+          totalPaise: Math.round(Number(line.price) * Number(line.quantity) * 100),
         }));
         return {
           id: row.id, reference: orderReference(row.id), date: formatOrderDate(row.created_at),
           amount: formatInr(row.amount_paise), status: row.payment_status,
+          amountPaise: row.amount_paise, currency: row.currency || "INR",
           itemCount: items.reduce((sum, item) => sum + item.quantity, 0), items,
           paymentReference: row.payment_status === "paid" ? row.razorpay_payment_id || "" : "",
         };

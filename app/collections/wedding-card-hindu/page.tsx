@@ -8,7 +8,6 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 const pageMetadata: Metadata = {
-  title: "Hindu Wedding Cards – Beyond Invitation",
   description:
     "A curated collection of Hindu wedding invitation cards — sacred motifs, auspicious hues and timeless craftsmanship for the big day.",
 };

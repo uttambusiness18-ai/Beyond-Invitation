@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, type FormEvent, type ReactNode } from "react";
-import { ArrowUpRight, Check, ChevronDown, Flower2, IndianRupee, LoaderCircle, Mail, MessageCircle } from "lucide-react";
+import { ArrowUpRight, Check, ChevronDown, Flower2, Wallet, LoaderCircle, Mail, MessageCircle } from "lucide-react";
+import { useCurrency } from "@/components/CurrencyProvider";
 import { Button } from "@/components/ui/button";
 import { CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
@@ -14,7 +15,7 @@ import ProductEnquiryBanner from "@/components/contact/ProductEnquiryBanner";
 import EnquirySuccess from "@/components/contact/EnquirySuccess";
 import {
   REQUIREMENTS, WEDDING_CARD_TYPES, buildEnquiryMessage, buildWhatsAppUrl,
-  formatInr, isValidIndianMobile, normaliseMobile, requirementFromSubject, type EnquiryProduct,
+  isValidIndianMobile, normaliseMobile, requirementFromSubject, type EnquiryProduct,
 } from "@/lib/contact";
 import { CONTACT } from "@/lib/site-config";
 import { trackLeadConversion } from "@/lib/google-tracking";
@@ -50,12 +51,16 @@ function localToday() {
 }
 
 export default function EnquiryForm({ enquiryProduct }: { enquiryProduct: EnquiryProduct | null }) {
+  const { currency, rate, formatPrice, convertPrice } = useCurrency();
   const initial = requirementFromSubject(enquiryProduct?.subject || "");
   const [requirement, setRequirement] = useState(initial.requirement);
   const [subRequirement, setSubRequirement] = useState(initial.subRequirement);
   const [cardTypeMounted, setCardTypeMounted] = useState(initial.requirement === "Wedding Cards");
   const [quantity, setQuantity] = useState("");
   const [budget, setBudget] = useState("");
+  // Retain the rate at which the visitor entered this value. Switching the
+  // display currency then never repeatedly converts an already rounded value.
+  const [budgetRate, setBudgetRate] = useState(rate);
   const [budgetOpen, setBudgetOpen] = useState(false);
   const [mobile, setMobile] = useState("");
   const [errors, setErrors] = useState<Errors>({});
@@ -74,7 +79,11 @@ export default function EnquiryForm({ enquiryProduct }: { enquiryProduct: Enquir
   const invalidField = useRef<string | null>(null);
   const motion = useContactMotion();
   const isWedding = requirement === "Wedding Cards";
-  const computedTotal = quantity !== "" && budget !== "" ? Number(quantity) * Number(budget) : null;
+  const budgetInInr = budget === "" ? null : Math.round(Number(budget) / budgetRate * 100) / 100;
+  const displayedBudget = budget === "" || budgetRate === rate
+    ? budget
+    : String(Number((Number(budget) / budgetRate * rate).toFixed(6)));
+  const computedTotal = quantity !== "" && budgetInInr != null ? Number(quantity) * budgetInInr : null;
   const total = computedTotal != null && Number.isFinite(computedTotal) && computedTotal >= 0 ? Math.round(computedTotal * 100) / 100 : null;
   const whatsappUrl = buildWhatsAppUrl(CONTACT.whatsappNumber, enquiryProduct
     ? `Hello Beyond Invitation, I would like a price for design ${enquiryProduct.designNo}.`
@@ -97,8 +106,8 @@ export default function EnquiryForm({ enquiryProduct }: { enquiryProduct: Enquir
     };
   }, []);
   useEffect(() => {
-    if (totalRef.current && total != null) motion.countTo(totalRef.current, total, formatInr);
-  }, [total, budgetOpen, motion]);
+    if (totalRef.current && total != null) motion.countTo(totalRef.current, total, formatPrice);
+  }, [total, budgetOpen, motion, formatPrice]);
   useEffect(() => {
     if (focusAfterReset.current && !success) {
       formRef.current?.querySelector<HTMLInputElement>('input[name="requirement"]')?.focus();
@@ -177,7 +186,7 @@ export default function EnquiryForm({ enquiryProduct }: { enquiryProduct: Enquir
     const payload = {
       name, mobile: phone, email: read("email"), source: "Website", requirement,
       subRequirement: isWedding ? subRequirement : "",
-      quantity, eventDate: read("eventDate"), budgetPerUnit: budget,
+      quantity, eventDate: read("eventDate"), budgetPerUnit: budgetInInr == null ? "" : String(budgetInInr),
       totalBudget: total == null ? "" : String(total), message,
     };
     try {
@@ -323,17 +332,17 @@ export default function EnquiryForm({ enquiryProduct }: { enquiryProduct: Enquir
         <div className="rounded-xl border border-gold/25 bg-paper/60">
           <Button type="button" variant="ghost" isDisabled={busy} aria-expanded={budgetOpen} aria-controls="enquiry-budget" onPress={() => setBudgetOpen(value => !value)} className="h-auto min-h-14 w-full justify-between gap-3 whitespace-normal rounded-xl px-4 py-3.5 text-left text-ink hover:bg-gold/10 focus-visible:ring-2 focus-visible:ring-gold/40">
             <span className="flex items-center gap-3">
-              <IndianRupee className="size-4 text-gold-ink" aria-hidden="true" />
+              <Wallet className="size-4 text-gold-ink" aria-hidden="true" />
               <span className="text-sm font-semibold">Have a budget in mind? <span className="font-normal text-ink-mid">(optional)</span></span>
             </span>
             <ChevronDown className={"size-4 text-ink-mid transition-transform motion-reduce:transition-none " + (budgetOpen ? "rotate-180" : "")} aria-hidden="true" />
           </Button>
           <Reveal id="enquiry-budget" open={budgetOpen}>
             <div className="border-t border-gold/20 px-4 pb-4 pt-4">
-              <Label htmlFor="enquiry-budgetPerUnit" className={labelClass}>Budget per piece (₹)</Label>
-              <Input id="enquiry-budgetPerUnit" name="budgetPerUnit" type="number" inputMode="decimal" min={0} step="0.01" placeholder="e.g. 150" disabled={!budgetOpen || busy} value={budget} onChange={event => setBudget(event.target.value)} {...accessibility("budgetPerUnit")} />
+              <Label htmlFor="enquiry-budgetPerUnit" className={labelClass}>Budget per piece ({currency})</Label>
+              <Input id="enquiry-budgetPerUnit" name="budgetPerUnit" type="number" inputMode="decimal" min={0} step="any" placeholder={`e.g. ${Number(convertPrice(150).toFixed(2))}`} disabled={!budgetOpen || busy} value={displayedBudget} onChange={event => { setBudget(event.target.value); setBudgetRate(rate); }} {...accessibility("budgetPerUnit")} />
               <FieldError field="budgetPerUnit" errors={errors} />
-              {total != null ? <p className="mt-3 text-sm text-ink-mid"><span aria-hidden="true">Estimated total <span className="font-semibold text-carbon">₹<span ref={totalRef}>{formatInr(total)}</span></span></span><span className="sr-only" role="status">Estimated total ₹{formatInr(total)}</span></p> : <p className={hintClass}>Add a quantity and budget to see an estimated total.</p>}
+              {total != null ? <p className="mt-3 text-sm text-ink-mid"><span aria-hidden="true">Estimated total <span ref={totalRef} className="font-semibold text-carbon">{formatPrice(total)}</span></span><span className="sr-only" role="status">Estimated total {formatPrice(total)}</span></p> : <p className={hintClass}>Add a quantity and budget to see an estimated total.</p>}
             </div>
           </Reveal>
         </div>

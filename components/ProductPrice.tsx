@@ -1,4 +1,7 @@
+"use client";
+
 import type { Product } from "@/types";
+import { useCurrency } from "@/components/CurrencyProvider";
 import styles from "./ProductListing.module.css";
 
 type ProductPriceProps = Pick<Product, "price"> & {
@@ -18,14 +21,11 @@ export default function ProductPrice({
   unavailableLabel = "Price on request",
   variant = "default",
 }: ProductPriceProps) {
+  const { formatPrice } = useCurrency();
   const hasPrice = Number.isFinite(price) && price > 0;
   const showOldPrice = hasPrice && Number.isFinite(mrp) && mrp > price;
-  const formatPrice = (value: number) =>
-    `₹${value.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 
   if (variant === "card" || variant === "listing") {
-    const cardPrice = (value: number) =>
-      `Rs. ${value.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
     return (
       <>
         {showOldPrice && (
@@ -37,7 +37,7 @@ export default function ProductPrice({
             }
           >
             <span className="sr-only">Old price: </span>
-            {cardPrice(mrp)}
+            {formatPrice(mrp)}
           </del>
         )}
         <span
@@ -50,7 +50,7 @@ export default function ProductPrice({
           {hasPrice ? (
             <>
               <span className="sr-only">Current price: </span>
-              {cardPrice(price)}
+              {formatPrice(price)}
             </>
           ) : (
             unavailableLabel

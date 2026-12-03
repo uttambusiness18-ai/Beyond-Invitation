@@ -8,7 +8,6 @@ export const dynamic = "force-dynamic";
 export const revalidate = 0;
 
 const pageMetadata: Metadata = {
-  title: "Christian Wedding Cards – Beyond Invitation",
   description:
     "A curated collection of Christian wedding invitation cards — elegant church wedding invites, graceful typography and timeless printed designs.",
 };

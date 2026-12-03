@@ -2,13 +2,27 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/components/siteConfig";
-import { BUSINESS_ADDRESS_TEXT } from "@/lib/site-config";
+import { BUSINESS_ADDRESS_TEXT, DEFAULT_OG_IMAGE, siteUrl } from "@/lib/site-config";
 import { SHAGUN_ENVELOPES_ENABLED } from "@/lib/storefront-availability";
 
+const title = `Terms & Conditions | ${BRAND}`;
+const description =
+  "Read the Terms and Conditions of Beyond Invitation, covering website use, product orders, customization, payment, delivery, cancellation, refunds and customer responsibilities.";
+const images = [siteUrl(DEFAULT_OG_IMAGE)];
+
 export const metadata: Metadata = {
-  title: `Terms & Conditions | ${BRAND}`,
-  description:
-    "Read the Terms and Conditions of Beyond Invitation, covering website use, product orders, customization, payment, delivery, cancellation, refunds and customer responsibilities.",
+  title: { absolute: title },
+  description,
+  alternates: { canonical: "/terms-and-conditions" },
+  openGraph: {
+    title,
+    description,
+    url: siteUrl("/terms-and-conditions"),
+    siteName: BRAND,
+    type: "website",
+    images,
+  },
+  twitter: { card: "summary_large_image", title, description, images },
 };
 
 const lastUpdated = "11 November 2026";

@@ -61,8 +61,8 @@ test("sale cards use actual catalogue discounts and original/current prices with
     const cards = [...document.querySelectorAll("article")];
     assert.equal(cards.length, 2);
     const expectations = [
-      { slug: "half-price", title: "Wedding invitation half-price (Rose)", old: "Rs. 29.00", current: "Rs. 14.50", discount: "−50%" },
-      { slug: "five-percent", title: "Wedding invitation five-percent", old: "Rs. 255.00", current: "Rs. 242.25", discount: "−5%" },
+      { slug: "half-price", title: "Wedding invitation half-price (Rose)", old: "₹29.00", current: "₹14.50", discount: "−50%" },
+      { slug: "five-percent", title: "Wedding invitation five-percent", old: "₹255.00", current: "₹242.25", discount: "−5%" },
     ];
     cards.forEach((card, index) => {
       const expected = expectations[index];
@@ -92,7 +92,7 @@ test("a sale item with no usable photo keeps its fallback, true prices, and prod
     assert.equal(card.querySelector("img"), null);
     assert.ok(card.textContent.includes("Image coming soon"));
     assert.equal(card.querySelector("a").getAttribute("href"), "/products/missing-photo");
-    assert.ok(card.textContent.includes("Current price: Rs. 14.50"));
+    assert.ok(card.textContent.includes("Current price: ₹14.50"));
     assert.ok(card.textContent.includes("−50%"));
   } finally {
     dom.window.close();

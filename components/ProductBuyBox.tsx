@@ -92,7 +92,7 @@ export default function ProductBuyBox({
   }
 
   function handleBuyNow() {
-    addToCart();
+    addItem(product, qty, { openCart: false });
     router.push("/cart");
   }
 

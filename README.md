@@ -33,6 +33,14 @@ Supabase supplies the product catalogue and Selling prices through a public view
 - Sitemap and robots metadata
 - Open Graph and structured SEO support
 
+### Currency display
+
+The storefront detects a visitor's country from the hosting edge's `x-vercel-ip-country`, `cf-ipcountry` or `cloudfront-viewer-country` header, with browser region/time-zone detection as a fallback. The currency selector lets visitors override detection and remembers their choice on the device. Enable country headers on the hosting/CDN service for IP-based country detection; local development uses the browser fallback.
+
+Display conversions use the [ExchangeRate-API open endpoint](https://www.exchangerate-api.com/docs/free), which requires no API key and updates daily. The server caches the upstream INR rates for 12 hours, while `/api/currency` responses are private and never cached across visitors. The storefront includes the required rate-provider attribution. Responses with invalid rates or data older than three days are rejected; if rates cannot be loaded, prices safely remain in INR.
+
+Catalogue prices, filtering boundaries, saved carts, shipping quotes and Razorpay charges remain in INR. Other currencies are display estimates; checkout identifies the exact INR amount that will be charged. No visitor IP address or other visitor details are sent to the exchange-rate service.
+
 ### Authentication and guest shopping
 
 Supabase Auth supports Google sign-in and email/password registration, email password-reset links, optional profile names and sign-out. Registration asks only for email and password. Phone authentication is removed. See [supabase/AUTH_SETUP.md](supabase/AUTH_SETUP.md) for email confirmation, delivery and callback settings. Password changes require an authenticated session.

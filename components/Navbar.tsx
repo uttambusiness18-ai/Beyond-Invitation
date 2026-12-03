@@ -13,6 +13,7 @@ import CartButton from "./CartButton";
 import SearchBar from "./SearchBar";
 import WishlistNavLink from "./WishlistNavLink";
 import AuthNavLink from "./AuthNavLink";
+import CurrencySelector from "./CurrencySelector";
 import { BRAND } from "./siteConfig";
 
 type DropdownItem = { label: string; href: string } | { section: string };
@@ -461,7 +462,7 @@ export default function Navbar() {
       const menu = mobileMenuRef.current;
       const focusableElements = [
         ...menu.querySelectorAll<HTMLElement>(
-          'a[href], button:not([disabled]), input:not([disabled]), [tabindex]:not([tabindex="-1"])',
+          'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])',
         ),
         mobileToggleRef.current,
       ].filter(
@@ -679,13 +680,14 @@ export default function Navbar() {
         </div>
 
         <div className="hidden shrink-0 items-center justify-end gap-2.5 2xl:flex min-[1680px]:gap-3">
+          <CurrencySelector compact />
           <WishlistNavLink />
-          <CartButton />
+          <CartButton onNavigate={() => closeMobile()} />
           <AuthNavLink />
         </div>
 
         <div className="ml-auto flex shrink-0 items-center gap-2 2xl:hidden">
-          <CartButton />
+          <CartButton onNavigate={() => closeMobile()} />
 
           <button
             id="mobile-navigation-toggle"
@@ -789,6 +791,13 @@ export default function Navbar() {
               <h2 className="hidden min-w-0 flex-1 text-lg font-semibold text-carbon lg:block">
                 Menu
               </h2>
+            </div>
+
+            <div
+              data-mobile-menu-item
+              className="mt-4 rounded-2xl border border-carbon/10 bg-paper/60 p-3"
+            >
+              <CurrencySelector />
             </div>
 
             <nav aria-label="Mobile navigation" className="mt-4 space-y-2">

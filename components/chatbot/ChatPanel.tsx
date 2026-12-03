@@ -20,7 +20,7 @@ const OPENING = SHAGUN_ENVELOPES_ENABLED
   : "Hello. I can help you find wedding cards, boxes and rakhi products. What are you looking for?";
 const QUICK_REPLIES = [
   "Hindu wedding cards",
-  "Cards under ₹50",
+  "Affordable wedding cards",
   "Showroom address",
 ];
 const FALLBACK: ChatResponse = {

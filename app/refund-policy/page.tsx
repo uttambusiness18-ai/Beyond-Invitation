@@ -1,12 +1,26 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/components/siteConfig";
-import { BUSINESS_ADDRESS_TEXT } from "@/lib/site-config";
+import { BUSINESS_ADDRESS_TEXT, DEFAULT_OG_IMAGE, siteUrl } from "@/lib/site-config";
+
+const title = `Refund Policy | ${BRAND}`;
+const description =
+  "Read the Refund Policy of Beyond Invitation, covering refund eligibility, order cancellations, non-refundable products, refund processing times, and customer responsibilities.";
+const images = [siteUrl(DEFAULT_OG_IMAGE)];
 
 export const metadata: Metadata = {
-  title: `Refund Policy | ${BRAND}`,
-  description:
-    "Read the Refund Policy of Beyond Invitation, covering refund eligibility, order cancellations, non-refundable products, refund processing times, and customer responsibilities.",
+  title: { absolute: title },
+  description,
+  alternates: { canonical: "/refund-policy" },
+  openGraph: {
+    title,
+    description,
+    url: siteUrl("/refund-policy"),
+    siteName: BRAND,
+    type: "website",
+    images,
+  },
+  twitter: { card: "summary_large_image", title, description, images },
 };
 
 const lastUpdated = "06 June 2026";

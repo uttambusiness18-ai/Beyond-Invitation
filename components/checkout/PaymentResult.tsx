@@ -28,6 +28,8 @@ import {
 import { usePrivateTrackingToken } from "@/components/usePrivateTrackingToken";
 import OrderPrintingMatter from "@/components/OrderPrintingMatter";
 import GoogleCustomerReviews from "@/components/checkout/GoogleCustomerReviews";
+import CheckoutButton from "@/components/checkout/CheckoutButton";
+import { useCurrency } from "@/components/CurrencyProvider";
 import { privateTrackingLink } from "@/lib/order-tracking-link";
 import { readPaymentAttempt } from "@/lib/payment-attempt";
 import type { PaymentReceipt } from "@/lib/payment-receipt-types";
@@ -108,6 +110,9 @@ const copy = {
 };
 
 export default function PaymentResult({ outcome, orderId, paymentId }: Props) {
+  const { currency, formatPrice } = useCurrency();
+  const displayMoney = (paise: number, chargedCurrency: string) =>
+    chargedCurrency === "INR" ? formatPrice(paise / 100) : money(paise, chargedCurrency);
   const { ready, token } = usePrivateTrackingToken();
   const [receipt, setReceipt] = useState<PaymentReceipt | null>(null);
   const [loading, setLoading] = useState(true);
@@ -340,11 +345,11 @@ export default function PaymentResult({ outcome, orderId, paymentId }: Props) {
             )}
             {state === "failed" && (
               <>
-                <Link className={styles.primaryButton} href="/checkout">
+                <CheckoutButton className={styles.primaryButton}>
                   <RefreshCw size={16} aria-hidden="true" />
                   Return to checkout
                   <ArrowRight size={16} aria-hidden="true" />
-                </Link>
+                </CheckoutButton>
                 <Link className={styles.secondaryButton} href="/contact">
                   Get payment help
                   <ArrowRight size={16} aria-hidden="true" />
@@ -477,11 +482,11 @@ export default function PaymentResult({ outcome, orderId, paymentId }: Props) {
                         {item.itemCode && <p>Design {item.itemCode}</p>}
                         <p>
                           Qty {item.quantity} <span aria-hidden="true">×</span>{" "}
-                          {money(item.unitPricePaise, receipt.currency)}
+                          {displayMoney(item.unitPricePaise, receipt.currency)}
                         </p>
                       </div>
                       <strong className={styles.itemPrice}>
-                        {money(item.totalPaise, receipt.currency)}
+                        {displayMoney(item.totalPaise, receipt.currency)}
                       </strong>
                     </li>
                   ))}
@@ -581,8 +586,9 @@ export default function PaymentResult({ outcome, orderId, paymentId }: Props) {
                       <div>
                         <h3>Made with care</h3>
                         <p>
-                          We’ll prepare your cards for dispatch. If you requested
-                          printing, we’ll first confirm your final proof with you.
+                          We’ll prepare your cards for dispatch. If you
+                          requested printing, we’ll first confirm your final
+                          proof with you.
                         </p>
                       </div>
                     </li>
@@ -621,15 +627,23 @@ export default function PaymentResult({ outcome, orderId, paymentId }: Props) {
                   </span>
                 </div>
                 <p className={styles.totalLabel}>
-                  {state === "success" ? "TOTAL PAID" : "ORDER TOTAL"}
+                  {receipt.currency === "INR" && currency !== "INR"
+                    ? "ESTIMATED EQUIVALENT"
+                    : state === "success" ? "TOTAL PAID" : "ORDER TOTAL"}
                 </p>
                 <p className={styles.total}>
-                  {money(receipt.amountPaise, receipt.currency)}
+                  {displayMoney(receipt.amountPaise, receipt.currency)}
                 </p>
+                {receipt.currency === "INR" && currency !== "INR" && (
+                  <p className={styles.deliveryNote}>
+                    {state === "success" ? "Amount charged" : "Amount payable"}: {money(receipt.amountPaise, receipt.currency)} {receipt.currency}.
+                    {" "}Converted amounts use the displayed exchange rate and may differ from your bank statement.
+                  </p>
+                )}
                 <dl className={styles.breakdown}>
                   <div>
                     <dt>Subtotal</dt>
-                    <dd>{money(receipt.subtotalPaise, receipt.currency)}</dd>
+                    <dd>{displayMoney(receipt.subtotalPaise, receipt.currency)}</dd>
                   </div>
                   <div>
                     <dt>Shipping</dt>
@@ -638,14 +652,14 @@ export default function PaymentResult({ outcome, orderId, paymentId }: Props) {
                         ? "Included in total"
                         : receipt.shippingPaise === 0
                           ? "Free"
-                          : money(receipt.shippingPaise, receipt.currency)}
+                          : displayMoney(receipt.shippingPaise, receipt.currency)}
                     </dd>
                   </div>
                   <div className={styles.totalRow}>
                     <dt>
-                      Total <span>({receipt.currency})</span>
+                      Total <span>({receipt.currency === "INR" ? currency : receipt.currency})</span>
                     </dt>
-                    <dd>{money(receipt.amountPaise, receipt.currency)}</dd>
+                    <dd>{displayMoney(receipt.amountPaise, receipt.currency)}</dd>
                   </div>
                 </dl>
                 <dl className={styles.paymentMeta}>
@@ -712,8 +726,8 @@ export default function PaymentResult({ outcome, orderId, paymentId }: Props) {
                     <h2>Save your order link</h2>
                   </div>
                   <p>
-                    View your order or return later to upload printing matter
-                    if needed, even without an account.
+                    View your order or return later to upload printing matter if
+                    needed, even without an account.
                   </p>
                   <button
                     type="button"

@@ -20,7 +20,7 @@ test("homepage overrides inherited title and keywords while keeping exact approv
   });
   assert.equal(
     metadata.description,
-    "Beyond Invitation (A brand of Bharat Agency Wedding Cards Pvt Ltd). Wedding invitation card manufacturer in Kolkata. Delivery across India.",
+    "Beyond Invitation (Bharat Agency Wedding Cards Pvt Ltd.). Wedding invitation card manufacturer in Kolkata. Delivery across India.",
   );
   assert.equal(metadata.keywords, null);
   assert.equal(
@@ -33,7 +33,7 @@ test("homepage overrides inherited title and keywords while keeping exact approv
   assert.equal(metadata.openGraph.type, "website");
 });
 
-test("homepage sharing tags agree and retain a real public photo with accurate alt text", () => {
+test("homepage sharing tags agree and use the local landscape preview with accurate alt text", () => {
   const metadata = getHomepageMetadata();
   for (const tags of [metadata.openGraph, metadata.twitter]) {
     assert.equal(tags.title, metadata.title.absolute);
@@ -42,10 +42,10 @@ test("homepage sharing tags agree and retain a real public photo with accurate a
   assert.equal(metadata.twitter.card, "summary_large_image");
   assert.deepEqual(metadata.twitter.images, metadata.openGraph.images);
   const [image] = metadata.openGraph.images;
-  assert.match(image.url, /^https:\/\/[^/]+\/storage\/v1\/object\/public\//);
-  assert.match(image.alt, /Wedding Invitation Card.*\(AC-623\)$/);
-  assert.equal(image.width, 3468);
-  assert.equal(image.height, 4624);
+  assert.equal(image.url, "https://www.beyondinvitation.co.in/social/homepage");
+  assert.match(image.alt, /Beyond Invitation.*AC-623/);
+  assert.equal(image.width, 1200);
+  assert.equal(image.height, 630);
 });
 
 test("Next renders the exact canonical homepage URL in Open Graph without losing its slash", async () => {

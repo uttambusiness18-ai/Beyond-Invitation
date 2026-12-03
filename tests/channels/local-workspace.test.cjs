@@ -75,7 +75,7 @@ test("mock host checks support loopback addresses and reject cross-origin or pro
   ]) assert.equal(isLocalMerchantMockRequest(new Headers(headers)), false);
 });
 
-test("middleware skips Supabase for the exact public Merchant page in all environments", async t => {
+test("middleware skips Supabase only for exact public Merchant and social-image paths in all environments", async t => {
   environment(t, { NODE_ENV: "production", GOOGLE_MERCHANT_MODE: "live", VERCEL: "1", VERCEL_ENV: "production" });
   const events = [];
   const response = { cookies: { getAll: () => [] }, headers: new Headers() };
@@ -88,12 +88,12 @@ test("middleware skips Supabase for the exact public Merchant page in all enviro
     process.env.NODE_ENV = nodeEnv;
     for (const mode of ["live", "mock", "disabled", "enabled"]) {
       process.env.GOOGLE_MERCHANT_MODE = mode;
-      for (const path of ["/admin/channels/google-merchant", "/admin/channels/google-merchant/"]) {
+      for (const path of ["/admin/channels/google-merchant", "/admin/channels/google-merchant/", "/social/homepage", "/social/homepage/"]) {
         events.length = 0;
         await middleware(request(path));
         assert.deepEqual(events, ["next"]);
       }
-      for (const path of ["/admin/orders", "/admin/channels", "/admin/channels/google-merchant/settings", "/admin/channels/google-merchant-other"]) {
+      for (const path of ["/admin/orders", "/admin/channels", "/admin/channels/google-merchant/settings", "/admin/channels/google-merchant-other", "/social/homepage/private", "/social/homepage-other"]) {
         events.length = 0;
         await middleware(request(path));
         assert.deepEqual(events, ["auth"]);

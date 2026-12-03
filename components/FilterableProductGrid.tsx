@@ -9,16 +9,10 @@ import { CatalogPaginationControls } from "@/components/PaginatedProductGrid";
 import { ProductGrid } from "./ProductGrid";
 import ProductListingToolbar from "./ProductListingToolbar";
 import CollectionStructuredData from "@/components/seo/CollectionStructuredData";
+import { useCurrency } from "@/components/CurrencyProvider";
 import type { CollectionSchemaConfig } from "@/lib/collection-schema";
 import styles from "./ProductListing.module.css";
 
-const PRICE_RANGES: readonly { key: CatalogPrice; label: string }[] = [
-  { key: "all", label: "All prices" },
-  { key: "under-100", label: "Under ₹100" },
-  { key: "100-300", label: "₹100 – ₹300" },
-  { key: "300-1000", label: "₹300 – ₹1,000" },
-  { key: "above-1000", label: "Above ₹1,000" },
-];
 const SORT_OPTIONS = [
   { key: "featured", label: "Featured" },
   { key: "price-asc", label: "Price: Low to High" },
@@ -37,6 +31,15 @@ export default function FilterableProductGrid({
   initialPage, scope = {}, paginationPath, initialPageNumber,
   priorityFirstImage = false, structuredData,
 }: FilterableProductGridProps) {
+  const { formatPrice } = useCurrency();
+  const money = (amount: number) => formatPrice(amount, { minimumFractionDigits: 0 });
+  const priceRanges: readonly { key: CatalogPrice; label: string }[] = [
+    { key: "all", label: "All prices" },
+    { key: "under-100", label: `Under ${money(100)}` },
+    { key: "100-300", label: `${money(100)} – ${money(300)}` },
+    { key: "300-1000", label: `${money(300)} – ${money(1000)}` },
+    { key: "above-1000", label: `Above ${money(1000)}` },
+  ];
   const pagination = useCatalogPagination(initialPage, scope, { paginationPath, initialPageNumber });
   const { page, price, sort, setPrice, setSort, clearFilters, loading, error } = pagination;
   const [filtersOpen, setFiltersOpen] = useState(false);
@@ -57,7 +60,7 @@ export default function FilterableProductGrid({
           filterActive={price !== "all"} filterOpen={filtersOpen} onOpenFilters={() => setFiltersOpen(true)} />
         {isFiltered && (
           <div className={styles.appliedFilters}>
-            {price !== "all" && <span>{PRICE_RANGES.find((range) => range.key === price)?.label}</span>}
+            {price !== "all" && <span>{priceRanges.find((range) => range.key === price)?.label}</span>}
             <button type="button" onClick={clearFilters} className={styles.clearFilters}>Clear filters</button>
           </div>
         )}
@@ -97,7 +100,7 @@ export default function FilterableProductGrid({
                 </div>
                 <fieldset className={styles.priceOptions}>
                   <legend>Price per piece</legend>
-                  {PRICE_RANGES.map((range) => (
+                  {priceRanges.map((range) => (
                     <label key={range.key} className={styles.priceOption}>
                       <input type="radio" name={priceName} value={range.key} checked={price === range.key} onChange={() => setPrice(range.key)} />
                       {range.label}

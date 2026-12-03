@@ -37,6 +37,22 @@ const WEDDING_BOX_SORTS = [
 ] as const;
 export type WeddingSort = (typeof WEDDING_BOX_SORTS)[number]["value"];
 export type PriceBucket = (typeof PRICE_BUCKETS)[number]["value"];
+
+/** Facet values remain INR bands even when their labels use another currency. */
+export function formatWeddingPriceBucket(
+  value: PriceBucket,
+  formatPrice: (amount: number, options?: Intl.NumberFormatOptions) => string,
+) {
+  const money = (amount: number) => formatPrice(amount, { minimumFractionDigits: 0 });
+  switch (value) {
+    case "under-25": return `Under ${money(25)}`;
+    case "25-50": return `${money(25)} – ${money(50)}`;
+    case "50-100": return `${money(50)} – ${money(100)}`;
+    case "above-100": return `Above ${money(100)}`;
+    case "on-request": return "Price on request";
+  }
+}
+
 export type WeddingFilters = {
   type: "all" | WeddingCardType;
   price: "any" | PriceBucket;
