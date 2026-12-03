@@ -1,0 +1,180 @@
+.root {
+  position: relative;
+  min-width: 0;
+  color: #333;
+}
+
+.root[data-open="true"] {
+  z-index: 60;
+}
+.compact {
+  flex-shrink: 0;
+}
+.label {
+  display: block;
+  margin-bottom: 6px;
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.root .trigger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-width: 70px;
+  min-height: 32px;
+  padding: 6px 10px 6px 14px;
+  border: 1px solid #f0f0ed;
+  border-radius: 6px;
+  background: #fff;
+  color: #555;
+  box-shadow: 0 2px 12px rgb(35 32 24 / 12%);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.4;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  transition:
+    box-shadow 150ms,
+    background 150ms;
+}
+
+.full .trigger {
+  width: 100%;
+  min-height: 40px;
+  justify-content: space-between;
+}
+.trigger:hover {
+  background: #fcfcfa;
+  box-shadow: 0 3px 14px rgb(35 32 24 / 17%);
+}
+.root .trigger:focus-visible {
+  outline: 2px solid #7b1c2e;
+  outline-offset: 3px;
+}
+.chevron {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  color: #333;
+  transition: transform 150ms;
+}
+.chevron[data-open="true"] {
+  transform: rotate(180deg);
+}
+
+.menu {
+  position: absolute;
+  top: calc(100% + 10px);
+  right: 0;
+  width: min(288px, calc(100vw - 24px));
+  overflow: hidden;
+  border: 1px solid #eeeeeb;
+  border-radius: 1px;
+  background: #fff;
+  box-shadow: 0 8px 24px rgb(25 25 20 / 12%);
+  text-align: left;
+}
+
+/* Within the mobile navigation, expanding in flow avoids its clipped panel. */
+.full .menu {
+  position: relative;
+  top: auto;
+  right: auto;
+  width: 100%;
+  margin-top: 10px;
+}
+.options {
+  position: relative;
+  max-height: min(306px, calc(100dvh - 180px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #dfe1dc transparent;
+  scrollbar-gutter: stable;
+}
+.options::-webkit-scrollbar {
+  width: 6px;
+}
+.options::-webkit-scrollbar-thumb {
+  border-radius: 1px;
+  background: #dfe1dc;
+}
+.options::-webkit-scrollbar-track {
+  background: transparent;
+}
+.option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 47px;
+  margin: 0 8px;
+  padding: 10px 0;
+  border-bottom: 1px solid #ececec;
+  color: #183752;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.8;
+  letter-spacing: 0.035em;
+  cursor: pointer;
+}
+.option:last-child {
+  border-bottom: 0;
+}
+.option[data-active="true"] {
+  background: #f5f6f3;
+  box-shadow:
+    8px 0 #f5f6f3,
+    -8px 0 #f5f6f3;
+}
+.option[aria-selected="true"] {
+  color: #7b1c2e;
+}
+.optionLabel {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.flag {
+  display: block;
+  flex: 0 0 30px;
+  width: 30px;
+  height: 20px;
+  border-radius: 3px;
+  object-fit: cover;
+}
+.globe {
+  flex: 0 0 30px;
+  width: 30px;
+  height: 20px;
+  color: #666;
+}
+.automatic {
+  min-height: 42px;
+  margin: 0;
+  padding: 8px;
+  border-top: 1px solid #e8e8e4;
+  font-size: 13px;
+  color: #666;
+}
+.status {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.5;
+  color: #666;
+}
+
+@media (pointer: coarse) {
+  .root .trigger {
+    min-height: 44px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .trigger,
+  .chevron {
+    transition: none;
+  }
+}

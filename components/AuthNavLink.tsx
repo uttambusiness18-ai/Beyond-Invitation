@@ -10,7 +10,7 @@ export default function AuthNavLink({
 }: {
   onNavigate?: () => void;
 }) {
-  const { user, ready } = useAuth();
+  const { user } = useAuth();
   const pathname = usePathname();
   const href = user
     ? "/account"
@@ -20,9 +20,22 @@ export default function AuthNavLink({
       href={href}
       onClick={onNavigate}
       aria-label={user ? "My account" : "Sign in"}
-      className="inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-carbon/10 bg-white px-4 py-2 text-base font-bold text-carbon shadow-sm transition hover:bg-paper"
+      title={user ? "My account" : "Sign in"}
+      className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-carbon/10 bg-white text-carbon shadow-sm transition hover:border-carbon/25 hover:bg-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-carbon/15"
     >
-      {ready && user ? "My account" : "Sign in"}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 24 24"
+        className="h-5 w-5"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      >
+        <circle cx="12" cy="8" r="4" />
+        <path d="M5 21v-2a7 7 0 0 1 14 0v2" />
+      </svg>
     </Link>
   );
 }

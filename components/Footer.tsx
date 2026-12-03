@@ -26,7 +26,7 @@ const footerColumns = [
     links: [
       { label: "Privacy Policy", href: "/privacy-policy" },
       { label: "Refund Policy", href: "/refund-policy" },
-      { label: "Shipping Policy", href: "/shipping-policy" },
+      { label: "Shipping & Delivery Policy", href: "/shipping-policy" },
       { label: "Terms & Conditions", href: "/terms-and-conditions" },
     ],
   },

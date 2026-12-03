@@ -4,12 +4,10 @@ import Link from "@/components/NavigationLink";
 import { useWishlist } from "./WishlistProvider";
 
 type WishlistNavLinkProps = {
-  showLabel?: boolean;
   onNavigate?: () => void;
 };
 
 export default function WishlistNavLink({
-  showLabel = false,
   onNavigate,
 }: WishlistNavLinkProps) {
   const { slugs } = useWishlist();
@@ -20,14 +18,13 @@ export default function WishlistNavLink({
       href="/wishlist"
       onClick={onNavigate}
       aria-label={`Wishlist${count > 0 ? `, ${count} items` : ""}`}
-      className={`relative inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-full border border-carbon/10 bg-white py-2 text-base font-bold text-carbon shadow-sm transition hover:border-carbon/25 hover:bg-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-carbon/15 ${
-        showLabel ? "w-full flex-wrap px-4" : "px-3 sm:px-4"
-      }`}
+      title="Wishlist"
+      className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-carbon/10 bg-white text-carbon shadow-sm transition hover:border-carbon/25 hover:bg-paper focus:outline-none focus-visible:ring-2 focus-visible:ring-carbon/15"
     >
       <svg
         aria-hidden="true"
         viewBox="0 0 24 24"
-        className="h-4.5 w-4.5 h-[18px] w-[18px]"
+        className="h-5 w-5"
         fill="none"
         stroke="currentColor"
         strokeWidth="2"
@@ -37,12 +34,8 @@ export default function WishlistNavLink({
         <path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 1 0-7.8 7.8l1 1L12 21l7.8-7.6 1-1a5.5 5.5 0 0 0 0-7.8Z" />
       </svg>
 
-      <span className={showLabel ? "inline" : "hidden sm:inline"}>
-        Wishlist
-      </span>
-
       {count > 0 && (
-        <span className="ml-0.5 inline-flex min-h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-carbon px-1.5 py-0.5 text-xs font-extrabold leading-none text-white">
+        <span className="absolute -right-1.5 -top-1.5 inline-flex min-h-5 min-w-[1.25rem] items-center justify-center rounded-full bg-carbon px-1.5 py-0.5 text-xs font-extrabold leading-none text-white ring-2 ring-white">
           {count > 99 ? "99+" : count}
         </span>
       )}

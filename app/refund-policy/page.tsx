@@ -1,11 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/components/siteConfig";
-import { BUSINESS_ADDRESS_TEXT, DEFAULT_OG_IMAGE, siteUrl } from "@/lib/site-config";
+import {
+  BUSINESS_ADDRESS_TEXT,
+  CONTACT,
+  DEFAULT_OG_IMAGE,
+  siteUrl,
+} from "@/lib/site-config";
+import styles from "@/components/policies/PolicyPage.module.css";
 
 const title = `Refund Policy | ${BRAND}`;
 const description =
-  "Read the Refund Policy of Beyond Invitation, covering refund eligibility, order cancellations, non-refundable products, refund processing times, and customer responsibilities.";
+  "Read Beyond Invitation’s policy for cancellations, printed and custom orders, damaged or incorrect products, approved refunds and customer support for domestic and international orders.";
 const images = [siteUrl(DEFAULT_OG_IMAGE)];
 
 export const metadata: Metadata = {
@@ -23,219 +29,193 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description, images },
 };
 
-const lastUpdated = "06 June 2026";
-
-const sections = [
-  {
-    title: "1. Cancellation Policy",
-    body: [
-      `${BRAND} does not encourage the cancellation of orders once they have been placed. However, certain cancellation requests may be considered under specific circumstances.`,
-      'A cancellation request may be eligible for review if the same order for the same product and quantity has been placed more than once by the customer within a 24-hour period.',
-      'Cancellation requests must be submitted within 12 hours of placing the order. Requests received after this period, or after the order has been processed or shipped, may not be accepted.',
-    ],
-  },
-  {
-    title: "2. Exchange Policy",
-    body: [
-      'Product exchanges may be approved only in specific circumstances, including when an incorrect product has been delivered to the customer.',
-      'An exchange may also be considered if the delivered product is damaged and an identical replacement product is unavailable due to being out of stock.',
-      'Customers must report any eligible exchange issues within a reasonable period after delivery and provide sufficient details or evidence to support the request.',
-      'No cancellation, return, refund, or exchange requests will be accepted for printed products or any order specifically manufactured to fulfil customer requirements.',
-    ]
-  },
-  {
-    title: "3. Refund",
-    body: [
-      `The refund will be processed for the canceled orders only. Refunds shall be processed within 21 working days from the date of refund confirmation`,
-    ],
-  },
-
-  {
-    title: "4. No Returns or Exchanges",
-    body: [
-      <><strong>All Products:</strong> We do not accept returns or exchanges. Once an order is placed, it is considered final.</>,
-    ],
-  },
-  {
-    title: "5. Quality Assurance",
-    body: [
-      `We are committed to ensuring the highest quality standards for our products.`,
-      `Each item undergoes a thorough quality check before it is dispatched to you.`,
-      `If you receive a product that is damaged or defective, please refer to the section below.`,
-    ],
-  },
-  {
-    title: "6. Damaged or Defective Products",
-    body: [
-      'Although we generally do not accept product returns, we are committed to resolving issues arising from manufacturing defects, shipping damage, or fulfillment errors where applicable.',
-      'If you receive a damaged, defective, or incorrect item, you should notify our customer support team within 48 hours of delivery. To help us investigate the issue, please provide your order details along with clear photographs showing the problem.',
-      'Our team will carefully review the submitted information and determine the most appropriate resolution. Where approved, we may arrange a replacement product at no additional charge.',
-      'In exceptional circumstances where a replacement is not feasible, a refund may be considered based on the findings of our internal review and investigation process.',
-    ]
-  },
-  {
-    title: "7. Order Cancellations",
-    body: [
-      `Once an order has been processed or shipped, it cannot be cancelled or refunded.`,
-    ],
-  },
-  {
-    title: "8. Customer Support",
-    body: [
-      <>If you have any questions or enquiry about our return policy, please reach out to our customer support team at <strong>contact@khushionline.net</strong> or call us at <strong>+91 7044815488</strong>.</>,
-      `We are always here for yourr help.`,
-
-    ],
-  }
-];
-
 export default function RefundPolicyPage() {
   return (
-    <main className="min-h-screen bg-[#fffaf5]">
-      {/* Hero */}
-      <section className="border-b border-amber-100 bg-gradient-to-br from-[#fff7ed] via-white to-[#fef3c7]">
-        <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
-          <p className="mb-3 text-base font-semibold uppercase tracking-[0.1em] text-amber-700">
-            Refund Policy
+    <div className={styles.page}>
+      <article className={styles.article} aria-labelledby="refund-policy-title">
+        <h1 id="refund-policy-title">Refund Policy</h1>
+
+        <section
+          className={styles.section}
+          aria-labelledby="returns-and-exchanges"
+        >
+          <h2 id="returns-and-exchanges">Returns &amp; Exchanges</h2>
+          <p>
+            This policy applies to {BRAND} orders delivered within India and
+            internationally. We do not offer routine returns or exchanges for a
+            change of mind. Please check your design, quantity and
+            specifications before ordering. Damaged, defective, incorrect or
+            misdescribed items are handled separately under the issue-resolution
+            process below.
           </p>
+        </section>
 
-          <h1 className="max-w-3xl text-4xl font-serif font-semibold tracking-tight text-neutral-950 sm:text-5xl">
-            How the refund and exchange policy works
-          </h1>
-
-          <p className="mt-5 max-w-3xl text-base leading-8 text-neutral-700 sm:text-lg">
-            This policy explains how {BRAND} handles refund requests, order cancellations, eligibility requirements, non-refundable products, refund processing timelines, and customer responsibilities when purchasing our products or services.
+        <section
+          className={styles.section}
+          aria-labelledby="order-cancellations"
+        >
+          <h2 id="order-cancellations">Order Cancellations</h2>
+          <p>
+            Cancellation requests are reviewed individually and are not
+            automatically approved.
           </p>
+          <ul>
+            <li>
+              <strong>Request window:</strong> Contact our team within 12 hours
+              of placing the order, with your order reference and reason for
+              cancellation.
+            </li>
+            <li>
+              <strong>Duplicate orders:</strong> If the same product and
+              quantity were ordered more than once within a 24-hour period, the
+              duplicate order may be eligible for review. The 12-hour
+              cancellation request window still applies.
+            </li>
+            <li>
+              <strong>Orders in progress:</strong> Requests received after the
+              request window or after processing or dispatch may not be
+              accepted. Once an order has been processed or shipped, routine
+              cancellation is unavailable.
+            </li>
+          </ul>
+          <p>
+            A cancellation restriction does not prevent you from reporting a
+            damaged, defective or incorrect product.
+          </p>
+        </section>
 
-          <div className="mt-8 rounded-2xl border border-amber-200 bg-white/80 p-5 shadow-sm">
-            <p className="text-base text-neutral-600">
-              <span className="font-semibold text-neutral-900">
-                Last Updated:
-              </span>{" "}
-              {lastUpdated}
+        <section
+          className={styles.section}
+          aria-labelledby="printed-and-custom-orders"
+        >
+          <h2 id="printed-and-custom-orders">
+            Printed &amp; Custom-Made Orders
+          </h2>
+          <p>
+            Printed and specially manufactured orders are not eligible for
+            routine cancellation, return, refund or exchange because you change
+            your mind or your event details change. Review names, dates,
+            wording, layout and other specifications carefully before approving
+            your printing proof.
+          </p>
+          <p>
+            If you need a change, contact us immediately so we can check the
+            stage of production and confirm what is possible. Uploading printing
+            matter is not final proof approval. If the delivered products are
+            defective or do not match the agreed specification, report the issue
+            as described below.
+          </p>
+        </section>
+
+        <section
+          className={styles.section}
+          aria-labelledby="damaged-or-incorrect-products"
+        >
+          <h2 id="damaged-or-incorrect-products">
+            Damaged, Defective or Incorrect Products
+          </h2>
+          <p>
+            We review manufacturing defects, shipping damage and fulfilment
+            errors to determine the appropriate resolution.
+          </p>
+          <ul>
+            <li>
+              Notify our customer support team within 48 hours of delivery with
+              your order reference, a description of the issue and clear
+              photographs where relevant.
+            </li>
+            <li>
+              Following review, an approved replacement may be arranged at no
+              additional charge, subject to availability.
+            </li>
+            <li>
+              An exchange may be considered for an incorrect item, or for a
+              damaged item when an identical replacement is unavailable. If a
+              replacement is not feasible, a refund may be considered following
+              review.
+            </li>
+          </ul>
+          <p>
+            Please contact us before returning any products so we can confirm
+            the next steps. If the package appears damaged, opened or tampered
+            with at delivery, follow the guidance in our{" "}
+            <Link href="/shipping-policy">Shipping &amp; Delivery Policy</Link>.
+          </p>
+        </section>
+
+        <section className={styles.section} aria-labelledby="refund-processing">
+          <h2 id="refund-processing">Refund Processing</h2>
+          <p>
+            Refund requests require review and confirmation. Refunds for
+            approved cancelled orders are processed within 21 working days from
+            the date of refund confirmation, rather than the date of the order
+            or request. For another approved resolution, our team will confirm
+            the applicable refund details with you.
+          </p>
+          <p>
+            If your account was debited but you have not received payment
+            confirmation, contact us with the order or Razorpay payment
+            reference so we can check the transaction status. A missing
+            confirmation alone does not mean the order has been cancelled or
+            refunded.
+          </p>
+        </section>
+
+        <section
+          className={styles.section}
+          aria-labelledby="your-consumer-rights"
+        >
+          <h2 id="your-consumer-rights">Your Consumer Rights</h2>
+          <p>
+            The request windows and routine-return restrictions above do not
+            limit rights or remedies available under applicable consumer
+            protection law. This includes rights relating to defective,
+            incorrect or misdescribed goods and any delivery-related remedies
+            required by law.
+          </p>
+        </section>
+
+        <section
+          className={styles.section}
+          aria-labelledby="refund-customer-support"
+        >
+          <h2 id="refund-customer-support">Customer Support</h2>
+          <p>
+            For a cancellation request, order issue or refund update, contact
+            our team with your order reference. Please include both order
+            references when reporting a duplicate purchase.
+          </p>
+          <address className={styles.contact}>
+            <p>
+              Email: <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
             </p>
-            <p className="mt-2 text-base leading-6 text-neutral-600">
-              Please read this Refund Policy carefully before placing an order, requesting a cancellation, or submitting a refund request through our website or services.
+            <p>
+              Phone:{" "}
+              <a href={`tel:+${CONTACT.whatsappNumber}`}>
+                {CONTACT.displayPhone}
+              </a>
             </p>
-          </div>
-        </div>
-      </section>
+            <p>
+              <a
+                href={`https://wa.me/${CONTACT.whatsappNumber}`}
+                target="_blank"
+                rel="noreferrer"
+              >
+                WhatsApp
+              </a>
+              <span aria-hidden="true"> · </span>
+              <Link href="/contact">Contact form</Link>
+            </p>
+            <p>
+              {BRAND}, {BUSINESS_ADDRESS_TEXT}, West Bengal, India
+            </p>
+          </address>
+        </section>
 
-      {/* Refund Content */}
-      <section className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid min-w-0 gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
-          {/* Sidebar */}
-          <aside className="hidden lg:block">
-            <div className="sticky top-24 rounded-2xl border border-amber-100 bg-white p-5 shadow-sm">
-              <p className="mb-4 text-base font-semibold uppercase tracking-[0.1em] text-amber-700">
-                Contents
-              </p>
-
-              <nav className="space-y-2">
-                {sections.map((section) => (
-                  <a
-                    key={section.title}
-                    href={`#${section.title
-                      .toLowerCase()
-                      .replace(/[^a-z0-9]+/g, "-")
-                      .replace(/(^-|-$)/g, "")}`}
-                    className="block rounded-lg px-3 py-2 text-base text-neutral-700 transition hover:bg-amber-50 hover:text-amber-800"
-                  >
-                    {section.title}
-                  </a>
-                ))}
-              </nav>
-            </div>
-          </aside>
-
-          {/* Main Article */}
-          <article className="min-w-0 break-words rounded-3xl border border-amber-100 bg-white p-5 shadow-sm [overflow-wrap:anywhere] sm:p-8 lg:p-10">
-            <div className="prose prose-neutral max-w-none">
-              <p className="text-base leading-8 text-neutral-700">
-                Welcome to <strong>{BRAND}</strong>. Your trust matters to us.
-                We collect only the information needed to provide a smooth
-                shopping, inquiry, payment and delivery
-                experience.
-              </p>
-            </div>
-
-            <div className="mt-10 space-y-10">
-              {sections.map((section) => {
-                const id = section.title
-                  .toLowerCase()
-                  .replace(/[^a-z0-9]+/g, "-")
-                  .replace(/(^-|-$)/g, "");
-
-                return (
-                  <section key={section.title} id={id} className="scroll-mt-28">
-                    <h2 className="font-serif text-2xl font-semibold text-neutral-950">
-                      {section.title}
-                    </h2>
-
-                    <div className="mt-4 space-y-4">
-                      {section.body.map((paragraph, index) => (
-                        <div
-                          key={index}
-                          className="text-base leading-7 text-neutral-700 sm:leading-8"
-                        >
-                          {paragraph}
-                        </div>
-                      ))}
-                    </div>
-                  </section>
-                );
-              })}
-            </div>
-
-            {/* Contact Box */}
-            <section className="mt-12 rounded-2xl border border-amber-200 bg-amber-50/70 p-6">
-              <h2 className="font-serif text-2xl font-semibold text-neutral-950">
-                Contact Us
-              </h2>
-
-              <p className="mt-4 text-base leading-7 text-neutral-700">
-                For refund requests, cancellation inquiries, exchange requests, damaged product claims, or any concerns related to your order, you may contact us:
-              </p>
-
-              <div className="mt-5 space-y-2 text-base text-neutral-700">
-                <p>
-                  <span className="font-semibold text-neutral-950">
-                    Business:
-                  </span>{" "}
-                  {BRAND}
-                </p>
-                <p>
-                  <span className="font-semibold text-neutral-950">
-                    Address:
-                  </span>{" "}
-                  {BUSINESS_ADDRESS_TEXT}
-                </p>
-                <p>
-                  <span className="font-semibold text-neutral-950">
-                    WhatsApp:
-                  </span>{" "}
-                  +91 7044815488
-                </p>
-                <p>
-                  <span className="font-semibold text-neutral-950">
-                    Email:
-                  </span>{" "}
-                  contact@khushionline.net
-                </p>
-              </div>
-
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link
-                  href="/contact"
-                  className="rounded-full bg-neutral-950 px-5 py-3 text-base font-semibold text-white transition hover:bg-amber-800"
-                >
-                  Contact Us
-                </Link>
-              </div>
-            </section>
-          </article>
-        </div>
-      </section>
-    </main>
+        <p className={styles.updated}>
+          Last updated: <time dateTime="2026-12-03">3 December 2026</time>
+        </p>
+      </article>
+    </div>
   );
 }

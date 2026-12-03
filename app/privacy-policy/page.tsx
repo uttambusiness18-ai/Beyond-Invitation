@@ -1,12 +1,18 @@
-// app/privacy-policy/page.tsx
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/components/siteConfig";
-import { BUSINESS_ADDRESS_TEXT, DEFAULT_OG_IMAGE, siteUrl } from "@/lib/site-config";
+import {
+  BUSINESS_ADDRESS_TEXT,
+  CONTACT,
+  DEFAULT_OG_IMAGE,
+  LEGAL_COMPANY_NAME,
+  siteUrl,
+} from "@/lib/site-config";
+import styles from "@/components/policies/PolicyPage.module.css";
 
 const title = `Privacy Policy | ${BRAND}`;
 const description =
-  "Read the Privacy Policy of Beyond Invitation, covering how we collect, use, store and protect customer information, order details, payment information, cookies and communication data.";
+  "Learn how Beyond Invitation handles account details, orders, printing files, payments, currency preferences and cookies for customers in India and internationally.";
 const images = [siteUrl(DEFAULT_OG_IMAGE)];
 
 export const metadata: Metadata = {
@@ -24,297 +30,396 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title, description, images },
 };
 
-const lastUpdated = "30 November 2026";
-
-const sections = [
-  {
-    title: "1. Introduction",
-    body: [
-      `${BRAND} respects your privacy and is committed to protecting the personal information you share with us when you visit our website, browse products, place an order, make a payment, contact us, or interact with us through phone, WhatsApp, email, social media or any other channel.`,
-      `This Privacy Policy explains what information we collect, why we collect it, how we use it, how we share it, how long we keep it, and what choices you have regarding your personal information.`,
-      `By using our website or services, you agree to the collection and use of information in accordance with this Privacy Policy.`,
-    ],
-  },
-  {
-    title: "2. Information We Collect",
-    body: [
-      `We may collect personal information that you voluntarily provide to us, including your name, mobile number, WhatsApp number, email address, billing address, shipping address, city, state, PIN code, company name, GST details, order requirements, product preferences, design details and any other information you submit through our website or communication channels.`,
-      `When you place an order or inquiry, we may collect order-related information such as selected products, quantity, size, color, material, customization details, delivery instructions, quotation details, invoice details, payment status, delivery status, cancellation details, refund details and customer remarks.`,
-      `If you upload or share artwork, logos, photographs, invitation text, event details, names, family details or reference designs, we may collect and process those files only for order processing, design customization, proofing, printing, correction, delivery and customer support.`,
-      `We may also automatically collect technical information such as IP address, browser type, device type, operating system, pages visited, time spent on the website, referring source, approximate location, cookies, session data and similar website usage information.`,
-    ],
-  },
-  {
-    title: "3. How We Use Your Information",
-    body: [
-      `We use your information to operate our website, display products, process inquiries, prepare quotations, process orders, customize designs, prepare invoices, coordinate production, arrange delivery, provide customer support and communicate order updates.`,
-      `We may use your contact details to communicate with you through phone, WhatsApp, SMS, email or other channels for order confirmation, design approval, payment confirmation, delivery updates, product availability, service support, feedback and promotional updates.`,
-      `We may use website usage data to improve website performance, fix technical issues, understand customer preferences, improve product categories, improve search and filtering, prevent fraud and maintain website security.`,
-      `We may use your information for internal business operations including ERP, CRM, inventory management, accounting, reporting, staff coordination, vendor coordination, job-work management, quality control and legal compliance.`,
-    ],
-  },
-  {
-    title: "4. Payments and Transaction Data",
-    body: [
-      `Online payments on our website may be processed through third-party payment gateway providers such as Razorpay or similar authorized payment partners.`,
-      `We may receive limited payment-related information such as payment status, transaction ID, payment reference number, order amount, refund status and payment method type.`,
-      `We do not store complete debit card numbers, credit card numbers, CVV, UPI PIN, net banking passwords or sensitive banking credentials on our website servers.`,
-      `Payment gateway providers process your payment information according to their own security standards, terms and privacy policies. We recommend reviewing their policies before completing payment.`,
-    ],
-  },
-  {
-    title: "5. Accounts and Saved Items",
-    body: [
-      `You can create an account using your email address and password, or sign in with Google. You can optionally add your name to your profile. Supabase Auth manages authentication, email confirmation, password recovery and sessions. Google sign-in shares account details such as your name and email address. You can also shop as a guest.`,
-      `Your cart and guest wishlist are saved in this browser on this device. When you sign in, available guest wishlist items are added to your account wishlist, which is stored in Supabase and accessible across devices. Account wishlist records contain your account ID, saved product identifiers and the time they were added. Clearing browser storage removes device selections but does not delete your account wishlist; you can remove saved items while signed in.`,
-    ],
-  },
-  {
-    title: "6. Cookies and Tracking Technologies",
-    body: [
-      `Our website may use cookies, local storage, session storage, pixels, tags and similar technologies to provide essential website functions, remember cart and wishlist items, maintain sign-in sessions, improve performance, understand visitor behavior and measure marketing effectiveness.`,
-      `Some cookies are necessary for the website to function properly. Others may be used for analytics, preferences and marketing.`,
-      `Our shared Google tag sends limited Google Ads conversion and consent signals even before you make a cookie choice or if you choose Essential only. In those cases, Google Consent Mode keeps advertising and analytics storage denied and sends these signals without optional Google cookies. Google still receives ordinary request information, such as your IP address, browser information, request time and page information; cookieless measurement does not mean that no information is sent.`,
-      `If you accept optional cookies, Google can use advertising and analytics cookies, and we send Google Analytics page views to understand website visits. Page views include the page title and page and referring URLs with private query fields and fragments removed. Advertising user data and ad personalization remain disabled; we do not enable enhanced conversions or remarketing through this integration.`,
-      `Our purchase conversion event is sent after a confirmed payment and includes a unique order reference, the order value and currency. Our enquiry conversion event is sent after a successful form submission and includes a fixed value of INR 1. We do not include submitted names, email addresses, telephone numbers, addresses, enquiry messages or order notes in these events. Tracking URLs exclude private order access tokens and private query fields.`,
-      `Google Customer Reviews is a separate service from conversion measurement. On confirmed orders, we share your order reference, email address, delivery country and estimated delivery date with Google to display its survey opt-in. This information is shared when the opt-in is displayed, before you choose whether to participate. Google sends a survey email only if you choose Yes in that opt-in. Your cookie preference does not select your survey choice.`,
-      `You can choose Essential only to decline optional Google cookies and Google Analytics page views, or use Cookie preferences in the website footer to change your choice at any time. Limited cookieless Google Ads conversion and consent signals continue with either choice. Essential shopping, sign-in and payment functions remain available whichever option you choose.`,
-      `You can control or disable cookies through your browser settings. However, disabling cookies may affect features such as sign-in, cart, wishlist, checkout, product recommendations and personalized browsing.`,
-    ],
-  },
-  {
-    title: "7. Sharing of Information",
-    body: [
-      `We do not sell your personal information. However, we may share necessary information with trusted service providers and business partners who help us operate our website and fulfil customer orders.`,
-      `This may include website hosting providers, payment gateway providers, authentication providers, ERP or CRM systems, accounting systems, email and SMS providers, WhatsApp communication providers, analytics providers, cloud storage providers, IT support providers, designers, production teams, vendors, job workers, courier partners and logistics partners.`,
-      `When you select Shiprocket Quick, we send your delivery address to Google Maps to locate the building. This lookup does not include your name, phone number, email or order notes. We use the resulting location to request delivery rates and arrange delivery through Shiprocket. We keep Google's place reference with your order and look up its location again when preparing the shipment.`,
-      `For customized products, we may share required artwork, text, design instructions, names, event details and order specifications with internal teams or external vendors involved in design, printing, finishing, packing or delivery.`,
-      `We may also disclose information if required by law, court order, government request, tax regulation, legal proceeding, fraud prevention, security investigation or to protect our legal rights.`,
-    ],
-  },
-  {
-    title: "8. Uploaded Files, Artwork and Custom Designs",
-    body: [
-      `When you upload or send us artwork, logos, photographs, invitation wording, family names, religious text, event details or design references, we use such content only for purposes connected with your inquiry or order.`,
-      `You confirm that you have the right to share such content with us and that it does not violate any copyright, trademark, privacy, publicity, intellectual property or other third-party rights.`,
-      `We may retain design files, order proofs and customization details for future corrections, reprints, repeat orders, customer support, accounting records and internal business reference unless deletion is requested and legally or operationally possible.`,
-    ],
-  },
-  {
-    title: "9. Data Security",
-    body: [
-      `We take reasonable technical, administrative and organizational measures to protect your personal information against unauthorized access, misuse, loss, alteration, disclosure or destruction.`,
-      `These measures may include secure website protocols, access controls, password protection, restricted staff access, secure hosting, system monitoring, backup processes and use of secure third-party payment gateways.`,
-      `However, no method of transmission over the internet or electronic storage is completely secure. Therefore, while we try to protect your information, we cannot guarantee absolute security.`,
-    ],
-  },
-  {
-    title: "10. Data Retention",
-    body: [
-      `We retain personal information only for as long as necessary for the purposes described in this Privacy Policy, unless a longer retention period is required or permitted by law.`,
-      `We may retain order records, invoice records, payment records, tax records, delivery records, design approvals, communication history and support records for accounting, legal compliance, dispute resolution, reorders, fraud prevention and business purposes.`,
-      `Uploaded artwork and customization details may be retained for future correction, repeat orders, reprints, customer support or production reference unless deletion is requested and such deletion is possible under applicable law and business requirements.`,
-    ],
-  },
-  {
-    title: "11. Marketing Communication",
-    body: [
-      `We may send you updates, offers, new collection announcements, product recommendations and promotional messages through WhatsApp, SMS, email, phone or social media, where permitted by law or based on your interaction with us.`,
-      `You may request to stop receiving promotional communication by contacting us or using any opt-out method provided in the message.`,
-      `Even after opting out of marketing messages, we may still send important transactional or service-related messages such as order confirmation, payment updates, delivery updates, design approval requests and customer support responses.`,
-    ],
-  },
-  {
-    title: "12. Your Rights",
-    body: [
-      `Subject to applicable law, you may request access to your personal information, correction of inaccurate information, withdrawal of consent, deletion of information, or restriction of certain processing activities.`,
-      `To protect your privacy and security, we may need to verify your identity before processing such requests.`,
-      `We may refuse or limit a request where permitted by law, including where information is required for tax records, legal compliance, fraud prevention, dispute resolution, order completion, accounting or legitimate business purposes.`,
-    ],
-  },
-  {
-    title: "13. Third-Party Links and Services",
-    body: [
-      `Our website may contain links to third-party websites, payment pages, courier tracking pages, social media pages or external platforms.`,
-      `We are not responsible for the privacy practices, security, content or policies of third-party websites and services that we do not own or control.`,
-      `You should review the privacy policies of third-party platforms before sharing personal information with them.`,
-    ],
-  },
-  {
-    title: "14. Children’s Privacy",
-    body: [
-      `Our website and services are intended for customers who are capable of entering into commercial transactions.`,
-      `We do not knowingly collect personal information from children without appropriate consent from a parent or guardian, where required by law.`,
-      `If you believe that a child has provided personal information to us without proper consent, please contact us so that we can take appropriate action.`,
-    ],
-  },
-  {
-    title: "15. Changes to This Privacy Policy",
-    body: [
-      `We may update this Privacy Policy from time to time to reflect changes in our business, website, technology, legal requirements or privacy practices.`,
-      `When we update this Privacy Policy, we will revise the “Last Updated” date on this page.`,
-      `Your continued use of our website after any changes means that you accept the updated Privacy Policy.`,
-    ],
-  },
-];
-
 export default function PrivacyPolicyPage() {
   return (
-    <main className="min-h-screen bg-[#fffaf5]">
-      {/* Hero */}
-      <section className="border-b border-amber-100 bg-gradient-to-br from-[#fff7ed] via-white to-[#fef3c7]">
-        <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
-          <p className="mb-3 text-base font-semibold uppercase tracking-[0.1em] text-amber-700">
-            Privacy Policy
+    <div className={styles.page}>
+      <article
+        className={styles.article}
+        aria-labelledby="privacy-policy-title"
+      >
+        <h1 id="privacy-policy-title">Privacy Policy</h1>
+
+        <section className={styles.section} aria-labelledby="about-this-policy">
+          <h2 id="about-this-policy">About This Policy</h2>
+          <p>
+            {BRAND} is operated by {LEGAL_COMPANY_NAME}. This policy explains
+            how we handle information when you browse our wedding invitations,
+            make an enquiry, create an account, place an order or share printing
+            matter with us. It applies to customers in India and
+            internationally, including those who contact us by phone, email or
+            WhatsApp.
           </p>
+        </section>
 
-          <h1 className="max-w-3xl text-4xl font-serif font-semibold tracking-tight text-neutral-950 sm:text-5xl">
-            How we collect, use and protect your information.
-          </h1>
+        <section
+          className={styles.section}
+          aria-labelledby="information-we-collect"
+        >
+          <h2 id="information-we-collect">Information We Collect</h2>
+          <ul>
+            <li>
+              <strong>Contact and enquiry details:</strong> Your name, phone
+              number, email address and any card preferences, quantity, event
+              date, budget, design requirements or messages you provide.
+            </li>
+            <li>
+              <strong>Order and delivery details:</strong> Products, quantities,
+              prices, recipient details, billing and delivery addresses,
+              country, postal code, instructions and payment, shipping and
+              refund references. Pending order details may be saved before
+              payment is completed.
+            </li>
+            <li>
+              <strong>Account details:</strong> Sign-in information, an optional
+              profile name, saved products and orders associated with your
+              account.
+            </li>
+            <li>
+              <strong>Printing and support content:</strong> Invitation wording,
+              names, event details, artwork, files, notes, design instructions
+              and messages you share for an enquiry, order or support request.
+            </li>
+            <li>
+              <strong>Technical information:</strong> IP address, browser and
+              device information, approximate country, page requests and
+              information from cookies and browser storage, as explained below.
+            </li>
+          </ul>
+        </section>
 
-          <p className="mt-5 max-w-3xl text-base leading-8 text-neutral-700 sm:text-lg">
-            This policy explains how {BRAND} handles customer information,
-            order details, payment references, uploaded artwork, cookies and
-            communication data when you use our website or services.
+        <section
+          className={styles.section}
+          aria-labelledby="how-we-use-information"
+        >
+          <h2 id="how-we-use-information">How We Use Your Information</h2>
+          <p>
+            We use these details to answer enquiries, recommend cards, prepare
+            quotations, process payments and orders, coordinate printing and
+            proof approval, issue invoices, arrange delivery and handle support,
+            cancellations or refunds. We also use information to maintain
+            accounts, prevent misuse, investigate technical issues, measure
+            website performance and keep necessary business records.
           </p>
+          <p>
+            We may contact you about your enquiry or order by phone, email or
+            WhatsApp. If you receive promotional messages, you can ask us to
+            stop them using the contact details below. Order updates, proof
+            approvals and support responses may still be needed to complete your
+            request.
+          </p>
+        </section>
 
-          <div className="mt-8 rounded-2xl border border-amber-200 bg-white/80 p-5 shadow-sm">
-            <p className="text-base text-neutral-600">
-              <span className="font-semibold text-neutral-900">
-                Last Updated:
-              </span>{" "}
-              {lastUpdated}
-            </p>
-            <p className="mt-2 text-base leading-6 text-neutral-600">
-              Please read this Privacy Policy carefully before using our website,
-              placing an order, uploading artwork or sharing personal details.
-            </p>
-          </div>
-        </div>
-      </section>
+        <section
+          className={styles.section}
+          aria-labelledby="accounts-and-browser-storage"
+        >
+          <h2 id="accounts-and-browser-storage">
+            Accounts &amp; Browser Storage
+          </h2>
+          <p>
+            You can shop as a guest or create an account using email and
+            password or Google sign-in. Supabase Auth manages sign-in,
+            confirmation emails, password recovery and sessions. Google sign-in
+            shares account details such as your name and email address.
+          </p>
+          <p>
+            Your cart, guest wishlist, delivery postal code and chosen currency
+            are saved in this browser on this device. Checkout drafts and order
+            notes use session storage to help you resume checkout. These drafts
+            can include contact and delivery details; clearing browser storage
+            does not delete orders already saved with us.
+          </p>
+          <p>
+            When you sign in, available guest wishlist items are added to your
+            account wishlist in Supabase so you can access them across devices.
+            These records contain your account ID, saved product identifiers and
+            the time they were added. You can remove saved items while signed
+            in; clearing browser storage alone does not remove your account
+            wishlist.
+          </p>
+        </section>
 
-      {/* Policy Content */}
-      <section className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
-        <div className="grid min-w-0 gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
-          {/* Sidebar */}
-          <aside className="hidden lg:block">
-            <div className="sticky top-24 rounded-2xl border border-amber-100 bg-white p-5 shadow-sm">
-              <p className="mb-4 text-base font-semibold uppercase tracking-[0.1em] text-amber-700">
-                Contents
-              </p>
+        <section
+          className={styles.section}
+          aria-labelledby="location-and-currency"
+        >
+          <h2 id="location-and-currency">
+            Location &amp; Currency Preferences
+          </h2>
+          <p>
+            To suggest a display currency, we use an approximate country code
+            provided by our hosting service, with your browser language or time
+            zone as a fallback. The currency selector does not request GPS or
+            precise device location. You can change the currency yourself or
+            return to automatic selection.
+          </p>
+          <p>
+            A currency you select is remembered in your browser. Our server
+            obtains exchange rates from ExchangeRate-API without forwarding your
+            IP address, cookies or contact details to that service. Converted
+            prices are display estimates; online payments are processed in
+            Indian Rupees (INR).
+          </p>
+        </section>
 
-              <nav className="space-y-2">
-                {sections.map((section) => (
-                  <a
-                    key={section.title}
-                    href={`#${section.title
-                      .toLowerCase()
-                      .replace(/[^a-z0-9]+/g, "-")
-                      .replace(/(^-|-$)/g, "")}`}
-                    className="block rounded-lg px-3 py-2 text-base text-neutral-700 transition hover:bg-amber-50 hover:text-amber-800"
-                  >
-                    {section.title}
-                  </a>
-                ))}
-              </nav>
-            </div>
-          </aside>
+        <section className={styles.section} aria-labelledby="payments">
+          <h2 id="payments">Payments</h2>
+          <p>
+            Online payments are processed through Razorpay. We share the order
+            amount and necessary customer and order details with Razorpay to
+            open and process checkout. We store payment references and status to
+            verify payments, fulfil orders and manage refunds.
+          </p>
+          <p>
+            Our website does not collect or store your full card number, CVV,
+            UPI PIN or banking password. Payment credentials you enter in the
+            payment gateway are handled by the payment provider under its own
+            privacy and security policies.
+          </p>
+        </section>
 
-          {/* Main Article */}
-          <article className="min-w-0 break-words rounded-3xl border border-amber-100 bg-white p-5 shadow-sm [overflow-wrap:anywhere] sm:p-8 lg:p-10">
-            <div className="prose prose-neutral max-w-none">
-              <p className="text-base leading-8 text-neutral-700">
-                Welcome to <strong>{BRAND}</strong>. Your trust matters to us.
-                We collect only the information needed to provide a smooth
-                shopping, inquiry, customization, payment and delivery
-                experience.
-              </p>
-            </div>
+        <section
+          className={styles.section}
+          aria-labelledby="printing-files-and-personal-details"
+        >
+          <h2 id="printing-files-and-personal-details">
+            Printing Files &amp; Personal Details
+          </h2>
+          <p>
+            Printing matter uploaded for an order, including the file name, file
+            type, notes and order association, is stored using Supabase.
+            Printing files use private storage and temporary download links. We
+            use the content for order-related design, proofing, printing,
+            corrections and support, and may share the necessary material with
+            the people carrying out that work.
+          </p>
+          <p>
+            Please share only the details needed for your invitation and ensure
+            you have permission to provide other people&apos;s information or
+            artwork. Uploading a file is separate from approving the final
+            printing proof. Files and approvals may be retained with the order
+            for corrections, reprints and support; contact us about removal.
+          </p>
+        </section>
 
-            <div className="mt-10 space-y-10">
-              {sections.map((section) => {
-                const id = section.title
-                  .toLowerCase()
-                  .replace(/[^a-z0-9]+/g, "-")
-                  .replace(/(^-|-$)/g, "");
+        <section
+          className={styles.section}
+          aria-labelledby="cookies-and-measurement"
+        >
+          <h2 id="cookies-and-measurement">
+            Cookies &amp; Website Measurement
+          </h2>
+          <p>
+            Cookies and browser storage support sign-in, shopping selections,
+            checkout and your preferences. Your cookie choice is saved for up to
+            one year, unless you change it or clear the stored preference.
+          </p>
+          <ul>
+            <li>
+              <strong>Before a choice or with Essential only:</strong> Our
+              Google tag keeps optional advertising and analytics storage
+              denied. Limited Google Ads conversion and consent signals still
+              reach Google without optional Google cookies. Google can receive
+              ordinary request information such as your IP address, browser,
+              request time and page information. Cookieless measurement does not
+              mean that no information is sent.
+            </li>
+            <li>
+              <strong>When you accept optional cookies:</strong> Google can use
+              advertising and analytics cookies, and we send Google Analytics
+              page views with page titles and page and referring URLs. Private
+              query fields and fragments are removed from those URLs.
+              Advertising user data and ad personalization remain disabled; this
+              integration does not enable enhanced conversions or remarketing.
+            </li>
+            <li>
+              <strong>Conversion events:</strong> A confirmed purchase sends a
+              unique order reference, value and currency. A successful enquiry
+              sends a fixed measurement value of INR 1. These events do not
+              include submitted names, email addresses, telephone numbers,
+              addresses, enquiry messages or order notes. Private order access
+              tokens are excluded from tracking URLs.
+            </li>
+          </ul>
+          <p>
+            Use <strong>Cookie preferences</strong> in the footer to change your
+            choice. Essential only declines optional Google cookies and Google
+            Analytics page views; limited cookieless Google Ads signals
+            continue. Changing this choice does not itself erase cookies
+            previously saved by Google. You can remove cookies and other site
+            data through your browser settings, though doing so may sign you out
+            or clear shopping preferences.
+          </p>
+        </section>
 
-                return (
-                  <section key={section.title} id={id} className="scroll-mt-28">
-                    <h2 className="font-serif text-2xl font-semibold text-neutral-950">
-                      {section.title}
-                    </h2>
+        <section
+          className={styles.section}
+          aria-labelledby="google-customer-reviews"
+        >
+          <h2 id="google-customer-reviews">Google Customer Reviews</h2>
+          <p>
+            On eligible confirmed orders, Google Customer Reviews displays a
+            survey invitation. Your order reference, email address, delivery
+            country and estimated delivery date are shared with Google when that
+            invitation is displayed, before you choose whether to participate.
+            Google sends the survey email only if you choose Yes. This survey
+            choice is separate from your cookie preference.
+          </p>
+        </section>
 
-                    <div className="mt-4 space-y-4">
-                      {section.body.map((paragraph) => (
-                        <p
-                          key={paragraph}
-                          className="text-base leading-7 text-neutral-700 sm:leading-8"
-                        >
-                          {paragraph}
-                        </p>
-                      ))}
-                      {section.title === "13. Third-Party Links and Services" && (
-                        <p className="text-base leading-7 text-neutral-700 sm:leading-8">
-                          Google Maps and Google Customer Reviews process information under the{" "}
-                          <a href="https://policies.google.com/privacy" target="_blank" rel="noreferrer" className="underline underline-offset-2">Google Privacy Policy</a>.
-                        </p>
-                      )}
-                    </div>
-                  </section>
-                );
-              })}
-            </div>
+        <section className={styles.section} aria-labelledby="chat-assistant">
+          <h2 id="chat-assistant">Chat Assistant</h2>
+          <p>
+            When our chat assistant is available and you use it, the
+            conversation is saved in your browser&apos;s session storage. Recent
+            messages and relevant public page or product context are sent
+            through our server to Google Gemini to generate a response. Please
+            do not enter payment credentials, passwords or unnecessary personal
+            details in chat. You can also contact our team directly for help.
+          </p>
+        </section>
 
-            {/* Contact Box */}
-            <section className="mt-12 rounded-2xl border border-amber-200 bg-amber-50/70 p-6">
-              <h2 className="font-serif text-2xl font-semibold text-neutral-950">
-                Contact Us
-              </h2>
+        <section
+          className={styles.section}
+          aria-labelledby="sharing-and-international-orders"
+        >
+          <h2 id="sharing-and-international-orders">
+            Sharing Information &amp; International Orders
+          </h2>
+          <p>
+            We do not sell your personal information. We share relevant
+            information with providers that help us host the website, manage
+            accounts and records, process payments, store files, communicate
+            with you, prepare printed products and deliver orders. These include
+            Supabase, Razorpay, Google services and delivery partners such as
+            Shiprocket. Enquiries may also be forwarded to our business
+            management system when that integration is enabled.
+          </p>
+          <p>
+            Delivery partners receive the recipient, contact, address and
+            shipment details needed to arrange delivery. For international
+            orders, necessary information may also be used for cross-border
+            shipment documentation. Our service providers may process
+            information outside your country of residence. We may also disclose
+            information when required by law or to address fraud, disputes or
+            security incidents.
+          </p>
+          <p>
+            External services, including payment pages, WhatsApp, courier
+            tracking and showroom maps or directions, have their own privacy
+            practices. Google services are described in the{" "}
+            <a
+              href="https://policies.google.com/privacy"
+              target="_blank"
+              rel="noreferrer"
+            >
+              Google Privacy Policy
+            </a>
+            .
+          </p>
+        </section>
 
-              <p className="mt-4 text-base leading-7 text-neutral-700">
-                For privacy-related questions, correction requests, deletion
-                requests, order data concerns or complaints, you may contact us:
-              </p>
+        <section
+          className={styles.section}
+          aria-labelledby="retention-and-security"
+        >
+          <h2 id="retention-and-security">Data Retention &amp; Security</h2>
+          <p>
+            We retain account information, enquiries, order and payment
+            references, printing files and support records as needed for the
+            purposes described here. The period depends on the type of record,
+            outstanding orders, support needs, accounting obligations and
+            dispute or legal requirements. Clearing browser data does not erase
+            these business records.
+          </p>
+          <p>
+            Account authentication, order access checks and private printing
+            file storage help protect information. Keep your account credentials
+            and private order or receipt links confidential. No internet
+            transmission or storage system can be guaranteed completely secure;
+            contact us if you suspect misuse of your account or order details.
+          </p>
+        </section>
 
-              <div className="mt-5 space-y-2 text-base text-neutral-700">
-                <p>
-                  <span className="font-semibold text-neutral-950">
-                    Business:
-                  </span>{" "}
-                  {BRAND}
-                </p>
-                <p>
-                  <span className="font-semibold text-neutral-950">
-                    Address:
-                  </span>{" "}
-                  {BUSINESS_ADDRESS_TEXT}
-                </p>
-                <p>
-                  <span className="font-semibold text-neutral-950">
-                    WhatsApp:
-                  </span>{" "}
-                  +91 7044815488
-                </p>
-                <p>
-                  <span className="font-semibold text-neutral-950">
-                    Email:
-                  </span>{" "}
-                  contact@khushionline.net
-                </p>
-              </div>
+        <section
+          className={styles.section}
+          aria-labelledby="your-choices-and-requests"
+        >
+          <h2 id="your-choices-and-requests">
+            Your Choices &amp; Privacy Requests
+          </h2>
+          <p>
+            Contact us to request access to, correction or deletion of personal
+            information, to raise a privacy concern or to withdraw consent where
+            processing relies on it. We may need to verify your identity before
+            acting. Requests are handled subject to applicable law; information
+            needed for an existing order, required records or a dispute may need
+            to be retained. We will explain any relevant limits when responding.
+          </p>
+          <p>
+            Cookie choices, saved wishlist items and currency preferences can be
+            managed using the website controls described above. A privacy
+            request or marketing opt-out does not automatically cancel an order;
+            see our <Link href="/refund-policy">Refund Policy</Link> for
+            cancellation requests.
+          </p>
+        </section>
 
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link
-                  href="/contact"
-                  className="rounded-full bg-neutral-950 px-5 py-3 text-base font-semibold text-white transition hover:bg-amber-800"
-                >
-                  Contact Us
-                </Link>
-              </div>
-            </section>
-          </article>
-        </div>
-      </section>
-    </main>
+        <section className={styles.section} aria-labelledby="childrens-privacy">
+          <h2 id="childrens-privacy">Children&apos;s Privacy</h2>
+          <p>
+            Our shopping and account services are intended for adults. If you
+            believe a child has submitted personal information without
+            appropriate permission, contact us so we can review the matter and
+            address it. Please take care when sharing children&apos;s names or
+            photographs as part of invitation content.
+          </p>
+        </section>
+
+        <section className={styles.section} aria-labelledby="policy-updates">
+          <h2 id="policy-updates">Changes to This Policy</h2>
+          <p>
+            We may update this page as our website, services or privacy
+            practices change. The date below shows when it was last revised. Any
+            choices or permissions required for a new use of information will be
+            handled separately from this policy notice.
+          </p>
+        </section>
+
+        <section className={styles.section} aria-labelledby="privacy-contact">
+          <h2 id="privacy-contact">Contact Us</h2>
+          <p>
+            For privacy questions, information requests or concerns, contact our
+            team through the <Link href="/contact">Contact Us page</Link> or the
+            details below.
+          </p>
+          <address className={styles.contact}>
+            {BRAND} &mdash; {LEGAL_COMPANY_NAME}
+            <br />
+            {BUSINESS_ADDRESS_TEXT}, West Bengal, India
+            <br />
+            Email: <a href={`mailto:${CONTACT.email}`}>{CONTACT.email}</a>
+            <br />
+            Phone:{" "}
+            <a href={`tel:+${CONTACT.whatsappNumber}`}>
+              {CONTACT.displayPhone}
+            </a>
+            <br />
+            WhatsApp:{" "}
+            <a
+              href={`https://wa.me/${CONTACT.whatsappNumber}`}
+              target="_blank"
+              rel="noreferrer"
+            >
+              {CONTACT.displayPhone}
+            </a>
+          </address>
+        </section>
+
+        <p className={styles.updated}>
+          Last updated: <time dateTime="2026-12-03">3 December 2026</time>
+        </p>
+      </article>
+    </div>
   );
 }

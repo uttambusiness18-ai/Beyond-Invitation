@@ -1,0 +1,117 @@
+.page {
+  padding: 30px 24px 56px;
+  background: #fff;
+}
+
+.article {
+  max-width: 1240px;
+  margin: 0 auto;
+  color: #18334b;
+  font-family: var(--font-assistant), Arial, sans-serif;
+  font-size: 16px;
+  font-weight: 400;
+  line-height: 1.8;
+  letter-spacing: 0.03em;
+  overflow-wrap: break-word;
+}
+
+.article h1 {
+  margin: 0 0 46px;
+  color: #111;
+  font-family: inherit;
+  font-size: 42px;
+  font-weight: 500;
+  line-height: 1.25;
+  letter-spacing: 0.045em;
+  text-wrap: balance;
+}
+
+.section {
+  scroll-margin-top: 104px;
+}
+.section + .section {
+  margin-top: 20px;
+}
+.article h2,
+.article h3 {
+  margin: 0;
+  color: #111;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.8;
+  letter-spacing: 0.025em;
+}
+
+.article h3 {
+  margin-top: 18px;
+}
+.article p {
+  margin: 0;
+}
+.section p + p { margin-top: 12px; }
+.contact { margin-top: 12px; font-style: normal; }
+.article ul {
+  margin: 18px 0 20px;
+  padding-left: 20px;
+  list-style: disc outside;
+}
+.article li {
+  padding-left: 0;
+}
+.article li + li {
+  margin-top: 6px;
+}
+.article li::marker {
+  color: #252525;
+  font-size: 0.8em;
+}
+.article strong {
+  color: #111;
+  font-weight: 600;
+}
+.article a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+.article a:hover {
+  color: #7b1c2e;
+}
+.article a:focus-visible {
+  outline: 2px solid #7b1c2e;
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+.article .updated {
+  margin-top: 28px;
+  color: #686868;
+  font-size: 14px;
+  letter-spacing: 0.015em;
+}
+
+@media (max-width: 640px) {
+  .page {
+    padding: 28px 20px 44px;
+  }
+  .article {
+    line-height: 1.7;
+    letter-spacing: 0.015em;
+  }
+  .article h1 {
+    margin-bottom: 32px;
+    font-size: 32px;
+    letter-spacing: 0.025em;
+  }
+  .article h2,
+  .article h3 {
+    line-height: 1.7;
+  }
+  .section + .section {
+    margin-top: 22px;
+  }
+  .section {
+    scroll-margin-top: 88px;
+  }
+}

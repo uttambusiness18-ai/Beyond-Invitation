@@ -1,222 +1,121 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { BRAND } from "@/components/siteConfig";
-import { BUSINESS_ADDRESS_TEXT, DEFAULT_OG_IMAGE, siteUrl } from "@/lib/site-config";
+import { DEFAULT_OG_IMAGE, siteUrl } from "@/lib/site-config";
+import styles from "@/components/policies/PolicyPage.module.css";
 
-const title = `Shipping Policy | ${BRAND}`;
+const title = `Shipping and Delivery Policy | ${BRAND}`;
 const description =
-    "Read Beyond Invitation's shipping policy for card preparation and printing timelines, dispatch days, delivery information and damaged-package guidance.";
+  "Read Beyond Invitation’s shipping and delivery policy for orders within India and internationally, card preparation, printing timelines, dispatch days and delivery support.";
 const images = [siteUrl(DEFAULT_OG_IMAGE)];
 
 export const metadata: Metadata = {
-    title: { absolute: title },
+  title: { absolute: title },
+  description,
+  alternates: { canonical: "/shipping-policy" },
+  openGraph: {
+    title,
     description,
-    alternates: { canonical: "/shipping-policy" },
-    openGraph: {
-        title,
-        description,
-        url: siteUrl("/shipping-policy"),
-        siteName: BRAND,
-        type: "website",
-        images,
-    },
-    twitter: { card: "summary_large_image", title, description, images },
+    url: siteUrl("/shipping-policy"),
+    siteName: BRAND,
+    type: "website",
+    images,
+  },
+  twitter: { card: "summary_large_image", title, description, images },
 };
 
-const lastUpdated = "06 June 2026";
-
-const sections = [
-    {
-        title: "1. Shipping Time",
-        body: [
-            <>
-                <strong>For our manufactured cards without printing:</strong>
-                <ul>
-                    <li>It will take 3 to 4 days</li>
-                </ul>
-            </>,
-            <>
-                <strong>If printing is required, additional time is needed:</strong>
-                <ul>
-                    <li>During peak season: 10-12 days after matter approval</li>
-                    <li>Off-season: Printing may be completed earlier, but we recommend planning your wedding card orders accordingly.</li>
-                </ul>
-            </>,
-        ],
-    },
-    {
-        title: "2. Shipping Days",
-        body: [
-            `Orders are processed and dispatched on business days, excluding Sundays and public holidays.`,
-            `We work with trusted shipping partners to ensure secure and timely delivery of your purchases.`,
-            `While we make every effort to ship all items in a single shipment, certain orders may be delivered separately due to stock availability or operational considerations.`,
-        ],
-    },
-    {
-        title: "3. Receiving Your Order",
-        body: [
-            `If your package appears damaged, opened, or tampered with at the time of delivery, we recommend refusing the shipment and notifying our Customer Support team immediately.`,
-            `Please provide your order reference number when contacting us.`,
-            `Upon verification, a replacement will be arranged as soon as possible, subject to product availability.`,
-        ],
-    },
-    {
-        title: "4. Invoice & Pricing",
-        body: [
-            `All shipments will have an invoice with prices, as per Indian Tax Regulations.`,
-
-        ],
-    }
-];
-
 export default function ShippingPolicyPage() {
-    return (
-        <main className="min-h-screen bg-[#fffaf5]">
-            {/* Hero */}
-            <section className="border-b border-amber-100 bg-gradient-to-br from-[#fff7ed] via-white to-[#fef3c7]">
-                <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 lg:px-8">
-                    <p className="mb-3 text-base font-semibold uppercase tracking-[0.1em] text-amber-700">
-                        Shipping Policy
-                    </p>
+  return (
+    <div className={styles.page}>
+      <article
+        className={styles.article}
+        aria-labelledby="shipping-policy-title"
+      >
+        <h1 id="shipping-policy-title">Shipping and Delivery Policy</h1>
 
-                    <h1 className="max-w-3xl text-4xl font-serif font-semibold tracking-tight text-neutral-950 sm:text-5xl">
-                        Shipping timelines and delivery information
-                    </h1>
+        <section className={styles.section} aria-labelledby="shipping-time">
+          <h2 id="shipping-time">Shipping Time</h2>
+          <p>For our manufactured cards without printing:</p>
+          <ul>
+            <li>Preparation for dispatch usually takes 3–4 days.</li>
+          </ul>
+          <p>
+            Courier transit time is additional and varies by destination. Please
+            confirm the timing for your selected design, quantity and event date
+            with our team before ordering.
+          </p>
 
-                    <p className="mt-5 max-w-3xl text-base leading-8 text-neutral-700 sm:text-lg">
-                        This policy explains how {BRAND} processes, ships, and delivers orders, including estimated delivery timelines, shipping methods, order tracking, delivery responsibilities, and other important information related to the shipment of your purchases.
+          <h3>If printing is required, additional time is needed:</h3>
+          <ul>
+            <li>
+              <strong>During peak season:</strong> Allow 10–12 days after
+              approval of the printing matter.
+            </li>
+            <li>
+              <strong>Off-season:</strong> Printing may be completed earlier,
+              but we recommend planning your wedding card orders accordingly.
+            </li>
+          </ul>
+        </section>
 
-                    </p>
+        <section className={styles.section} aria-labelledby="shipping-days">
+          <h2 id="shipping-days">Shipping Days</h2>
+          <p>
+            We process and dispatch orders from Monday through Saturday,
+            excluding public holidays. Orders are sent through trusted delivery
+            partners. We aim to ship all items in your order together, but some
+            items may be sent separately due to stock availability or
+            operational requirements.
+          </p>
+        </section>
 
-                    <div className="mt-8 rounded-2xl border border-amber-200 bg-white/80 p-5 shadow-sm">
-                        <p className="text-base text-neutral-600">
-                            <span className="font-semibold text-neutral-900">
-                                Last Updated:
-                            </span>{" "}
-                            {lastUpdated}
-                        </p>
-                        <p className="mt-2 text-base leading-6 text-neutral-600">
-                            Please read this Shipping Policy carefully before placing an order or requesting delivery-related assistance through our website or customer support channels.
-                        </p>
-                    </div>
-                </div>
-            </section>
+        <section className={styles.section} aria-labelledby="delivery-coverage">
+          <h2 id="delivery-coverage">Domestic &amp; International Delivery</h2>
+          <p>
+            {BRAND} offers delivery within India and internationally. Shipping
+            availability, charges and estimated delivery times depend on the
+            destination, the products ordered and the delivery service
+            available. Shipping charges are confirmed before payment. Please
+            provide a complete delivery address, including the country and
+            postal code where applicable, and a reachable contact number.
+          </p>
+        </section>
 
-            {/* Shipping Content */}
-            <section className="mx-auto max-w-5xl px-4 py-14 sm:px-6 lg:px-8">
-                <div className="grid min-w-0 gap-8 lg:grid-cols-[260px_minmax(0,1fr)]">
-                    {/* Sidebar */}
-                    <aside className="hidden lg:block">
-                        <div className="sticky top-24 rounded-2xl border border-amber-100 bg-white p-5 shadow-sm">
-                            <p className="mb-4 text-base font-semibold uppercase tracking-[0.1em] text-amber-700">
-                                Contents
-                            </p>
+        <section
+          className={styles.section}
+          aria-labelledby="receiving-your-order"
+        >
+          <h2 id="receiving-your-order">Receiving Your Order</h2>
+          <p>
+            If your package appears damaged, opened or tampered with, we
+            recommend refusing delivery and contacting our{" "}
+            <Link href="/contact">Customer Care team</Link> immediately with
+            your order reference number. Following verification, a replacement
+            will be arranged as soon as possible, subject to product
+            availability. For issues discovered after delivery, contact us
+            promptly and refer to our{" "}
+            <Link href="/refund-policy">Refund Policy</Link> for reporting
+            guidance and resolution details.
+          </p>
+        </section>
 
-                            <nav className="space-y-2">
-                                {sections.map((section) => (
-                                    <Link
-                                        key={section.title}
-                                        href={`#${section.title
-                                            .toLowerCase()
-                                            .replace(/[^a-z0-9]+/g, "-")
-                                            .replace(/(^-|-$)/g, "")}`}
-                                        className="block rounded-lg px-3 py-2 text-base text-neutral-700 transition hover:bg-amber-50 hover:text-amber-800"
-                                    >
-                                        {section.title}
-                                    </Link>
-                                ))}
-                            </nav>
-                        </div>
-                    </aside>
+        <section
+          className={styles.section}
+          aria-labelledby="invoice-and-pricing"
+        >
+          <h2 id="invoice-and-pricing">Invoice &amp; Pricing</h2>
+          <p>
+            All shipments include an invoice showing the product prices. Please
+            provide accurate billing details and let our team know about any
+            business or GST invoice requirements before your invoice is
+            prepared.
+          </p>
+        </section>
 
-                    {/* Main Article */}
-                    <article className="min-w-0 break-words rounded-3xl border border-amber-100 bg-white p-5 shadow-sm [overflow-wrap:anywhere] sm:p-8 lg:p-10">
-                        <div className="prose prose-neutral max-w-none">
-                            <p className="text-base leading-8 text-neutral-700">
-                                Welcome to <strong>{BRAND}</strong>. Your trust matters to us.
-                                We collect only the information needed to provide a smooth
-                                shopping, inquiry, payment and delivery
-                                experience.
-                            </p>
-                        </div>
-
-                        <div className="mt-10 space-y-10">
-                            {sections.map((section) => {
-                                const id = section.title
-                                    .toLowerCase()
-                                    .replace(/[^a-z0-9]+/g, "-")
-                                    .replace(/(^-|-$)/g, "");
-
-                                return (
-                                    <section key={section.title} id={id} className="scroll-mt-28">
-                                        <h2 className="font-serif text-2xl font-semibold text-neutral-950">
-                                            {section.title}
-                                        </h2>
-
-                                        <div className="mt-4 space-y-4">
-                                            {section.body.map((paragraph, index) => (
-                                                <div
-                                                    key={index}
-                                                    className="text-base leading-7 text-neutral-700 sm:leading-8"
-                                                >
-                                                    {paragraph}
-                                                </div>
-                                            ))}
-                                        </div>
-                                    </section>
-                                );
-                            })}
-                        </div>
-
-                        {/* Contact Box */}
-                        {/* <section className="mt-12 rounded-2xl border border-amber-200 bg-amber-50/70 p-6">
-              <h2 className="font-serif text-2xl font-semibold text-neutral-950">
-                Contact Us
-              </h2>
-
-              <p className="mt-4 text-base leading-7 text-neutral-700">
-                For any questions regarding shipping, delivery timelines, order tracking, or shipment status, you may contact us:
-              </p>
-
-              <div className="mt-5 space-y-2 text-base text-neutral-700">
-                <p>
-                  <span className="font-semibold text-neutral-950">
-                    Business:
-                  </span>{" "}
-                  {BRAND}
-                </p>
-                <p>
-                  <span className="font-semibold text-neutral-950">
-                    Address:
-                  </span>{" "}
-                  {BUSINESS_ADDRESS_TEXT}
-                </p>
-                <p>
-                  <span className="font-semibold text-neutral-950">
-                    WhatsApp:
-                  </span>{" "}
-                  +91 7044815488
-                </p>
-                <p>
-                  <span className="font-semibold text-neutral-950">
-                    Email:
-                  </span>{" "}
-                  contact@khushionline.net
-                </p>
-              </div>
-
-              <div className="mt-6 flex flex-wrap gap-3">
-                <Link
-                  href="/contact"
-                  className="rounded-full bg-neutral-950 px-5 py-3 text-base font-semibold text-white transition hover:bg-amber-800"
-                >
-                  Contact Us
-                </Link>
-              </div>
-            </section> */}
-                    </article>
-                </div>
-            </section>
-        </main>
-    );
+        <p className={styles.updated}>
+          Last updated: <time dateTime="2026-12-03">3 December 2026</time>
+        </p>
+      </article>
+    </div>
+  );
 }

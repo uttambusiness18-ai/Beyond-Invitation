@@ -905,11 +905,9 @@ export default function Navbar() {
               data-mobile-menu-item
               className="mt-5 border-t border-carbon/10 pt-5"
             >
-              <div className="grid grid-cols-2 gap-3">
-                <WishlistNavLink showLabel onNavigate={() => closeMobile()} />
+              <div className="grid grid-cols-[2.75rem_minmax(0,1fr)_2.75rem] items-center gap-3">
+                <WishlistNavLink onNavigate={() => closeMobile()} />
                 <CartButton showLabel onNavigate={() => closeMobile()} />
-              </div>
-              <div className="mt-3">
                 <AuthNavLink onNavigate={() => closeMobile()} />
               </div>
             </div>

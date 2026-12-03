@@ -163,6 +163,12 @@ const CURRENCY_COUNTRIES: Record<string, string> = {
 };
 
 export const CURRENCY_CODES = Object.keys(CURRENCY_COUNTRIES).sort();
+
+/** A representative region for the currency selector's decorative flag. */
+export function representativeCountryForCurrency(currency: string): string | null {
+  return CURRENCY_COUNTRIES[currency]?.split(" ")[0] ?? null;
+}
+
 const COUNTRY_CURRENCIES = new Map(
   Object.entries(CURRENCY_COUNTRIES).flatMap(([currency, countries]) =>
     countries.split(" ").map((country) => [country, currency] as const),
