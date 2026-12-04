@@ -3,6 +3,7 @@ const test = require("node:test");
 const React = require("react");
 const { JSDOM, VirtualConsole } = require("jsdom");
 const { load } = require("./channels/helper.cjs");
+const { isValidPostalCode } = load("lib/postal-address.ts");
 
 const fixture = (overrides = {}) => ({
   slug: "cream-card", name: "Cream floral invitation", printName: "F01",
@@ -82,9 +83,9 @@ async function harness(t, { recommendations = [], fetchError = false, reducedMot
     "@/components/NavigationLink": { default: Link },
     "next/navigation": { usePathname: () => "/wedding-cards" },
     "@/components/useShippingQuote": {
-      useShippingQuote: (items, pincode) => {
-        shippingCalls.push({ items, pincode });
-        return { ...shipping, validPincode: /^[1-9]\d{5}$/.test(pincode) };
+      useShippingQuote: (items, pincode, selection) => {
+        shippingCalls.push({ items, pincode, selection });
+        return { ...shipping, validPincode: isValidPostalCode(pincode, selection.country) };
       },
     },
   }).default;
@@ -109,10 +110,11 @@ async function harness(t, { recommendations = [], fetchError = false, reducedMot
   };
   const change = async (element, text) => {
     assert.ok(element, "expected an input element");
-    const prototype = element.tagName === "TEXTAREA" ? dom.window.HTMLTextAreaElement.prototype : dom.window.HTMLInputElement.prototype;
+    const prototype = element.tagName === "TEXTAREA" ? dom.window.HTMLTextAreaElement.prototype
+      : element.tagName === "SELECT" ? dom.window.HTMLSelectElement.prototype : dom.window.HTMLInputElement.prototype;
     await React.act(async () => {
       Object.getOwnPropertyDescriptor(prototype, "value").set.call(element, text);
-      element.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+      element.dispatchEvent(new dom.window.Event(element.tagName === "SELECT" ? "change" : "input", { bubbles: true }));
     });
   };
   const settleClose = () => React.act(async () => new Promise(resolve => setTimeout(resolve, 220)));
@@ -247,6 +249,62 @@ test("notes persist through panel changes and shipping runs only when explicitly
   assert.equal(h.cart().isCheckoutOpen, true);
   assert.equal(h.dom.window.location.pathname, "/wedding-cards");
   assert.equal(h.cart().orderNote, "Please call before dispatch.", "checkout handoff must retain the note");
+});
+
+test("shipping country changes preserve international postal formats and support destinations without a postcode", async t => {
+  const h = await harness(t);
+  await h.add(fixture());
+  await h.click(h.document.querySelector('button[aria-controls="cart-drawer-shipping"]'));
+  const country = h.document.getElementById("cart-drawer-country");
+  const postcode = h.document.getElementById("cart-drawer-pincode");
+  const check = () => postcode.form.querySelector('button[type="submit"]');
+  assert.equal(country.value, "IN");
+  assert.equal(postcode.inputMode, "numeric");
+  assert.equal(postcode.maxLength, 6);
+  await h.change(postcode, "700001");
+  await h.change(country, "CA");
+  assert.equal(h.cart().deliveryCountry, "CA");
+  assert.equal(postcode.value, "", "switching country must clear the previous country's code");
+  assert.equal(postcode.inputMode, "text");
+  await h.change(postcode, "k1a ");
+  assert.equal(postcode.value, "K1A ", "typing a Canadian postal separator must work");
+  await h.change(postcode, "k1a 0b1");
+  assert.equal(h.cart().deliveryPincode, "K1A 0B1");
+  await h.click(check());
+  assert.equal(h.shipping.refreshes, 1);
+  assert.deepEqual(h.shippingCalls.at(-1).selection, { service: "standard", country: "CA" });
+  assert.equal(h.shippingCalls.at(-1).pincode, "K1A 0B1");
+  await h.change(country, "US");
+  await h.change(postcode, "02108-1234");
+  assert.equal(postcode.value, "02108-1234", "ZIP+4 leading zero and hyphen survive input");
+  await h.click(check());
+  assert.equal(h.shipping.refreshes, 2);
+  await h.change(country, "AE");
+  assert.equal(postcode.value, "");
+  assert.equal(postcode.required, false);
+  await h.click(check());
+  assert.equal(postcode.getAttribute("aria-invalid"), null);
+  assert.equal(h.shipping.refreshes, 3, "a destination without postcodes can request a quote with an empty code");
+  assert.deepEqual(h.shippingCalls.at(-1).selection, { service: "standard", country: "AE" });
+});
+
+test("international country estimates do not claim postal serviceability and shipping errors stay visible", async t => {
+  const h = await harness(t);
+  await h.add(fixture());
+  await h.click(h.document.querySelector('button[aria-controls="cart-drawer-shipping"]'));
+  await h.change(h.document.getElementById("cart-drawer-country"), "GB");
+  await h.change(h.document.getElementById("cart-drawer-pincode"), "SW1A 1AA");
+  h.shipping.quote = { amountPaise: 125000, estimatedDeliveryDays: 8, quoteScope: "country", checkoutAvailable: false };
+  await h.render();
+  const status = () => h.document.getElementById("cart-drawer-shipping-status").textContent;
+  assert.match(status(), /Country-level shipping estimate/);
+  assert.match(status(), /United Kingdom/);
+  assert.match(status(), /final fee for your address need confirmation/);
+  assert.doesNotMatch(status(), /available to SW1A/);
+  h.shipping.quote = null;
+  h.shipping.error = "International shipping rates are temporarily unavailable.";
+  await h.render();
+  assert.match(status(), /International shipping rates are temporarily unavailable/);
 });
 
 test("reopening during the close animation keeps the modal and scroll lock active", async t => {

@@ -11,7 +11,7 @@ const draft = {
   pincode: "700001", country: "India", notes: "Please call before dispatch.",
 };
 
-async function mount(t, { strictMode = false, realPayment = false, currency = "INR", exchangeRate = 1 } = {}) {
+async function mount(t, { strictMode = false, realPayment = false, currency = "INR", exchangeRate = 1, checkoutDraft = draft } = {}) {
   const virtualConsole = new VirtualConsole();
   virtualConsole.sendTo(console, { omitJSDOMErrors: true });
   const dom = new JSDOM("<!doctype html><html><body><div id='root'></div></body></html>", {
@@ -19,7 +19,7 @@ async function mount(t, { strictMode = false, realPayment = false, currency = "I
   });
   const document = dom.window.document;
   dom.window.localStorage.setItem("beyond-invitation-cart-v2", JSON.stringify([{ ...product, quantity: 50 }]));
-  dom.window.sessionStorage.setItem("beyond-checkout-draft", JSON.stringify({ expiresAt: Date.now() + 60000, form: draft }));
+  dom.window.sessionStorage.setItem("beyond-checkout-draft", JSON.stringify({ expiresAt: Date.now() + 60000, form: checkoutDraft }));
   dom.window.matchMedia = () => ({ matches: true, addEventListener() {}, removeEventListener() {} });
   dom.window.scrollTo = () => {};
   // jsdom cannot verify the browser top layer or native focus trapping. These
@@ -94,6 +94,7 @@ async function mount(t, { strictMode = false, realPayment = false, currency = "I
     refresh() { shipping.refreshes += 1; },
   };
   const payments = [];
+  const shippingCalls = [];
   const navigations = [];
   let setPaymentLoading;
   let api;
@@ -111,7 +112,7 @@ async function mount(t, { strictMode = false, realPayment = false, currency = "I
     "@/components/ProductImage": ({ storageTransform, ...props }) => React.createElement("img", props),
     "next/link": ({ children, href, prefetch, ...props }) => React.createElement("a", { ...props, href }, children),
     "next/navigation": { useRouter: () => ({ push: url => navigations.push(url) }) },
-    "@/components/useShippingQuote": { useShippingQuote: () => ({ ...shipping }) },
+    "@/components/useShippingQuote": { useShippingQuote: (items, pincode, selection) => { shippingCalls.push({ pincode, selection }); return { ...shipping }; } },
     "@/components/useRazorpayCheckout": {
       useRazorpayCheckout() {
         const [loading, setLoading] = React.useState(false);
@@ -137,12 +138,12 @@ async function mount(t, { strictMode = false, realPayment = false, currency = "I
   const settle = () => React.act(async () => new Promise(resolve => setTimeout(resolve, 70)));
   const button = (text, scope = document) => [...scope.querySelectorAll("button")].find(node => node.textContent.trim() === text);
   const change = (element, text) => act(() => {
-    const proto = element.tagName === "TEXTAREA" ? dom.window.HTMLTextAreaElement.prototype : dom.window.HTMLInputElement.prototype;
+    const proto = element.tagName === "SELECT" ? dom.window.HTMLSelectElement.prototype : element.tagName === "TEXTAREA" ? dom.window.HTMLTextAreaElement.prototype : dom.window.HTMLInputElement.prototype;
     Object.getOwnPropertyDescriptor(proto, "value").set.call(element, text);
-    element.dispatchEvent(new dom.window.Event("input", { bubbles: true }));
+    element.dispatchEvent(new dom.window.Event(element.tagName === "SELECT" ? "change" : "input", { bubbles: true }));
   });
   return {
-    dom, document, act, click, change, button, settle, render, shipping, payments, navigations, requests, gatewayInstances,
+    dom, document, act, click, change, button, settle, render, shipping, shippingCalls, payments, navigations, requests, gatewayInstances,
     get api() { return api; },
     setPaymentLoading: value => setPaymentLoading(value),
     checkout: () => document.querySelector('dialog[aria-labelledby="checkout-modal-title"]'),
@@ -325,4 +326,84 @@ test("expired shipping estimates block payment and a completed payment closes ch
   assert.equal(h.dom.window.sessionStorage.getItem("beyond-checkout-draft"), null);
   assert.equal(h.navigations.length, 1);
   assert.match(h.navigations[0], /payment-test/);
+});
+
+test("checkout accepts international postal codes and uses the selected country for shipping", async t => {
+  const h = await mount(t);
+  await h.open();
+  const country = h.document.querySelector('select[name="country"]');
+  const priorLocationRequests = h.requests.filter(url => url.startsWith("/api/locations/")).length;
+  await h.change(country, "GB");
+  const postal = h.document.querySelector('input[name="pincode"]');
+  assert.equal(postal.value, "", "changing country clears the old destination postcode");
+  assert.equal(postal.inputMode, "text");
+  assert.equal(h.document.querySelector('input[name="state"]').required, false);
+  assert.equal(h.document.querySelector('input[name="city"]').value, "");
+  await h.change(h.document.querySelector('input[name="city"]'), "London");
+  await h.change(h.document.querySelector('input[name="contact"]'), "+44 20 7946 0000");
+  await h.change(postal, "SW1A ");
+  assert.equal(postal.value, "SW1A ", "spaces remain typeable between postcode sections");
+  await h.click(h.button("Pay Now"));
+  assert.equal(h.payments.length, 0);
+  assert.equal(postal.getAttribute("aria-invalid"), "true");
+  await h.change(postal, "sw1a 1aa");
+  assert.equal(postal.value, "SW1A 1AA");
+  assert.equal(h.api.deliveryCountry, "GB");
+  assert.equal(h.api.deliveryPincode, "SW1A 1AA");
+  assert.ok(h.shippingCalls.some(call => call.pincode === "SW1A 1AA" && call.selection?.country === "GB"));
+  assert.equal(h.requests.filter(url => url.startsWith("/api/locations/")).length, priorLocationRequests, "international addresses do not fetch Indian states or cities");
+  await h.click(h.button("Pay Now"));
+  assert.equal(h.payments.length, 1);
+  assert.equal(h.payments[0].customer.country, "United Kingdom");
+  assert.equal(h.payments[0].customer.pincode, "SW1A 1AA");
+  assert.equal(h.payments[0].customer.city, "London");
+});
+
+test("checkout restores international destinations together and allows countries without postal codes", async t => {
+  const h = await mount(t, { checkoutDraft: { ...draft, country: "Canada", pincode: "K1A 0B1", state: "Ontario", city: "Ottawa" } });
+  await h.open();
+  assert.equal(h.document.querySelector('select[name="country"]').value, "CA");
+  assert.equal(h.document.querySelector('input[name="pincode"]').value, "K1A 0B1");
+  assert.equal(h.api.deliveryCountry, "CA");
+  assert.equal(h.api.deliveryPincode, "K1A 0B1");
+  assert.equal(h.requests.some(url => url.startsWith("/api/locations/")), false);
+  await h.change(h.document.querySelector('select[name="country"]'), "AE");
+  const postal = h.document.querySelector('input[name="pincode"]');
+  assert.equal(postal.required, false);
+  assert.equal(postal.value, "");
+  await h.change(h.document.querySelector('input[name="city"]'), "Dubai");
+  await h.click(h.document.querySelector('[aria-label="Close checkout"]'));
+  await h.settle();
+  await h.open();
+  assert.equal(h.document.querySelector('select[name="country"]').value, "AE");
+  assert.equal(h.document.querySelector('input[name="city"]').value, "Dubai");
+  assert.equal(h.document.querySelector('input[name="pincode"]').value, "");
+  await h.click(h.button("Pay Now"));
+  assert.equal(h.payments.length, 1);
+  assert.equal(h.payments[0].customer.country, "United Arab Emirates");
+  assert.equal(h.payments[0].customer.pincode, "");
+});
+
+test("an explicitly cleared cart destination overrides an older international checkout draft", async t => {
+  const h = await mount(t, { checkoutDraft: { ...draft, country: "United Kingdom", pincode: "SW1A 1AA", city: "London" } });
+  await h.act(cart => cart.setDeliveryDestination("IN", ""));
+  await h.open();
+  assert.equal(h.document.querySelector('select[name="country"]').value, "IN");
+  assert.equal(h.document.querySelector('input[name="pincode"]').value, "");
+  assert.equal(h.document.querySelector('input[name="pincode"]').required, true);
+});
+
+test("country-level international estimates require confirmation and cannot initiate payment", async t => {
+  const h = await mount(t, { checkoutDraft: { ...draft, country: "United Kingdom", pincode: "SW1A 1AA", city: "London" } });
+  Object.assign(h.shipping.quote, { country: "GB", pincode: "SW1A 1AA", quoteScope: "country", checkoutAvailable: false });
+  await h.open();
+  const summary = h.checkout().querySelector("aside");
+  assert.match(summary.textContent, /Shipping estimate for United Kingdom/);
+  assert.match(summary.textContent, /Availability for your full address must be confirmed/);
+  assert.match(summary.textContent, /International shipping needs confirmation before payment/);
+  assert.equal(summary.querySelector('a[href="/contact"]').textContent, "Contact us to arrange delivery.");
+  assert.equal(h.button("Pay Now").disabled, true);
+  await h.act(() => h.checkout().querySelector("form").dispatchEvent(new h.dom.window.Event("submit", { bubbles: true, cancelable: true })));
+  assert.equal(h.payments.length, 0, "programmatic submission also respects the server's checkout availability");
+  assert.match(h.checkout().querySelector('[role="alert"]').textContent, /needs confirmation before payment/);
 });

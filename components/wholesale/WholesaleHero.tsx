@@ -1,4 +1,4 @@
-import Image from "next/image";
+import CloudinaryImage from "@/components/CloudinaryImage";
 import Link from "@/components/NavigationLink";
 import {
   WHOLESALE_ENQUIRY_URL,
@@ -10,7 +10,7 @@ export default function WholesaleHero() {
   return (
     <section className={styles.hero} aria-labelledby="wholesale-hero-heading">
       <div className={styles.media}>
-        <Image
+        <CloudinaryImage
           src={WHOLESALE_IMAGE.url}
           alt={WHOLESALE_IMAGE.alt}
           fill

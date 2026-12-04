@@ -31,7 +31,15 @@ import {
   getProductQuantityRules,
   isPotliBagProduct,
 } from "@/lib/product-quantity";
-import { formatDeliveryEstimate, isValidIndianPincode } from "@/lib/shipping";
+import { formatDeliveryEstimate } from "@/lib/shipping";
+import {
+  DELIVERY_COUNTRIES,
+  getDeliveryCountry,
+  getPostalCodeConfig,
+  isValidPostalCode,
+  normalizePostalCodeInput,
+  postalCodeError,
+} from "@/lib/postal-address";
 import { useCartRecommendations } from "./useCartRecommendations";
 import styles from "./CartDrawer.module.css";
 
@@ -253,10 +261,12 @@ function Recommendations({
 
 function ShippingPanel() {
   const { formatPrice: money } = useCurrency();
-  const { items, deliveryPincode, setDeliveryPincode } = useCart();
+  const { items, deliveryPincode, setDeliveryPincode, deliveryCountry, setDeliveryCountry } = useCart();
   const [touched, setTouched] = useState(false);
-  const shipping = useShippingQuote(items, deliveryPincode);
-  const invalid = touched && !isValidIndianPincode(deliveryPincode);
+  const shipping = useShippingQuote(items, deliveryPincode, { service: "standard", country: deliveryCountry });
+  const postalConfig = getPostalCodeConfig(deliveryCountry);
+  const countryName = getDeliveryCountry(deliveryCountry)?.name;
+  const invalid = touched && !isValidPostalCode(deliveryPincode, deliveryCountry);
   function check(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setTouched(true);
@@ -265,22 +275,41 @@ function ShippingPanel() {
   return (
     <div id="cart-drawer-shipping" className={styles.expandedPanel}>
       <form onSubmit={check} noValidate>
+        <label htmlFor="cart-drawer-country" className={styles.fieldLabel}>
+          Delivery country
+        </label>
+        <select
+          id="cart-drawer-country"
+          name="delivery-country"
+          autoComplete="country"
+          className={styles.countrySelect}
+          value={deliveryCountry}
+          onChange={(event) => {
+            setDeliveryCountry(event.target.value);
+            setTouched(false);
+          }}
+        >
+          {DELIVERY_COUNTRIES.map((country) => (
+            <option key={country.code} value={country.code}>{country.name}</option>
+          ))}
+        </select>
         <label htmlFor="cart-drawer-pincode" className={styles.fieldLabel}>
-          Delivery pincode
+          {postalConfig.label}{!postalConfig.required && " (optional)"}
         </label>
         <div className={styles.pincodeRow}>
           <input
             id="cart-drawer-pincode"
             type="text"
-            inputMode="numeric"
+            inputMode={postalConfig.inputMode}
             autoComplete="postal-code"
-            maxLength={6}
-            placeholder="6-digit pincode"
+            required={postalConfig.required}
+            maxLength={postalConfig.maxLength}
+            placeholder={postalConfig.placeholder}
             value={deliveryPincode}
             aria-invalid={invalid || undefined}
             aria-describedby="cart-drawer-shipping-status"
             onBlur={() => setTouched(true)}
-            onChange={(event) => setDeliveryPincode(event.target.value)}
+            onChange={(event) => setDeliveryPincode(normalizePostalCodeInput(event.target.value, deliveryCountry))}
           />
           <button type="submit" disabled={shipping.loading}>
             {shipping.loading
@@ -299,7 +328,7 @@ function ShippingPanel() {
       >
         {invalid ? (
           <p className={styles.error}>
-            Enter a valid six-digit Indian pincode.
+            {postalCodeError(deliveryCountry)}
           </p>
         ) : shipping.loading ? (
           <p>Calculating shipping for your cart…</p>
@@ -308,9 +337,12 @@ function ShippingPanel() {
         ) : shipping.quote ? (
           <>
             <p className={styles.shippingFee}>
-              <span>Shipping estimate</span>
+              <span>{shipping.quote.quoteScope === "country" ? "Country-level shipping estimate" : "Shipping estimate"}</span>
               <strong>{money(shipping.quote.amountPaise / 100)}</strong>
             </p>
+            {shipping.quote.quoteScope === "country" && (
+              <p>This estimate is for {countryName}. Availability and the final fee for your address need confirmation.</p>
+            )}
             <p>
               {formatDeliveryEstimate(shipping.quote.estimatedDeliveryDays) ||
                 "Delivery estimate unavailable."}
@@ -321,7 +353,9 @@ function ShippingPanel() {
           </>
         ) : (
           <p>
-            Enter your pincode to see the shipping fee and delivery estimate.
+            {postalConfig.required
+              ? `Enter your ${postalConfig.label.toLowerCase()} to see the shipping fee and delivery estimate.`
+              : "Check shipping for your selected country. A postal code is optional."}
           </p>
         )}
       </div>

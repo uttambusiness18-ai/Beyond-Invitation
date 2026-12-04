@@ -8,6 +8,13 @@ import CheckoutButton from "@/components/checkout/CheckoutButton";
 import { formatProductName } from "@/lib/product-name";
 import { useShippingQuote } from "@/components/useShippingQuote";
 import { formatDeliveryEstimate } from "@/lib/shipping";
+import {
+  DELIVERY_COUNTRIES,
+  getDeliveryCountry,
+  getPostalCodeConfig,
+  normalizePostalCodeInput,
+  postalCodeError,
+} from "@/lib/postal-address";
 
 import { useCart, type CartItem } from "@/components/CartProvider";
 
@@ -22,8 +29,12 @@ export default function CartPage() {
     totalPrice,
     deliveryPincode,
     setDeliveryPincode,
+    deliveryCountry,
+    setDeliveryCountry,
   } = useCart();
-  const shipping = useShippingQuote(items, deliveryPincode);
+  const shipping = useShippingQuote(items, deliveryPincode, { service: "standard", country: deliveryCountry });
+  const postalConfig = getPostalCodeConfig(deliveryCountry);
+  const countryName = getDeliveryCountry(deliveryCountry)?.name;
   const [pincodeTouched, setPincodeTouched] = useState(false);
   const pincodeInvalid = pincodeTouched && !shipping.validPincode;
 
@@ -169,6 +180,7 @@ export default function CartPage() {
           </h2>
 
           <form
+            noValidate
             className="mt-5 rounded-2xl border border-gold/20 bg-gold-pale/40 p-4"
             onSubmit={(event) => {
               event.preventDefault();
@@ -176,25 +188,44 @@ export default function CartPage() {
               if (shipping.validPincode) shipping.refresh();
             }}
           >
+            <label htmlFor="cart-delivery-country" className="block text-sm font-semibold text-maroon">
+              Delivery country
+            </label>
+            <select
+              id="cart-delivery-country"
+              name="delivery-country"
+              autoComplete="country"
+              value={deliveryCountry}
+              onChange={(event) => {
+                setDeliveryCountry(event.target.value);
+                setPincodeTouched(false);
+              }}
+              className="mb-4 mt-2 w-full min-w-0 rounded-xl border border-gold/30 bg-white px-3 py-2.5 text-base outline-none focus:border-maroon"
+            >
+              {DELIVERY_COUNTRIES.map((country) => (
+                <option key={country.code} value={country.code}>{country.name}</option>
+              ))}
+            </select>
             <label
               htmlFor="cart-delivery-pincode"
               className="block text-sm font-semibold text-maroon"
             >
-              Delivery pincode
+              {postalConfig.label}{!postalConfig.required && " (optional)"}
             </label>
             <div className="mt-2 flex min-w-0 gap-2">
               <input
                 id="cart-delivery-pincode"
                 type="text"
-                inputMode="numeric"
+                inputMode={postalConfig.inputMode}
                 autoComplete="postal-code"
-                maxLength={6}
+                required={postalConfig.required}
+                maxLength={postalConfig.maxLength}
                 value={deliveryPincode}
-                onChange={(event) => setDeliveryPincode(event.target.value)}
+                onChange={(event) => setDeliveryPincode(normalizePostalCodeInput(event.target.value, deliveryCountry))}
                 onBlur={() => setPincodeTouched(true)}
                 aria-invalid={pincodeInvalid || undefined}
                 aria-describedby="cart-shipping-status"
-                placeholder="6-digit pincode"
+                placeholder={postalConfig.placeholder}
                 className="min-w-0 flex-1 rounded-xl border border-gold/30 bg-white px-3 py-2.5 text-base outline-none focus:border-maroon"
               />
               <button
@@ -216,14 +247,18 @@ export default function CartPage() {
               className={`mt-2 text-sm ${pincodeInvalid || shipping.error ? "text-red-700" : "text-ink-mid"}`}
             >
               {pincodeInvalid
-                ? "Enter a valid six-digit Indian pincode."
+                ? postalCodeError(deliveryCountry)
                 : shipping.loading
                   ? "Calculating shipping for your cart…"
                   : shipping.error
                     ? shipping.error
                     : shipping.quote
-                      ? `Shipping is available to ${deliveryPincode}. Your pincode will carry over to checkout.`
-                      : "Enter your pincode to see the shipping fee and delivery estimate."}
+                      ? shipping.quote.quoteScope === "country"
+                        ? `Country-level estimate for ${countryName}. Availability and the final fee for your address need confirmation.`
+                        : `Shipping is available to ${deliveryPincode}${countryName ? `, ${countryName}` : ""}. Your delivery details will carry over to checkout.`
+                      : postalConfig.required
+                        ? `Enter your ${postalConfig.label.toLowerCase()} to see the shipping fee and delivery estimate.`
+                        : "Check shipping for your selected country. A postal code is optional."}
             </p>
             {shipping.quote && (
               <div
@@ -274,7 +309,7 @@ export default function CartPage() {
             </div>
 
             <div className="flex justify-between gap-4 border-t border-gold/20 pt-4 text-lg font-semibold text-maroon">
-              <span>Total</span>
+              <span>{shipping.quote?.quoteScope === "country" ? "Estimated total" : "Total"}</span>
 
               <span className="shrink-0">
                 {shipping.quote
@@ -285,8 +320,7 @@ export default function CartPage() {
           </div>
           {!shipping.quote && (
             <p className="mt-3 text-sm text-ink-mid">
-              Your total will include shipping once your delivery pincode is
-              checked.
+              Your total will include shipping once your delivery destination is checked.
             </p>
           )}
 

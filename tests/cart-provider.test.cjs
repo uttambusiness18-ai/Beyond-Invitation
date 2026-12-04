@@ -5,6 +5,8 @@ const { JSDOM } = require("jsdom");
 const { load } = require("./channels/helper.cjs");
 
 const CART_KEY = "beyond-invitation-cart-v2";
+const DESTINATION_KEY = "beyond-invitation-delivery-destination";
+const LEGACY_PINCODE_KEY = "beyond-invitation-delivery-pincode";
 const { CART_NOTE_STORAGE_KEY, ORDER_NOTE_MAX_LENGTH } = load("lib/cart-note.ts");
 const card = { slug: "card", name: "Wedding invitation", subject: "Wedding Card", price: 20, mrp: 25, images: [], emoji: "", itemCode: "CARD" };
 const draft = {
@@ -13,9 +15,11 @@ const draft = {
   pincode: "700001", country: "India", notes: "Older checkout instructions",
 };
 
-async function mount(t, { savedItems, savedNote, savedDraft, checkout = false, blockedStorage = false } = {}) {
+async function mount(t, { savedItems, savedNote, savedDraft, savedDestination, savedPincode, checkout = false, blockedStorage = false } = {}) {
   const dom = new JSDOM("<!doctype html><html><body><div id='root'></div></body></html>", { url: "https://example.test/" });
   if (savedItems) dom.window.localStorage.setItem(CART_KEY, JSON.stringify(savedItems));
+  if (savedDestination !== undefined) dom.window.localStorage.setItem(DESTINATION_KEY, JSON.stringify(savedDestination));
+  if (savedPincode !== undefined) dom.window.localStorage.setItem(LEGACY_PINCODE_KEY, savedPincode);
   if (savedNote !== undefined) dom.window.sessionStorage.setItem(CART_NOTE_STORAGE_KEY, savedNote);
   if (savedDraft) dom.window.sessionStorage.setItem("beyond-checkout-draft", JSON.stringify({ expiresAt: Date.now() + 60000, form: savedDraft }));
   const unavailable = { getItem() { throw new Error("Storage unavailable"); }, setItem() { throw new Error("Storage unavailable"); }, removeItem() { throw new Error("Storage unavailable"); } };
@@ -103,6 +107,56 @@ test("cart hydrates before persisting, retains quantity rules, and opens only fo
   await h.act(api => api.openCart());
   assert.equal(h.api.isCartOpen, true);
 });
+
+test("international delivery country and postal code persist together and changing country clears the old code", async (t) => {
+  const h = await mount(t);
+  await h.act(api => api.setDeliveryCountry("GB"));
+  await h.act(api => api.setDeliveryPincode("sw1a "));
+  assert.equal(h.api.deliveryPincode, "SW1A ", "typing spaces is preserved in the current input");
+  assert.equal(localStorage.getItem(DESTINATION_KEY), null, "incomplete codes are not persisted");
+  await h.act(api => api.setDeliveryPincode("sw1a 1aa"));
+  assert.deepEqual(JSON.parse(localStorage.getItem(DESTINATION_KEY)), { country: "GB", pincode: "SW1A 1AA" });
+  await h.remount();
+  assert.equal(h.api.deliveryCountry, "GB");
+  assert.equal(h.api.deliveryPincode, "SW1A 1AA");
+  assert.equal(h.api.deliveryDestinationSet, true);
+  await h.act(api => api.setDeliveryCountry("US"));
+  assert.equal(h.api.deliveryPincode, "");
+  assert.equal(localStorage.getItem(DESTINATION_KEY), null);
+  await h.act(api => api.setDeliveryPincode("02108-1234"));
+  await h.remount();
+  assert.equal(h.api.deliveryCountry, "US");
+  assert.equal(h.api.deliveryPincode, "02108-1234");
+});
+
+test("delivery destinations without postal codes retain an explicitly selected country on reload", async (t) => {
+  const h = await mount(t, { savedDestination: { country: "AE", pincode: "" } });
+  assert.equal(h.api.deliveryCountry, "AE");
+  assert.equal(h.api.deliveryPincode, "");
+  assert.equal(h.api.deliveryDestinationSet, true);
+  await h.remount();
+  assert.deepEqual(JSON.parse(localStorage.getItem(DESTINATION_KEY)), { country: "AE", pincode: "" });
+  assert.equal(h.api.deliveryCountry, "AE");
+});
+
+test("legacy saved Indian PINs migrate to a country and postal-code pair", async (t) => {
+  const h = await mount(t, { savedPincode: "700001" });
+  assert.equal(h.api.deliveryCountry, "IN");
+  assert.equal(h.api.deliveryPincode, "700001");
+  assert.deepEqual(JSON.parse(localStorage.getItem(DESTINATION_KEY)), { country: "IN", pincode: "700001" });
+  assert.equal(localStorage.getItem(LEGACY_PINCODE_KEY), null);
+});
+
+for (const destination of [{ country: "ZZ", pincode: "12345" }, { country: "CA", pincode: "700001" }]) {
+  test(`invalid saved destination ${destination.country}/${destination.pincode} cannot become an Indian PIN`, async (t) => {
+    const h = await mount(t, { savedDestination: destination, savedPincode: "700001" });
+    assert.equal(h.api.deliveryCountry, "IN");
+    assert.equal(h.api.deliveryPincode, "");
+    assert.equal(h.api.deliveryDestinationSet, false);
+    assert.equal(localStorage.getItem(DESTINATION_KEY), null);
+    assert.equal(localStorage.getItem(LEGACY_PINCODE_KEY), null);
+  });
+}
 
 test("cart and checkout openings are mutually exclusive without changing the current route", async (t) => {
   const h = await mount(t);

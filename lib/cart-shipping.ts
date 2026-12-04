@@ -1,8 +1,23 @@
 import "server-only";
 
 import type { ResolvedCart } from "@/lib/checkout";
-import { getShiprocketRates, getShiprocketQuickRates, ShiprocketError } from "@/lib/shiprocket";
-import { isValidIndianPincode, parseShippingSelection, ShippingSelectionError, type ShippingQuote } from "@/lib/shipping";
+import {
+  getShiprocketRates,
+  getShiprocketQuickRates,
+  getShiprocketInternationalRates,
+  ShiprocketError,
+} from "@/lib/shiprocket";
+import {
+  parseShippingSelection,
+  ShippingSelectionError,
+  type ShippingQuote,
+} from "@/lib/shipping";
+import {
+  getDeliveryCountry,
+  isValidPostalCode,
+  normalizePostalCode,
+  postalCodeError,
+} from "@/lib/postal-address";
 
 const QUOTE_LIFETIME_MS = 5 * 60 * 1000;
 const SHIPPING_MARKUP_PAISE = 5_000; // Flat INR 50 per order, included in the customer's shipping fee.
@@ -10,8 +25,11 @@ const MAX_PAYMENT_PAISE = 2147483647;
 const MAX_CACHED_QUOTES = 200;
 const cache = new Map<string, ShippingQuote>();
 const pending = new Map<string, Promise<ShippingQuote>>();
-const copyQuote = (quote: ShippingQuote): ShippingQuote => ({ ...quote,
-  ...(quote.deliveryLocation ? { deliveryLocation: { ...quote.deliveryLocation } } : {}),
+const copyQuote = (quote: ShippingQuote): ShippingQuote => ({
+  ...quote,
+  ...(quote.deliveryLocation
+    ? { deliveryLocation: { ...quote.deliveryLocation } }
+    : {}),
 });
 
 export class ShippingQuoteError extends Error {
@@ -37,7 +55,13 @@ function unavailable() {
 export async function quoteCartShipping(
   cart: ResolvedCart,
   pincode: string,
-  options: { refresh?: boolean; service?: unknown; deliveryLocation?: unknown; deliveryPlaceId?: unknown } = {},
+  options: {
+    country?: unknown;
+    refresh?: boolean;
+    service?: unknown;
+    deliveryLocation?: unknown;
+    deliveryPlaceId?: unknown;
+  } = {},
 ): Promise<ShippingQuote> {
   if (options.service === "quick") {
     throw new ShippingQuoteError(
@@ -47,15 +71,25 @@ export async function quoteCartShipping(
     );
   }
   let selection;
-  try { selection = parseShippingSelection(options); }
-  catch (error) {
-    if (error instanceof ShippingSelectionError) throw new ShippingQuoteError(error.code, error.message, 400);
+  try {
+    selection = parseShippingSelection(options);
+  } catch (error) {
+    if (error instanceof ShippingSelectionError)
+      throw new ShippingQuoteError(error.code, error.message, 400);
     throw error;
   }
-  if (!isValidIndianPincode(pincode)) {
+  const country = getDeliveryCountry(options.country ?? "IN");
+  if (!country)
+    throw new ShippingQuoteError(
+      "INVALID_COUNTRY",
+      "Choose a valid delivery country.",
+      400,
+    );
+  pincode = normalizePostalCode(pincode, country.code);
+  if (!isValidPostalCode(pincode, country.code)) {
     throw new ShippingQuoteError(
       "INVALID_PINCODE",
-      "Enter a valid six-digit Indian pincode.",
+      postalCodeError(country.code),
       400,
     );
   }
@@ -112,6 +146,7 @@ export async function quoteCartShipping(
   const key = JSON.stringify([
     process.env.SHIPROCKET_EMAIL,
     process.env.SHIPROCKET_PICKUP_LOCATION,
+    country.code,
     pincode,
     weightKg,
     cart.amountPaise,
@@ -126,19 +161,65 @@ export async function quoteCartShipping(
     return copyQuote(await pending.get(key)!);
 
   const lookup = (async (): Promise<ShippingQuote> => {
-    let couriers: { id: number | null; name: string; rate: number; estimatedDeliveryDays: number | null }[];
+    let couriers: {
+      id: number | null;
+      name: string;
+      rate: number;
+      estimatedDeliveryDays: number | null;
+    }[];
     try {
-      if (selection.service === "quick") {
-        const rates = await getShiprocketQuickRates({ deliveryPincode: pincode, deliveryLocation: selection.deliveryLocation!, weightKg, cod: false });
-        couriers = rates.couriers.map((courier) => ({ ...courier, id: null, estimatedDeliveryDays: null }));
+      if (country.code !== "IN") {
+        const rates = await getShiprocketInternationalRates({
+          deliveryCountryCode: country.code,
+          deliveryPostalCode: pincode,
+          weightKg,
+          declaredValueInr: cart.amountPaise / 100,
+        });
+        if (rates.currency !== "INR") {
+          throw new ShippingQuoteError(
+            "INTERNATIONAL_RATE_UNVERIFIED",
+            "The international shipping price could not be confirmed. Please contact us for delivery assistance.",
+          );
+        }
+        couriers = rates.couriers;
+      } else if (selection.service === "quick") {
+        const rates = await getShiprocketQuickRates({
+          deliveryPincode: pincode,
+          deliveryLocation: selection.deliveryLocation!,
+          weightKg,
+          cod: false,
+        });
+        couriers = rates.couriers.map((courier) => ({
+          ...courier,
+          id: null,
+          estimatedDeliveryDays: null,
+        }));
       } else {
-        couriers = (await getShiprocketRates({ deliveryPincode: pincode, weightKg, cod: false })).couriers;
+        couriers = (
+          await getShiprocketRates({
+            deliveryPincode: pincode,
+            weightKg,
+            cod: false,
+          })
+        ).couriers;
       }
     } catch (error) {
+      if (error instanceof ShippingQuoteError) throw error;
+      if (
+        error instanceof ShiprocketError &&
+        error.code === "INTERNATIONAL_UNSERVICEABLE"
+      ) {
+        throw new ShippingQuoteError(
+          error.code,
+          "International shipping rates are currently unavailable. Please contact us for a delivery quote.",
+        );
+      }
       if (error instanceof ShiprocketError && error.httpStatus === 404) {
         throw new ShippingQuoteError(
           "UNSERVICEABLE",
-          selection.service === "quick" ? "Shiprocket Quick is unavailable for this address and parcel. Choose standard delivery or check your delivery address." : "Delivery is currently unavailable for this pincode. Please try another pincode or contact us.",
+          selection.service === "quick"
+            ? "Shiprocket Quick is unavailable for this address and parcel. Choose standard delivery or check your delivery address."
+            : "Delivery is currently unavailable for this pincode. Please try another pincode or contact us.",
         );
       }
       throw unavailable();
@@ -146,7 +227,11 @@ export async function quoteCartShipping(
     if (!couriers.length) {
       throw new ShippingQuoteError(
         "UNSERVICEABLE",
-        selection.service === "quick" ? "Shiprocket Quick is unavailable for this address and parcel. Choose standard delivery or check your delivery address." : "Delivery is currently unavailable for this pincode. Please try another pincode or contact us.",
+        country.code !== "IN"
+          ? "International shipping rates are currently unavailable. Please contact us for a delivery quote."
+          : selection.service === "quick"
+            ? "Shiprocket Quick is unavailable for this address and parcel. Choose standard delivery or check your delivery address."
+            : "Delivery is currently unavailable for this pincode. Please try another pincode or contact us.",
       );
     }
     if (
@@ -154,13 +239,17 @@ export async function quoteCartShipping(
         (courier) =>
           !Number.isFinite(courier.rate) ||
           courier.rate < 0 ||
-          (selection.service !== "quick" && (!Number.isSafeInteger(courier.id) || courier.id! <= 0)) ||
+          (selection.service !== "quick" &&
+            (!Number.isSafeInteger(courier.id) || courier.id! <= 0)) ||
           !courier.name,
       )
     )
       throw unavailable();
     const courier = [...couriers].sort(
-      (a, b) => a.rate - b.rate || (a.id ?? 0) - (b.id ?? 0) || a.name.localeCompare(b.name),
+      (a, b) =>
+        a.rate - b.rate ||
+        (a.id ?? 0) - (b.id ?? 0) ||
+        a.name.localeCompare(b.name),
     )[0];
     const amountPaise = Math.round(courier.rate * 100) + SHIPPING_MARKUP_PAISE;
     const totalPaise = cart.amountPaise + amountPaise;
@@ -176,9 +265,20 @@ export async function quoteCartShipping(
       );
     }
     return {
-      ...(selection.service === "quick" ? { service: "quick" as const, deliveryLocation: { ...selection.deliveryLocation! } } : {}),
-      ...(selection.deliveryPlaceId ? { deliveryPlaceId: selection.deliveryPlaceId } : {}),
+      ...(selection.service === "quick"
+        ? {
+            service: "quick" as const,
+            deliveryLocation: { ...selection.deliveryLocation! },
+          }
+        : {}),
+      ...(selection.deliveryPlaceId
+        ? { deliveryPlaceId: selection.deliveryPlaceId }
+        : {}),
       pincode,
+      country: country.code,
+      ...(country.code !== "IN"
+        ? { quoteScope: "country" as const, checkoutAvailable: false }
+        : {}),
       subtotalPaise: cart.amountPaise,
       amountPaise,
       totalPaise,

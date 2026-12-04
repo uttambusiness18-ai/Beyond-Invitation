@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "@/components/NavigationLink";
-import Image from "next/image";
+import CloudinaryImage from "./CloudinaryImage";
 import { usePathname } from "next/navigation";
 import gsap from "gsap";
 import { subscribeMediaQuery } from "@/lib/media-query";
@@ -538,7 +538,7 @@ export default function Navbar() {
           className="flex min-w-0 flex-1 items-center gap-2.5 sm:gap-3 2xl:w-[240px] 2xl:flex-none"
           aria-label={BRAND}
         >
-          <Image
+          <CloudinaryImage
             src={BRAND_LOGO.src}
             alt={BRAND}
             width={64}

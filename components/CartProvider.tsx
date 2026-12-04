@@ -12,7 +12,12 @@ import {
 } from "react";
 
 import type { Product } from "@/types";
-import { isValidIndianPincode } from "@/lib/shipping";
+import {
+  getDeliveryCountry,
+  isValidPostalCode,
+  normalizePostalCode,
+  normalizePostalCodeInput,
+} from "@/lib/postal-address";
 import {
   ORDER_NOTE_MAX_LENGTH,
   readCartNote,
@@ -81,6 +86,7 @@ type CartAction =
  */
 const STORAGE_KEY = "beyond-invitation-cart-v2";
 const PINCODE_STORAGE_KEY = "beyond-invitation-delivery-pincode";
+const DESTINATION_STORAGE_KEY = "beyond-invitation-delivery-destination";
 const SHIPPING_STORAGE_KEY = "beyond-invitation-shipping-selection";
 
 function isStoredCartItem(item: unknown): item is CartItem {
@@ -228,7 +234,11 @@ interface CartContextValue {
   orderNote: string;
   setOrderNote: (note: string) => void;
   deliveryPincode: string;
-  setDeliveryPincode: (pincode: string) => void;
+  deliveryCountry: string;
+  deliveryDestinationSet: boolean;
+  setDeliveryPincode: (pincode: string, country?: string) => void;
+  setDeliveryCountry: (country: string) => void;
+  setDeliveryDestination: (country: string, pincode: string) => void;
 
   addItem: (
     product: CartProduct,
@@ -278,20 +288,75 @@ export function CartProvider({ children }: { children: ReactNode }) {
     // Save synchronously so navigating or reloading immediately keeps the edit.
     saveCartNote(next);
   }, []);
-  const [deliveryPincode, setPincode] = useState("");
+  const [destination, setDestination] = useState({
+    country: "IN",
+    pincode: "",
+    selected: false,
+  });
+  const deliveryPincode = destination.pincode;
+  const deliveryCountry = destination.country;
   const [pincodeHydrated, setPincodeHydrated] = useState(false);
   const pincodeEdited = useRef(false);
-  const setDeliveryPincode = useCallback((pincode: string) => {
+  const setDeliveryPincode = useCallback(
+    (pincode: string, country?: string) => {
+      pincodeEdited.current = true;
+      setDestination((current) => {
+        const code =
+          getDeliveryCountry(country ?? current.country)?.code ??
+          current.country;
+        return {
+          country: code,
+          pincode: normalizePostalCodeInput(pincode, code),
+          selected: true,
+        };
+      });
+    },
+    [],
+  );
+  const setDeliveryCountry = useCallback((country: string) => {
+    const code = getDeliveryCountry(country)?.code;
+    if (!code) return;
     pincodeEdited.current = true;
-    const next = pincode.replace(/\D/g, "").slice(0, 6);
-    setPincode(next);
+    setDestination((current) => ({
+      country: code,
+      pincode: current.country === code ? current.pincode : "",
+      selected: true,
+    }));
   }, []);
+  const setDeliveryDestination = useCallback(
+    (country: string, pincode: string) => {
+      const code = getDeliveryCountry(country)?.code;
+      if (!code) return;
+      pincodeEdited.current = true;
+      setDestination({
+        country: code,
+        pincode: normalizePostalCode(pincode, code),
+        selected: true,
+      });
+    },
+    [],
+  );
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(PINCODE_STORAGE_KEY);
-      if (!pincodeEdited.current && saved && isValidIndianPincode(saved)) {
-        setPincode(saved);
+      const raw = localStorage.getItem(DESTINATION_STORAGE_KEY);
+      const saved = raw ? JSON.parse(raw) : null;
+      const country = getDeliveryCountry(saved?.country);
+      const legacy = localStorage.getItem(PINCODE_STORAGE_KEY);
+      if (!pincodeEdited.current) {
+        if (
+          country &&
+          typeof saved?.pincode === "string" &&
+          isValidPostalCode(saved.pincode, country.code)
+        ) {
+          setDestination({
+            country: country.code,
+            pincode: normalizePostalCode(saved.pincode, country.code),
+            selected: true,
+          });
+        } else if (!raw && legacy && isValidPostalCode(legacy, "IN")) {
+          setDestination({ country: "IN", pincode: legacy, selected: true });
+        }
       }
       // Retire saved Quick selections; storefront checkout now uses standard delivery.
       localStorage.removeItem(SHIPPING_STORAGE_KEY);
@@ -304,15 +369,25 @@ export function CartProvider({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (!pincodeHydrated) return;
     try {
-      if (isValidIndianPincode(deliveryPincode)) {
-        localStorage.setItem(PINCODE_STORAGE_KEY, deliveryPincode);
+      if (
+        destination.selected &&
+        isValidPostalCode(deliveryPincode, deliveryCountry)
+      ) {
+        localStorage.setItem(
+          DESTINATION_STORAGE_KEY,
+          JSON.stringify({
+            country: deliveryCountry,
+            pincode: normalizePostalCode(deliveryPincode, deliveryCountry),
+          }),
+        );
       } else {
-        localStorage.removeItem(PINCODE_STORAGE_KEY);
+        localStorage.removeItem(DESTINATION_STORAGE_KEY);
       }
+      localStorage.removeItem(PINCODE_STORAGE_KEY);
     } catch {
       // Storage may be unavailable in private browsing.
     }
-  }, [deliveryPincode, pincodeHydrated]);
+  }, [deliveryPincode, deliveryCountry, destination.selected, pincodeHydrated]);
 
   useEffect(() => {
     if (hydrationStarted.current) return;
@@ -404,7 +479,11 @@ export function CartProvider({ children }: { children: ReactNode }) {
     orderNote,
     setOrderNote,
     deliveryPincode,
+    deliveryCountry,
+    deliveryDestinationSet: destination.selected,
     setDeliveryPincode,
+    setDeliveryCountry,
+    setDeliveryDestination,
     addItem,
     removeItem,
     setQuantity,

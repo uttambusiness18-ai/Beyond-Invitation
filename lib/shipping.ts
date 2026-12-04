@@ -2,6 +2,7 @@ export type DeliveryLocation = { latitude: number; longitude: number };
 export type ShippingService = "standard" | "quick";
 export type ShippingSelection = {
   service: ShippingService;
+  country?: string;
   deliveryLocation?: DeliveryLocation;
   deliveryPlaceId?: string;
 };
@@ -76,6 +77,11 @@ export function parseShippingSelection(value: unknown): ShippingSelection {
 
 /** Public quote data. Credentials and pickup addresses stay on the server. */
 export interface ShippingQuote {
+  /** ISO destination country. Older domestic quotes default to IN. */
+  country?: string;
+  /** Country-level international rates do not confirm postal serviceability. */
+  quoteScope?: "country";
+  checkoutAvailable?: boolean;
   /** Older saved quotes without a service are standard delivery. */
   service?: ShippingService;
   deliveryLocation?: DeliveryLocation;

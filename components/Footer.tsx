@@ -1,5 +1,5 @@
 import Link from "@/components/NavigationLink";
-import Image from "next/image";
+import CloudinaryImage from "./CloudinaryImage";
 import { BRAND, TAGLINE } from "./siteConfig";
 import { CookiePreferencesButton } from "./CookiesConsent";
 import { BRAND_LOGO, BUSINESS_DESCRIPTION, CONTACT } from "@/lib/site-config";
@@ -93,7 +93,7 @@ export default function Footer() {
               aria-label={BRAND}
               className="inline-flex focus:outline-none focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-4 focus-visible:ring-offset-carbon"
             >
-              <Image
+              <CloudinaryImage
                 src={BRAND_LOGO.src}
                 alt={BRAND}
                 width={208}

@@ -2,7 +2,13 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getRazorpay, getRazorpayPaymentContext } from "@/lib/razorpay";
 import { CheckoutValidationError, resolveCartProducts } from "@/lib/checkout";
 import { quoteCartShipping, ShippingQuoteError } from "@/lib/cart-shipping";
-import { isValidIndianPincode, isValidDeliveryPlaceId } from "@/lib/shipping";
+import { isValidDeliveryPlaceId } from "@/lib/shipping";
+import {
+  getDeliveryCountry,
+  isValidPostalCode,
+  normalizePostalCode,
+  postalCodeError,
+} from "@/lib/postal-address";
 import {
   AddressGeocodingError,
   lookupDeliveryPlace,
@@ -55,6 +61,12 @@ function normalizeCustomer(input: unknown): OrderCustomer {
     input && typeof input === "object"
       ? (input as Record<string, unknown>)
       : {};
+  const country = getDeliveryCountry(
+    customer.country == null ||
+      (typeof customer.country === "string" && !customer.country.trim())
+      ? "IN"
+      : customer.country,
+  );
 
   return {
     name: safeTrim(customer.name),
@@ -64,8 +76,11 @@ function normalizeCustomer(input: unknown): OrderCustomer {
     addressLine2: safeTrim(customer.addressLine2),
     city: safeTrim(customer.city),
     state: safeTrim(customer.state),
-    pincode: safeTrim(customer.pincode),
-    country: safeTrim(customer.country) || "India",
+    pincode: normalizePostalCode(
+      safeTrim(customer.pincode),
+      country?.code ?? "IN",
+    ),
+    country: country?.name ?? safeTrim(customer.country),
     notes: safeTrim(customer.notes),
   };
 }
@@ -76,11 +91,11 @@ function validateCustomer(customer: OrderCustomer) {
   if (!customer.email) return "Email address is required.";
   if (!customer.addressLine1) return "Address line 1 is required.";
   if (!customer.city) return "City is required.";
-  if (!customer.state) return "State is required.";
-  if (!isValidIndianPincode(customer.pincode))
-    return "Enter a valid six-digit Indian PIN code.";
-  if (customer.country.toLowerCase() !== "india")
-    return "Delivery is currently available within India only.";
+  const country = getDeliveryCountry(customer.country);
+  if (!country) return "Choose a valid delivery country.";
+  if (country.code === "IN" && !customer.state) return "State is required.";
+  if (!isValidPostalCode(customer.pincode, country.code))
+    return postalCodeError(country.code);
 
   if (!/^\S+@\S+\.\S+$/.test(customer.email)) {
     return "Valid email address is required.";
@@ -118,7 +133,8 @@ export async function POST(request: NextRequest) {
     if (body?.service === "quick") {
       return NextResponse.json(
         {
-          error: "Shiprocket Quick is no longer available. Refresh the page to continue with standard delivery.",
+          error:
+            "Shiprocket Quick is no longer available. Refresh the page to continue with standard delivery.",
           code: "DELIVERY_SERVICE_UNAVAILABLE",
         },
         { status: 400 },
@@ -136,6 +152,20 @@ export async function POST(request: NextRequest) {
         {
           status: 400,
         },
+      );
+    }
+
+    // Country-level international rates do not validate the final destination,
+    // and the existing fulfillment integration only books domestic shipments.
+    // Do not create a payment order until export fulfillment is supported.
+    if (getDeliveryCountry(customer.country)?.code !== "IN") {
+      return NextResponse.json(
+        {
+          error:
+            "International shipping needs confirmation before payment. Please contact us to arrange delivery.",
+          code: "INTERNATIONAL_CHECKOUT_UNAVAILABLE",
+        },
+        { status: 422 },
       );
     }
 
@@ -210,6 +240,7 @@ export async function POST(request: NextRequest) {
     stage = "shipping_quote";
     const shipping = await quoteCartShipping(products, customer.pincode, {
       refresh: true,
+      country: customer.country,
       ...(body.service !== undefined ? { service: body.service } : {}),
       ...(deliveryLocation !== undefined ? { deliveryLocation } : {}),
       ...(deliveryPlaceId ? { deliveryPlaceId } : {}),

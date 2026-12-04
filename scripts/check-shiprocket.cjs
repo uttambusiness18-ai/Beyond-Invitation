@@ -11,6 +11,7 @@ const configurationKeys = [
 
 function printHelp() {
   console.log(`Usage: npm run shiprocket:check -- [--pincode <6 digits>] [--weight <kg>]
+       npm run shiprocket:check -- --country <ISO2> [--postal-code <code>] [--weight <kg>]
        npm run shiprocket:quick:check -- [--pincode <6 digits> --latitude <degrees> --longitude <degrees>] [--weight <kg>]
 
 Checks Shiprocket authentication, the configured pickup location, and prepaid rates.
@@ -19,9 +20,13 @@ This is a diagnostic rate sample, not a checkout shipping charge.
 Only authentication and read-only lookup requests are made; no shipment is booked.
 Quick mode checks the saved pickup coordinates. Supply a complete destination to
 also check Quick rates; a successful pickup check alone does not verify Quick access.
+International mode checks country-level prepaid rates. Postal codes are optional
+for this diagnostic; the provider lookup does not verify postal-code coverage.
 
 Options:
   --pincode  Destination pincode for the rate sample.
+  --country  International destination ISO alpha-2 code, such as US, GB or CA.
+  --postal-code Optional destination postal code, used only with --country.
   --weight   Positive parcel weight in kilograms (default: 0.5).
   --quick    Use Shiprocket's documented Hyperlocal / Quick rate lookup.
   --latitude Destination latitude, required with --pincode in Quick mode.
@@ -34,13 +39,22 @@ function parseArguments(argumentsList) {
   const seen = new Set();
   for (let index = 0; index < argumentsList.length; index++) {
     const flag = argumentsList[index];
-    if (!["--pincode", "--weight", "--quick", "--latitude", "--longitude"].includes(flag) || seen.has(flag)) {
+    if (!["--pincode", "--country", "--postal-code", "--weight", "--quick", "--latitude", "--longitude"].includes(flag) || seen.has(flag)) {
       throw new Error("Use each supported option once. See --help.");
     }
     seen.add(flag);
     if (flag === "--quick") { options.quick = true; continue; }
     const value = argumentsList[++index];
-    if (flag === "--pincode") {
+    if (flag === "--country") {
+      const code = typeof value === "string" ? value.trim().toUpperCase() : "";
+      const country = /^[A-Z]{2}$/.test(code) ? getPostalAddress().getDeliveryCountry(code) : null;
+      if (!country || country.code !== code) throw new Error("Provide a supported ISO alpha-2 destination country code, such as US, GB or CA.");
+      if (code === "IN") throw new Error("Use --pincode for an Indian destination; --country is for international checks.");
+      options.deliveryCountryCode = code;
+    } else if (flag === "--postal-code") {
+      if (value === undefined || value.startsWith("--")) throw new Error("Provide a postal code after --postal-code, or omit that option.");
+      options.deliveryPostalCode = value;
+    } else if (flag === "--pincode") {
       if (!value || !/^[1-9]\d{5}$/.test(value)) {
         throw new Error("Provide a valid six-digit destination pincode.");
       }
@@ -61,6 +75,20 @@ function parseArguments(argumentsList) {
     }
   }
   const hasPoint = options.latitude !== undefined || options.longitude !== undefined;
+  if (options.deliveryCountryCode) {
+    if (options.quick || options.deliveryPincode || hasPoint) {
+      throw new Error("International checks cannot be combined with --quick, --pincode, --latitude or --longitude.");
+    }
+    const { normalizePostalCode, isValidPostalCode, postalCodeError } = getPostalAddress();
+    const suppliedPostalCode = options.deliveryPostalCode ?? "";
+    if (suppliedPostalCode.trim() && !isValidPostalCode(suppliedPostalCode, options.deliveryCountryCode)) {
+      throw new Error(postalCodeError(options.deliveryCountryCode));
+    }
+    if (/[\r\n\t]/.test(suppliedPostalCode)) throw new Error("Provide a postal code without control characters.");
+    options.deliveryPostalCode = normalizePostalCode(suppliedPostalCode, options.deliveryCountryCode);
+  } else if (seen.has("--postal-code")) {
+    throw new Error("Use --country with --postal-code for an international destination.");
+  }
   if (!options.quick && hasPoint) throw new Error("Destination coordinates are only used with --quick.");
   if (options.quick && (options.deliveryPincode || hasPoint) &&
       (!options.deliveryPincode || options.latitude === undefined || options.longitude === undefined)) {
@@ -69,9 +97,9 @@ function parseArguments(argumentsList) {
   return options;
 }
 
-function loadShiprocketModule() {
+function loadLocalModule(relativePath) {
   const ts = require("typescript");
-  const filename = path.join(projectRoot, "lib", "shiprocket.ts");
+  const filename = path.join(projectRoot, relativePath);
   const { outputText } = ts.transpileModule(readFileSync(filename, "utf8"), {
     fileName: filename,
     compilerOptions: {
@@ -93,6 +121,48 @@ function loadShiprocketModule() {
     path.dirname(filename),
   );
   return loadedModule.exports;
+}
+
+let postalAddress;
+function getPostalAddress() {
+  postalAddress ??= loadLocalModule("lib/postal-address.ts");
+  return postalAddress;
+}
+
+function printInternationalGuidance(log = console.error) {
+  log("No international couriers were returned for this sample. That result alone does not identify the cause.");
+  log("Check international shipping activation/KYC and pickup eligibility for this account, then compare the same country and weight in Shiprocket's international dashboard.");
+  log("If the dashboard returns rates, ask Shiprocket support to check API access using the sanitized error code and country/weight from this diagnostic.");
+}
+
+async function checkInternationalRates(shiprocket, options, log = console.log) {
+  const country = getPostalAddress().getDeliveryCountry(options.deliveryCountryCode);
+  log(`International sample: ${country.code} (${country.name}), ${options.weightKg} kg prepaid.`);
+  log("This is a country-level diagnostic estimate, not a checkout charge or confirmation of postal-code coverage.");
+  const rates = await shiprocket.getShiprocketInternationalRates({
+    deliveryCountryCode: options.deliveryCountryCode,
+    deliveryPostalCode: options.deliveryPostalCode,
+    weightKg: options.weightKg,
+  });
+  log("Authentication: successful. Pickup location: matched the configured nickname.");
+  log(`Country-level rate options returned: ${rates.couriers.length}.`);
+  if (rates.couriers.length) {
+    if (rates.currency === "INR") {
+      const amounts = rates.couriers.map((courier) => courier.rate);
+      log(`Raw rate range: INR ${Math.min(...amounts).toFixed(2)}-${Math.max(...amounts).toFixed(2)} (before the website's INR 50 addition).`);
+    } else {
+      log("Rate currency was not confirmed by Shiprocket; monetary amounts are omitted.");
+    }
+  } else {
+    printInternationalGuidance(log);
+  }
+  log("No order, shipment, courier assignment or pickup was created.");
+}
+
+function internationalFailureSummary(error) {
+  const code = typeof error?.code === "string" && /^[A-Z0-9_]{1,64}$/.test(error.code) ? error.code : "UNKNOWN";
+  const status = Number.isInteger(error?.httpStatus) && error.httpStatus >= 100 && error.httpStatus <= 599 ? `, HTTP ${error.httpStatus}` : "";
+  return `Shiprocket international check failed (${code}${status}).`;
 }
 
 async function main() {
@@ -128,8 +198,12 @@ async function main() {
     return;
   }
 
-  const shiprocket = loadShiprocketModule();
+  const shiprocket = loadLocalModule("lib/shiprocket.ts");
   try {
+    if (options.deliveryCountryCode) {
+      await checkInternationalRates(shiprocket, options);
+      return;
+    }
     if (options.quick) {
       await shiprocket.getShiprocketQuickPickupLocation();
       console.log("Authentication: successful. Configured pickup has saved map coordinates.");
@@ -175,8 +249,13 @@ async function main() {
     console.log("No order, shipment, or pickup was created.");
   } catch (error) {
     if (error instanceof shiprocket.ShiprocketError) {
-      const status = Number.isInteger(error.httpStatus) ? `, HTTP ${error.httpStatus}` : "";
-      console.error(`Shiprocket check failed (${error.code}${status}): ${error.message}`);
+      if (options.deliveryCountryCode) {
+        console.error(internationalFailureSummary(error));
+        if (error.code === "INTERNATIONAL_UNSERVICEABLE") printInternationalGuidance();
+      } else {
+        const status = Number.isInteger(error.httpStatus) ? `, HTTP ${error.httpStatus}` : "";
+        console.error(`Shiprocket check failed (${error.code}${status}): ${error.message}`);
+      }
     } else {
       console.error("The Shiprocket check could not complete. No provider response or credentials were logged.");
     }
@@ -184,7 +263,11 @@ async function main() {
   }
 }
 
-main().catch(() => {
-  console.error("The local Shiprocket checker could not start. Check dependencies and environment configuration.");
-  process.exitCode = 1;
-});
+if (require.main === module) {
+  main().catch(() => {
+    console.error("The local Shiprocket checker could not start. Check dependencies and environment configuration.");
+    process.exitCode = 1;
+  });
+}
+
+module.exports = { parseArguments, checkInternationalRates, internationalFailureSummary, printInternationalGuidance };
