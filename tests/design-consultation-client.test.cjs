@@ -40,6 +40,8 @@ async function harness(t, options = {}) {
   dom.window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
   dom.window.scrollTo = () => {};
   const calls = [];
+  const contactSignals = [];
+  dom.window.addEventListener("shopping-contact-saved", event => contactSignals.push(event.detail));
   let handler = options.fetch || (async () => response(200, { success: true, id: receipt }));
   const originals = new Map();
   for (const [name, value] of Object.entries({
@@ -127,7 +129,7 @@ async function harness(t, options = {}) {
   const submit = async () => React.act(async () => {
     document.querySelector("form").dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true }));
   });
-  return { dom, document, calls, trigger, dialog, open, close, fill, submit, unmount, nextFrame, setFetch: (value) => { handler = value; } };
+  return { dom, document, calls, contactSignals, trigger, dialog, open, close, fill, submit, unmount, nextFrame, setFetch: (value) => { handler = value; } };
 }
 
 test("callback dialog opens accessibly, omits scheduling, and restores focus and scrolling on Escape", async t => {
@@ -170,6 +172,7 @@ test("missing name, malformed email, and invalid Indian mobile never send a requ
   await h.submit();
   assert.equal(h.calls.length, 0);
   assert.equal(h.document.activeElement.name, "name");
+  assert.equal(h.contactSignals.length, 0);
 });
 
 test("pending submission blocks duplicates and only a saved receipt shows the 24-hour confirmation", async t => {
@@ -183,6 +186,7 @@ test("pending submission blocks duplicates and only a saved receipt shows the 24
   assert.equal(h.document.querySelector("fieldset").disabled, true);
   assert.equal(h.document.querySelector("form").getAttribute("aria-busy"), "true");
   assert.doesNotMatch(h.dialog().textContent, /Request received/);
+  assert.equal(h.contactSignals.length, 0);
   await h.submit();
   assert.equal(h.calls.length, 1);
   const sent = h.calls[0];
@@ -196,6 +200,7 @@ test("pending submission blocks duplicates and only a saved receipt shows the 24
   assert.ok(!("preferredTime" in sent.payload.consultation));
   await React.act(async () => resolveFetch(response(200, { success: true, id: receipt })));
   assert.equal(h.document.querySelector("form"), null);
+  assert.deepEqual(h.contactSignals, [undefined]);
   assert.match(h.dialog().textContent, /Request received/);
   assert.match(h.dialog().textContent, /Our team will contact you within 24 hours/);
   assert.equal(h.document.activeElement.textContent, "Request received");
@@ -223,11 +228,13 @@ test("failed save preserves details across close/reopen and retries the same req
   await h.submit();
   assert.ok(h.document.querySelector('[role="alert"]'));
   assert.ok(h.document.querySelector("form"), "success without a durable receipt is not accepted");
+  assert.equal(h.contactSignals.length, 0);
   h.setFetch(async () => response(200, { success: true, id: receipt }));
   await h.submit();
   assert.equal(h.calls.length, 3);
   assert.ok(h.calls.every(call => call.payload.requestId === h.calls[0].payload.requestId));
   assert.match(h.dialog().textContent, /Request received/);
+  assert.deepEqual(h.contactSignals, [undefined], "A durable retry refreshes shopping activity without sharing its receipt");
 });
 
 test("changing a failed request creates a new UUID while closing a pending request preserves its result", async t => {

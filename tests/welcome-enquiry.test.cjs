@@ -29,6 +29,8 @@ async function harness(t, options = {}) {
   dom.window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {} });
   dom.window.scrollTo = () => {};
   const calls = [];
+  const contactSignals = [];
+  dom.window.addEventListener("shopping-contact-saved", event => contactSignals.push(event.detail));
   let handler = options.fetch || (async () => response(200, { success: true, id: receipt }));
   const originals = new Map();
   for (const [name, value] of Object.entries({
@@ -108,7 +110,7 @@ async function harness(t, options = {}) {
   const submit = async () => React.act(async () => {
     document.querySelector('form[aria-label="Send an enquiry"]').dispatchEvent(new dom.window.Event("submit", { bubbles: true, cancelable: true }));
   });
-  return { dom, document, calls, dialog, open, close, fill, submit, nextFrame, setFetch: value => { handler = value; } };
+  return { dom, document, calls, contactSignals, dialog, open, close, fill, submit, nextFrame, setFetch: value => { handler = value; } };
 }
 
 test("welcome enquiry is open on mount without interaction and Escape restores scrolling", async t => {
@@ -134,6 +136,7 @@ test("invalid contact details are explained inline without sending an enquiry", 
     await h.fill({ [field]: value });
     await h.submit();
     assert.equal(h.calls.length, 0);
+    assert.equal(h.contactSignals.length, 0);
     const input = h.document.querySelector(`[name="${field}"]`);
     assert.equal(input.getAttribute("aria-invalid"), "true");
     assert.ok(h.document.getElementById(input.getAttribute("aria-describedby")));
@@ -151,6 +154,7 @@ test("pending enquiries block duplicate submissions and only a saved receipt sho
   assert.equal(h.document.querySelector("fieldset").disabled, true);
   assert.equal(h.document.querySelector("form").getAttribute("aria-busy"), "true");
   assert.doesNotMatch(h.dialog().textContent, /Enquiry received/);
+  assert.equal(h.contactSignals.length, 0);
   const sent = h.calls[0];
   assert.equal(sent.url, "/api/contact-lead");
   assert.equal(sent.init.method, "POST");
@@ -161,6 +165,7 @@ test("pending enquiries block duplicate submissions and only a saved receipt sho
   assert.match(sent.payload.requestId, /^[0-9a-f-]{36}$/i);
   await React.act(async () => resolveFetch(response(200, { success: true, id: receipt })));
   assert.equal(h.document.querySelector("form"), null);
+  assert.deepEqual(h.contactSignals, [undefined], "The saved-contact signal includes no contact details or receipt");
   assert.match(h.dialog().textContent, /Enquiry received/);
   assert.ok(h.document.getElementById(h.dialog().getAttribute("aria-describedby")));
   await h.close();
@@ -179,9 +184,21 @@ test("failed saves retain details and identical retries reuse the request UUID",
   await h.submit();
   assert.ok(h.document.querySelector('[role="alert"]'));
   assert.ok(h.document.querySelector("form"), "A missing receipt must not be accepted as a saved enquiry");
+  assert.equal(h.contactSignals.length, 0);
   h.setFetch(async () => response(200, { success: true, id: receipt }));
   await h.submit();
   assert.equal(h.calls.length, 3);
   assert.ok(h.calls.every(call => call.payload.requestId === h.calls[0].payload.requestId));
   assert.match(h.dialog().textContent, /Enquiry received/);
+  assert.deepEqual(h.contactSignals, [undefined], "A successful retry refreshes shopping activity");
+});
+
+test("honeypot success responses never signal a saved contact", async t => {
+  const h = await harness(t, { fetch: async () => response(200, { success: true }) });
+  await h.fill();
+  h.document.querySelector('[name="website"]').value = "https://fixture.invalid";
+  await h.submit();
+  assert.equal(h.calls[0].payload.website, "https://fixture.invalid");
+  assert.equal(h.contactSignals.length, 0);
+  assert.ok(h.document.querySelector("form"));
 });

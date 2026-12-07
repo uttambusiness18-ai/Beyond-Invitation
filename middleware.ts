@@ -11,25 +11,46 @@ const CODE_PATTERN = /^[A-Za-z0-9]{4,16}$/;
 // refresh here and private pages/APIs verify identity with getUser themselves.
 // Keep this an explicit allowlist so new routes retain session refresh by default.
 const PUBLIC_DOCUMENT_PATHS = new Set([
-  "/", "/catalog", "/wedding-cards", "/wedding-boxes", "/search",
-  "/about", "/contact", "/visit-us", "/faq", "/blog", "/blogs",
-  "/wedding-card-hindu", "/wedding-card-muslim", "/wedding-card-christian",
-  "/privacy-policy", "/refund-policy", "/shipping-policy", "/terms-and-conditions",
+  "/",
+  "/catalog",
+  "/wedding-cards",
+  "/wedding-boxes",
+  "/search",
+  "/about",
+  "/contact",
+  "/visit-us",
+  "/faq",
+  "/blog",
+  "/blogs",
+  "/wedding-card-hindu",
+  "/wedding-card-muslim",
+  "/wedding-card-christian",
+  "/privacy-policy",
+  "/refund-policy",
+  "/shipping-policy",
+  "/terms-and-conditions",
   "/social/homepage",
 ]);
 
 function isPublicDocument(pathname: string) {
   const path = pathname.replace(/\/$/, "") || "/";
-  return PUBLIC_DOCUMENT_PATHS.has(path) || /^\/(?:products|collections|blog)\/[^/]+$/.test(path);
+  return (
+    PUBLIC_DOCUMENT_PATHS.has(path) ||
+    /^\/(?:products|collections|blog)\/[^/]+$/.test(path)
+  );
 }
 
 /** Refresh auth when required for SSR and preserve referral links everywhere. */
 export async function middleware(req: NextRequest) {
-  // This public shell supports browser-local files. Its live APIs verify identity separately.
-  const merchantWorkspace = req.nextUrl.pathname.replace(/\/$/, "") === "/admin/channels/google-merchant";
-  const authResponse = isPublicDocument(req.nextUrl.pathname) || merchantWorkspace
-    ? NextResponse.next({ request: req })
-    : await refreshAuthSession(req);
+  // These workspace pages open directly without a signed-in session.
+  const directWorkspace = [
+    "/admin/channels/google-merchant",
+    "/admin/shopping-activity",
+  ].includes(req.nextUrl.pathname.replace(/\/$/, ""));
+  const authResponse =
+    isPublicDocument(req.nextUrl.pathname) || directWorkspace
+      ? NextResponse.next({ request: req })
+      : await refreshAuthSession(req);
   const ref = req.nextUrl.searchParams.get(RESELLER_URL_PARAM);
   if (ref && CODE_PATTERN.test(ref)) {
     const cleanUrl = req.nextUrl.clone();

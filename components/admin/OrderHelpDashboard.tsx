@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type
 import Image from "next/image";
 import Link from "next/link";
 import { BRAND_LOGO } from "@/lib/site-config";
-import { BookOpen, Check, CircleAlert, LayoutGrid, LoaderCircle, Mail, MessageSquare, Network, Package, RefreshCw, Search } from "lucide-react";
+import { BookOpen, Check, CircleAlert, LayoutGrid, LoaderCircle, Mail, MessageSquare, Network, Package, RefreshCw, Search, ShoppingCart } from "lucide-react";
 import { ORDER_HELP_STATUSES, ORDER_HELP_TOPICS, type OrderHelpAdminRequest, type OrderHelpStatus } from "@/lib/order-help-types";
 import workspace from "./ItemDashboard.module.css";
 import shared from "./OrderShipping.module.css";
@@ -51,6 +51,7 @@ function HelpShell({ children }: { children: ReactNode }) {
       <Link href="/admin/orders" className={workspace.navButton}><Package size={18} aria-hidden="true" />Orders</Link>
       <Link href="/admin/order-help" className={workspace.navActive} aria-current="page"><MessageSquare size={18} aria-hidden="true" />Order help</Link>
       <Link href="/admin/contact-enquiries" className={workspace.navButton}><Mail size={18} aria-hidden="true" />Contact enquiries</Link>
+      <Link href="/admin/shopping-activity" className={workspace.navButton}><ShoppingCart size={18} aria-hidden="true" />Shopping activity</Link>
       <div className={workspace.sidebarLabel}>CHANNEL MANAGEMENT</div>
       <Link href="/admin/channels/google-merchant" className={workspace.navButton}><Network size={18} aria-hidden="true" />Google Merchant Center</Link>
       <div className={workspace.sidebarNote}><MessageSquare size={19} aria-hidden="true" /><p>Customer questions,<br />kept with their orders.</p></div>

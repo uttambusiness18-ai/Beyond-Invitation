@@ -13,6 +13,7 @@ import GoogleTracking from "./GoogleTracking";
 import { CurrencyProvider } from "./CurrencyProvider";
 import ChatWidgetLoader from "./chatbot/ChatWidgetLoader";
 import WelcomeEnquiry from "./contact/WelcomeEnquiry";
+import ShoppingActivityTracker from "./ShoppingActivityTracker";
 
 const CartDrawer = dynamic(() => import("./cart/CartDrawer"), {
   ssr: false,
@@ -71,6 +72,7 @@ export default function StorefrontShell({ children }: { children: ReactNode }) {
         <CartProvider>
           <WishlistProvider>
             <GoogleTracking />
+            <ShoppingActivityTracker />
             <Navbar />
             <main>{children}</main>
             <Footer />

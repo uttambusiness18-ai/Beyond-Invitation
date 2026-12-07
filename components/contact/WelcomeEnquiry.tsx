@@ -25,6 +25,7 @@ import {
 } from "@/lib/contact";
 import { COOKIE_CONSENT_EVENT } from "@/lib/cookie-consent";
 import { trackLeadConversion } from "@/lib/google-tracking";
+import { notifyShoppingContactSaved } from "@/lib/shopping-activity-events";
 import styles from "./WelcomeEnquiry.module.css";
 
 type Field = "name" | "mobile" | "email" | "message";
@@ -181,6 +182,7 @@ export default function WelcomeEnquiry({
             : "We couldn't save your enquiry. Please try again.",
         );
       }
+      notifyShoppingContactSaved();
       if (mounted.current) {
         setSuccess({ name });
         pendingConversion.current = !trackLeadConversion();
@@ -390,6 +392,7 @@ export default function WelcomeEnquiry({
                 </Button>
               </div>
               <p className={styles.privacy}>
+                We&apos;ll use your number to follow up on your enquiry and selected designs.{" "}
                 <Link
                   href="/privacy-policy"
                   onClick={() => onOpenChange(false)}

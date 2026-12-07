@@ -20,6 +20,7 @@ import {
   Plus,
   RefreshCw,
   Search,
+  ShoppingCart,
   UploadCloud,
   X,
 } from "lucide-react";
@@ -472,6 +473,11 @@ export default function ItemDashboard() {
         <a href="/admin/contact-enquiries" className={styles.navButton}>
           <Mail size={18} />
           Contact enquiries
+        </a>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+        <a href="/admin/shopping-activity" className={styles.navButton}>
+          <ShoppingCart size={18} aria-hidden="true" />
+          Shopping activity
         </a>
         <div className={styles.sidebarLabel}>CHANNEL MANAGEMENT</div>
         {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}

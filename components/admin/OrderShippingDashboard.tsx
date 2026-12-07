@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent, type
 import Image from "next/image";
 import Link from "next/link";
 import { BRAND_LOGO } from "@/lib/site-config";
-import { BookOpen, Check, CircleAlert, LayoutGrid, LoaderCircle, Mail, MessageSquare, Network, Package, RefreshCw, Search, Truck } from "lucide-react";
+import { BookOpen, Check, CircleAlert, LayoutGrid, LoaderCircle, Mail, MessageSquare, Network, Package, RefreshCw, Search, ShoppingCart, Truck } from "lucide-react";
 import type { FulfillmentOrder, FulfillmentState, ShipmentPackage, QuickFulfillmentQuote, QuickBookingState } from "@/lib/fulfillment-types";
 import workspace from "./ItemDashboard.module.css";
 import styles from "./OrderShipping.module.css";
@@ -58,6 +58,7 @@ function OrderShell({ children }: { children: ReactNode }) {
       <Link href="/admin/orders" className={workspace.navActive} aria-current="page"><Package size={18} />Orders</Link>
       <Link href="/admin/order-help" className={workspace.navButton}><MessageSquare size={18} />Order help</Link>
       <Link href="/admin/contact-enquiries" className={workspace.navButton}><Mail size={18} />Contact enquiries</Link>
+      <Link href="/admin/shopping-activity" className={workspace.navButton}><ShoppingCart size={18} aria-hidden="true" />Shopping activity</Link>
       <div className={workspace.sidebarLabel}>CHANNEL MANAGEMENT</div>
       <Link href="/admin/channels/google-merchant" className={workspace.navButton}><Network size={18} />Google Merchant Center</Link>
       <div className={workspace.sidebarNote}><Truck size={19} /><p>Prepare each paid order<br />for its next journey.</p></div>

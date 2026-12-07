@@ -3,8 +3,11 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import {
-  COOKIE_PREFERENCES_EVENT, getCookieConsent, hasMarketingConsent,
-  saveCookieConsent, type CookieConsent as ConsentChoice,
+  COOKIE_PREFERENCES_EVENT,
+  getCookieConsent,
+  hasMarketingConsent,
+  saveCookieConsent,
+  type CookieConsent as ConsentChoice,
 } from "@/lib/cookie-consent";
 
 export function hasCookieConsent(): boolean {
@@ -15,10 +18,15 @@ export function CookiePreferencesButton() {
   return (
     <button
       type="button"
-      onClick={() => window.dispatchEvent(new window.Event(COOKIE_PREFERENCES_EVENT))}
+      onClick={() =>
+        window.dispatchEvent(new window.Event(COOKIE_PREFERENCES_EVENT))
+      }
       className="group inline-flex items-center gap-3 text-base leading-relaxed text-white/90 transition-colors hover:text-white focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-4"
     >
-      <span aria-hidden="true" className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#d6b36a]/60 transition-all group-hover:w-4 group-hover:rounded-full group-hover:bg-[#d6b36a]" />
+      <span
+        aria-hidden="true"
+        className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#d6b36a]/60 transition-all group-hover:w-4 group-hover:rounded-full group-hover:bg-[#d6b36a]"
+      />
       Cookie preferences
     </button>
   );
@@ -73,9 +81,7 @@ export default function CookieConsent() {
           "bg-[#fffdf8]/95 backdrop-blur-xl",
           "shadow-[0_18px_60px_rgba(62,12,23,0.16)]",
           "transition-all duration-300 ease-out",
-          isOpen
-            ? "translate-y-0 opacity-100"
-            : "translate-y-4 opacity-0",
+          isOpen ? "translate-y-0 opacity-100" : "translate-y-4 opacity-0",
         ].join(" ")}
       >
         {/* Subtle invitation-card border */}
@@ -142,13 +148,14 @@ export default function CookieConsent() {
                 className="mt-1.5 text-base leading-relaxed text-ink-mid"
               >
                 Essential cookies keep your shopping and sign-in working. Accept
-                all enables Google cookies and visit analytics. Even before you
+                all enables Google cookies, visit analytics, and our cart and
+                wishlist activity reports, linked to contact details you submit
+                so we can follow up about your selections. Even before you
                 choose or with Essential only, Google receives limited purchase,
                 enquiry and consent signals without optional cookies. Purchase
-                conversion signals include the order reference, value and currency;
-                submitted contact details are excluded from these conversion
-                signals. Change your choice in Cookie
-                preferences.
+                conversion signals include the order reference, value and
+                currency; submitted contact details are excluded from these
+                conversion signals. Change your choice in Cookie preferences.
               </p>
               <p
                 id="customer-reviews-description"
@@ -156,8 +163,8 @@ export default function CookieConsent() {
               >
                 Separately, on confirmed orders Google Customer Reviews receives
                 your order reference, email, delivery country and estimated
-                delivery date to display its survey opt-in. Google sends a survey
-                email only if you choose Yes in that opt-in.
+                delivery date to display its survey opt-in. Google sends a
+                survey email only if you choose Yes in that opt-in.
               </p>
             </div>
           </div>

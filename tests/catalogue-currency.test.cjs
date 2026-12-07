@@ -64,6 +64,9 @@ test("contact budgets preserve their entered value across currency switches and 
   const document = dom.window.document;
   dom.window.matchMedia = () => ({ matches: false, addEventListener() {}, removeEventListener() {} });
   const calls = [];
+  const contactSignals = [];
+  dom.window.addEventListener("shopping-contact-saved", event => contactSignals.push(event.detail));
+  let savedResult = { success: true };
   const originals = new Map();
   for (const [name, value] of Object.entries({
     window: dom.window, document, navigator: dom.window.navigator,
@@ -72,7 +75,7 @@ test("contact budgets preserve their entered value across currency switches and 
     FormData: dom.window.FormData, IS_REACT_ACT_ENVIRONMENT: true,
     fetch: async (url, init) => {
       calls.push({ url, payload: JSON.parse(init.body) });
-      return { ok: true, json: async () => ({ success: true }) };
+      return { ok: true, json: async () => savedResult };
     },
   })) {
     originals.set(name, Object.getOwnPropertyDescriptor(global, name));
@@ -138,4 +141,14 @@ test("contact budgets preserve their entered value across currency switches and 
   assert.equal(calls[0].url, "/api/contact-lead");
   assert.equal(calls[0].payload.budgetPerUnit, "103.62");
   assert.equal(calls[0].payload.totalBudget, "10362");
+  assert.equal(contactSignals.length, 0, "Success without a saved receipt does not link the form to shopping activity");
+  assert.ok(document.querySelector("form"));
+  savedResult = { success: true, id: "11111111-2222-4333-8444-555555555555" };
+  await React.act(async () => document.querySelector("form").dispatchEvent(new dom.window.Event("submit", {
+    bubbles: true, cancelable: true,
+  })));
+  assert.equal(calls.length, 2);
+  assert.deepEqual(calls[1].payload, calls[0].payload, "A retry keeps its request receipt and entered budget");
+  assert.deepEqual(contactSignals, [undefined]);
+  assert.match(document.body.textContent, /Enquiry saved/);
 });

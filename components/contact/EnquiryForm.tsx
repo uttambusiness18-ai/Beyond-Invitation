@@ -20,6 +20,7 @@ import {
 import { CONTACT } from "@/lib/site-config";
 import { trackLeadConversion } from "@/lib/google-tracking";
 import { COOKIE_CONSENT_EVENT } from "@/lib/cookie-consent";
+import { notifyShoppingContactSaved } from "@/lib/shopping-activity-events";
 
 const labelClass = "mb-2 text-sm font-semibold leading-5 text-ink";
 const hintClass = "mt-2 text-sm leading-relaxed text-ink-mid";
@@ -198,10 +199,11 @@ export default function EnquiryForm({ enquiryProduct }: { enquiryProduct: Enquir
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...payload, requestId: submission.current.requestId }),
       });
       const result = await response.json().catch(() => null);
-      if (!response.ok || result?.success !== true) {
+      if (!response.ok || result?.success !== true || typeof result?.id !== "string" || !result.id) {
         setSubmitError(typeof result?.message === "string" && result.message.trim() ? result.message : "");
         return;
       }
+      notifyShoppingContactSaved();
       setSuccess({ name, mobile: phone });
       if (mounted.current) pendingLeadConversion.current = !trackLeadConversion();
     } catch {
@@ -361,7 +363,7 @@ export default function EnquiryForm({ enquiryProduct }: { enquiryProduct: Enquir
           <Button type="submit" isDisabled={busy} className="h-12 w-full gap-2 rounded-xl bg-carbon px-6 text-base font-semibold text-white shadow-[0_4px_12px_-4px_rgba(123,28,46,0.35)] transition-colors hover:bg-carbon-dark focus-visible:ring-2 focus-visible:ring-gold focus-visible:ring-offset-2 disabled:cursor-wait">
             {busy ? <><LoaderCircle className="size-4 animate-spin motion-reduce:animate-none" aria-hidden="true" /> Sending your enquiry…</> : <>Send enquiry <ArrowUpRight className="size-4" aria-hidden="true" /></>}
           </Button>
-          <p className="flex items-center justify-center gap-2 text-center text-sm leading-5 text-ink-mid"><MessageCircle className="size-3.5 shrink-0" aria-hidden="true" /> Our team will call or message you back.</p>
+          <p className="flex items-center justify-center gap-2 text-center text-sm leading-5 text-ink-mid"><MessageCircle className="size-3.5 shrink-0" aria-hidden="true" /> We&apos;ll use your number to follow up on your enquiry and selected designs.</p>
           <p className="text-center text-xs text-ink-mid">Fields marked * are required.</p>
         </div>
       </CardContent>

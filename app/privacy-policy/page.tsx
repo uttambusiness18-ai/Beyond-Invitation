@@ -137,6 +137,32 @@ export default function PrivacyPolicyPage() {
             in; clearing browser storage alone does not remove your account
             wishlist.
           </p>
+          <p>
+            If you accept optional cookies, we also record the products and
+            quantities in your cart and wishlist, changes to those selections,
+            and the time of each update in Supabase. A random browser identifier
+            groups this activity. Signed-in activity is linked to your account.
+            If you submit an enquiry in the same browser, we can link its name,
+            email and mobile number to your selections to follow up about them,
+            including when you shop as a guest. The report can also show an
+            available account phone number or a phone number from a recent
+            checkout associated with that account. Checkout addresses, order
+            notes and enquiry messages are not included.
+          </p>
+          <p>
+            After a successful enquiry, a signed receipt cookie can remain in
+            your browser for up to 24 hours. It contains an enquiry reference,
+            not your phone number, and links to shopping activity only after you
+            accept optional cookies. Choosing Essential only clears this
+            receipt. Guests who have not supplied contact details remain
+            unidentified in the activity report.
+          </p>
+          <p>
+            Shopping activity reports cover the last 90 days; older records are
+            removed during routine cleanup. Choosing Essential only stops new
+            shopping activity reports and removes the reporting cookie. Your
+            cart and wishlist continue to work.
+          </p>
         </section>
 
         <section
@@ -244,11 +270,12 @@ export default function PrivacyPolicyPage() {
           <p>
             Use <strong>Cookie preferences</strong> in the footer to change your
             choice. Essential only declines optional Google cookies and Google
-            Analytics page views; limited cookieless Google Ads signals
-            continue. Changing this choice does not itself erase cookies
-            previously saved by Google. You can remove cookies and other site
-            data through your browser settings, though doing so may sign you out
-            or clear shopping preferences.
+            Analytics page views, and stops our cart and wishlist activity
+            reports; limited cookieless Google Ads signals continue. Changing
+            this choice does not itself erase cookies previously saved by
+            Google. You can remove cookies and other site data through your
+            browser settings, though doing so may sign you out or clear shopping
+            preferences.
           </p>
         </section>
 

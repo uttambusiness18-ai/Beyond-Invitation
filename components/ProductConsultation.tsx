@@ -9,6 +9,7 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { BUSINESS_NAME, CONTACT } from "@/lib/site-config";
 import { isValidIndianMobile, normaliseMobile } from "@/lib/contact";
+import { notifyShoppingContactSaved } from "@/lib/shopping-activity-events";
 import {
   DESIGN_CONSULTATION_REQUIREMENT,
   validateConsultationDetails,
@@ -122,7 +123,7 @@ export default function ProductConsultation({
       if (
         !response.ok ||
         result?.success !== true ||
-        typeof result?.id !== "string"
+        typeof result?.id !== "string" || !result.id
       ) {
         throw new Error(
           typeof result?.message === "string" && result.message.trim()
@@ -130,6 +131,7 @@ export default function ProductConsultation({
             : "We couldn't save your request. Please try again or call us.",
         );
       }
+      notifyShoppingContactSaved();
       if (mounted.current) setSuccess({ name });
     } catch (caught) {
       if (mounted.current) {
@@ -231,7 +233,7 @@ export default function ProductConsultation({
                         {busy && <LoaderCircle size={18} className={styles.spinner} aria-hidden="true" />}
                         {busy ? "Sending your request..." : "Request a callback"}
                       </Button>
-                      <p className={styles.formNote}>We&apos;ll use these details to contact you about your consultation.</p>
+                      <p className={styles.formNote}>We&apos;ll use your number to follow up on your consultation and selected designs.</p>
                     </fieldset>
                   </form>
                 </>

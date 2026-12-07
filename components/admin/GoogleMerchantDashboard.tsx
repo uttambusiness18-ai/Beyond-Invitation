@@ -4,7 +4,7 @@ import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState, ty
 import Image from "next/image";
 import Link from "next/link";
 import { BRAND_LOGO } from "@/lib/site-config";
-import { BookOpen, Download, LayoutGrid, Mail, MessageSquare, Network, Package, RefreshCw, SlidersHorizontal, Upload } from "lucide-react";
+import { BookOpen, Download, LayoutGrid, Mail, MessageSquare, Network, Package, RefreshCw, ShoppingCart, SlidersHorizontal, Upload } from "lucide-react";
 import type { MerchantProductSnapshot } from "@/lib/channels/core/types";
 import type { MerchantDashboardData } from "@/lib/channels/google-merchant/service";
 import { productEligibility, summarizeProducts } from "@/lib/channels/google-merchant/mapper";
@@ -63,6 +63,7 @@ function MerchantShell({ children }: { children: ReactNode }) {
       <Link href="/admin/orders" className={workspace.navButton}><Package size={18} />Orders</Link>
       <Link href="/admin/order-help" className={workspace.navButton}><MessageSquare size={18} />Order help</Link>
       <Link href="/admin/contact-enquiries" className={workspace.navButton}><Mail size={18} />Contact enquiries</Link>
+      <Link href="/admin/shopping-activity" className={workspace.navButton}><ShoppingCart size={18} aria-hidden="true" />Shopping activity</Link>
       <div className={workspace.sidebarLabel}>CHANNEL MANAGEMENT</div>
       <Link href="/admin/channels/google-merchant" className={workspace.navActive} aria-current="page"><Network size={18} />Google Merchant Center</Link>
       <div className={workspace.adminLabel}>ADMIN WORKSPACE <span>/admin</span></div>
