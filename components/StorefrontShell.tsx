@@ -12,6 +12,7 @@ import { AuthProvider } from "./AuthProvider";
 import GoogleTracking from "./GoogleTracking";
 import { CurrencyProvider } from "./CurrencyProvider";
 import ChatWidgetLoader from "./chatbot/ChatWidgetLoader";
+import WelcomeEnquiry from "./contact/WelcomeEnquiry";
 
 const CartDrawer = dynamic(() => import("./cart/CartDrawer"), {
   ssr: false,
@@ -60,6 +61,8 @@ function StorefrontCart() {
 
 export default function StorefrontShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  // The root shell persists during navigation; a new page load opens the form again.
+  const [isEnquiryOpen, setIsEnquiryOpen] = useState(true);
   if (pathname === "/admin" || pathname?.startsWith("/admin/"))
     return <>{children}</>;
   return (
@@ -71,7 +74,11 @@ export default function StorefrontShell({ children }: { children: ReactNode }) {
             <Navbar />
             <main>{children}</main>
             <Footer />
-            <CookiesConsent />
+            <WelcomeEnquiry
+              isOpen={isEnquiryOpen}
+              onOpenChange={setIsEnquiryOpen}
+            />
+            {!isEnquiryOpen && <CookiesConsent />}
             <StorefrontCart />
             <ChatWidgetLoader />
           </WishlistProvider>
