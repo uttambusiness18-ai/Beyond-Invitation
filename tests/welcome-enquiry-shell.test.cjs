@@ -30,7 +30,7 @@ async function harness(t, initialPath = "/") {
     "./Footer": Empty,
     "./GoogleTracking": Empty,
     "./ShoppingActivityTracker": Empty,
-    "./chatbot/ChatWidgetLoader": Empty,
+    "./enquiry-chat/EnquiryChatLoader": Empty,
     "./CookiesConsent": () => React.createElement("div", { "data-testid": "cookies" }, "Cookie preferences"),
     "./CurrencyProvider": { CurrencyProvider: Provider },
     "./AuthProvider": { AuthProvider: Provider },

@@ -11,7 +11,7 @@ import { WishlistProvider } from "./WishlistProvider";
 import { AuthProvider } from "./AuthProvider";
 import GoogleTracking from "./GoogleTracking";
 import { CurrencyProvider } from "./CurrencyProvider";
-import ChatWidgetLoader from "./chatbot/ChatWidgetLoader";
+import EnquiryChatLoader from "./enquiry-chat/EnquiryChatLoader";
 import WelcomeEnquiry from "./contact/WelcomeEnquiry";
 import ShoppingActivityTracker from "./ShoppingActivityTracker";
 
@@ -82,7 +82,7 @@ export default function StorefrontShell({ children }: { children: ReactNode }) {
             />
             {!isEnquiryOpen && <CookiesConsent />}
             <StorefrontCart />
-            <ChatWidgetLoader />
+            <EnquiryChatLoader />
           </WishlistProvider>
         </CartProvider>
       </AuthProvider>

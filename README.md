@@ -128,7 +128,7 @@ The default referral-cookie lifetime is:
 | Lucide React         | Icons                                                   |
 | isomorphic-dompurify | HTML sanitization                                       |
 | Instagram Graph API  | Instagram reel content                                  |
-| Vercel               | Recommended deployment platform                         |
+| Netlify              | Current deployment platform with the Next.js adapter     |
 
 ---
 
@@ -304,7 +304,8 @@ Do **not** commit this file.
 
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 
-# AI storefront assistant (server-only Gemini credentials)
+# Preserved legacy Gemini assistant; the Make widget uses docs/ENQUIRY_CHAT_SETUP.md
+# Server-only Gemini credentials
 GEMINI_API_KEY=your_gemini_api_key_here
 GEMINI_MODEL=gemini-3.5-flash-lite
 NEXT_PUBLIC_CHATBOT_ENABLED=true
@@ -806,7 +807,21 @@ NEXT_PUBLIC_SITE_URL=https://your-domain.com
 
 # API Routes
 
-The storefront assistant is mounted once in the root layout. Its browser-only launcher loads a separate chat panel on first open. Set `NEXT_PUBLIC_CHATBOT_ENABLED=false` and rebuild/redeploy to hide the widget; the API also checks this flag and returns 404 when disabled. `GEMINI_API_KEY` and `GEMINI_MODEL` are server-only and must be configured on the host. There is no model ID fallback in application code. Local placeholder credentials return the friendly showroom fallback.
+The storefront product enquiry widget uses the existing Make AI Agent through
+`POST /api/enquiry/chat`. It is **disabled by default** and controlled by the
+server-only `ENQUIRY_CHAT_ENABLED` flag. It uses signed session cookies, durable
+Supabase limits and expiring locks, and keeps Make credentials on the server.
+See [Netlify chat setup and testing](docs/ENQUIRY_CHAT_SETUP.md) for environment
+variables, the required migration, request limits, and preview rollout. The
+existing `/api/enquiry/catalogue` contract is unchanged.
+
+### Preserved legacy Gemini implementation
+
+The legacy Gemini widget is no longer mounted by the storefront. Its source and
+`POST /api/chat` remain available for existing work; the settings and behavior
+below describe that implementation only. Its API checks
+`NEXT_PUBLIC_CHATBOT_ENABLED` and returns 404 when disabled. `GEMINI_API_KEY` and
+`GEMINI_MODEL` are server-only. These variables do not enable the Make widget.
 
 `POST /api/chat` accepts only recent text messages and a public page path. It retains the last eight messages, validates the latest user message at 1–500 characters, strips markup, and removes query/hash/private path context. It never adds customer identity, cookies, IP addresses or auth details to Gemini requests. Conversation display state lives in the browser's `sessionStorage`; there are no database writes or server chat logs. Only fixed diagnostics, provider error status, and catalogue size are logged.
 
@@ -814,7 +829,7 @@ Business facts live in `data/chatbot-knowledge.ts`. The showroom address is shar
 
 Each admitted message makes one Gemini `generateContent` call: JSON schema output, 600 maximum output tokens, minimum thinking, a 15-second timeout, retries and automatic continuation disabled. Temperature is requested at 0.3; newer models may ignore sampling overrides according to Google's current model documentation. Provider request storage is disabled. Failures return HTTP 200 with the fixed WhatsApp/showroom fallback; malformed customer requests return 400 with a short validation message.
 
-In-memory rate limits are eight messages per rolling minute and 40 per UTC day per IP, plus `CHATBOT_DAILY_LIMIT` per UTC day globally (default 800). These are **per running process**. The documented Vercel deployment is serverless: counters reset on cold starts and are not shared across instances, so this is not a durable project-wide quota. Keep the Gemini project on the free tier and set its provider quotas appropriately. A custom host must replace incoming forwarded-IP headers at its trusted proxy. No persistent limiter or database infrastructure was added.
+Legacy in-memory rate limits are eight messages per rolling minute and 40 per UTC day per IP, plus `CHATBOT_DAILY_LIMIT` per UTC day globally (default 800). These are **per running process**. In a serverless deployment, counters reset on cold starts and are not shared across instances, so this is not a durable project-wide quota. Keep the Gemini project on the free tier and set its provider quotas appropriately. A custom host must replace incoming forwarded-IP headers at its trusted proxy. These legacy limits are separate from the new Make chat's durable Supabase guard.
 
 Gemini setup was checked against the official [SDK guide](https://aistudio.google.com/docs/libraries), [SDK configuration reference](https://googleapis.github.io/js-genai/release_docs/interfaces/types.GenerateContentConfig.html), [structured output guide](https://aistudio.google.com/docs/structured-output), [model guide](https://aistudio.google.com/docs/models/gemini-3.5-flash-lite), and [free-tier pricing](https://aistudio.google.com/docs/pricing#gemini-3.5-flash-lite). The environment example above contains the selected current free-tier Flash-Lite default. Verify model availability and quotas before changing it; another model may require different thinking settings.
 
@@ -826,6 +841,9 @@ Important application API routes include:
 
 | Route                              | Purpose                                             |
 | ---------------------------------- | --------------------------------------------------- |
+| `GET /api/enquiry/chat`            | Uncached server-controlled Make chat feature state |
+| `POST /api/enquiry/chat`           | Product enquiry with the existing Make AI Agent |
+| `DELETE /api/enquiry/chat`         | Start a new signed chat session |
 | `POST /api/chat`                   | AI product guidance with validated catalogue cards |
 | `GET /api/search?q=...`            | Product search                                      |
 | `GET /api/enquiry/catalogue?q=...&limit=5` | Read-only public products for enquiry assistants; [contract and Make setup](docs/ENQUIRY_CATALOGUE_API.md) |
@@ -965,14 +983,20 @@ Never prefix ERPNext, Razorpay secret, cron secret, or Instagram access-token va
 
 # Deployment
 
-## Vercel
+## Netlify
 
-Vercel is the recommended deployment target.
+The website is deployed on Netlify. Preserve the existing site's build, publish,
+domain and adapter settings. Next.js App Router API routes run through Netlify's
+automatic Next.js adapter; no separate function is required for enquiry chat.
+The repository does not pin a Netlify adapter or include `netlify.toml`, so check
+the deployed build log/dashboard for the actual site configuration.
 
 Typical process:
 
-1. Import the GitHub repository into Vercel.
-2. Configure all production environment variables.
+1. Use the existing Netlify project connected to this repository.
+2. Configure environment variables for the intended context, including Functions
+   scope for runtime server credentials. Follow the [chat preview rollout](docs/ENQUIRY_CHAT_SETUP.md)
+   before enabling the product enquiry widget.
 3. Build using:
 
 ```bash
