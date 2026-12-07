@@ -1,5 +1,5 @@
 import categoriesData from "@/data/categories.json";
-import type { Product, Category } from "@/types";
+import type { Category } from "@/types";
 import {
   fetchErpProductsBase,
   type CatalogProduct,
@@ -35,7 +35,7 @@ export async function getCategoryBySlug(slug: string): Promise<Category | null> 
 }
 
 /** Search the cached public catalogue, retaining the existing field scores. */
-export async function searchProducts(query: string): Promise<Product[]> {
+export async function searchProducts(query: string): Promise<CatalogProduct[]> {
   const normalizedQuery = normalizeSearchText(query);
   if (!normalizedQuery) return [];
   const terms = normalizedQuery.split(" ").filter(Boolean);

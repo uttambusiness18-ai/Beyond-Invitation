@@ -828,6 +828,7 @@ Important application API routes include:
 | ---------------------------------- | --------------------------------------------------- |
 | `POST /api/chat`                   | AI product guidance with validated catalogue cards |
 | `GET /api/search?q=...`            | Product search                                      |
+| `GET /api/enquiry/catalogue?q=...&limit=5` | Read-only public products for enquiry assistants; [contract and Make setup](docs/ENQUIRY_CATALOGUE_API.md) |
 | `POST /api/contact-lead`           | Save contact enquiry; optional ERPNext forwarding   |
 | `GET /api/admin/contact-enquiries` | Contact submission inbox; no sign-in required        |
 | `GET /api/instagram-reels`         | Fetch Instagram reels                               |
