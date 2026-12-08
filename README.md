@@ -988,8 +988,10 @@ Never prefix ERPNext, Razorpay secret, cron secret, or Instagram access-token va
 The website is deployed on Netlify. Preserve the existing site's build, publish,
 domain and adapter settings. Next.js App Router API routes run through Netlify's
 automatic Next.js adapter; no separate function is required for enquiry chat.
-The repository does not pin a Netlify adapter or include `netlify.toml`, so check
-the deployed build log/dashboard for the actual site configuration.
+The repository does not pin a Netlify adapter. Its `netlify.toml` only excludes
+the nonsecret chat timeout from secret scanning; build, publish and adapter
+settings remain in the Netlify dashboard. See the [chat build troubleshooting
+guide](docs/ENQUIRY_CHAT_SETUP.md#if-netlify-blocks-the-build-during-secret-scanning).
 
 Typical process:
 

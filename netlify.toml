@@ -1,0 +1,6 @@
+# This numeric timeout is public configuration, not a credential. Netlify's
+# marked-secret scanner otherwise treats every occurrence of 25000 as a leak.
+# Keep Make credentials and the session secret covered by secret scanning.
+# Build command, publish directory and Next.js adapter stay configured in Netlify.
+[build.environment]
+  SECRETS_SCAN_OMIT_KEYS = "ENQUIRY_CHAT_TIMEOUT_MS"

@@ -8,17 +8,17 @@ and its Make catalogue connection are unchanged.
 
 ## Deployment compatibility
 
-Repository inspection found Next.js 15 App Router, `npm run build`, and the
-existing `next.config.js`. There is no checked-in `netlify.toml`, custom Netlify
-Function, or pinned Netlify adapter dependency. The Netlify dashboard settings
-and deployed adapter version cannot be established from this repository alone.
-Keep the site's existing build command, publish directory, adapter settings,
-redirects, and domain configuration.
+The supplied Netlify build log confirms Next.js 15 App Router, `npm run build`,
+the `.next` publish directory, and Next.js Runtime v5.16.10
+(`@netlify/plugin-nextjs`). Build command, publish directory and adapter remain
+configured in Netlify. The checked-in `netlify.toml` contains only a narrow
+secret-scanning exception for the nonsecret timeout setting; it does not
+override the site's build, adapter, redirects, or domain settings.
 
 Netlify's automatic OpenNext adapter supports App Router route handlers in a
 serverless function. This chat uses that supported synchronous Node.js route;
 it does not require another proxy, a background function, or a deployment
-configuration change. Confirm the successful build log identifies the Next.js
+runtime configuration change. Confirm the successful build log identifies the Next.js
 adapter when testing a preview. See [Next.js on Netlify](https://docs.netlify.com/build/frameworks/framework-setup-guides/nextjs/overview/).
 
 The Make timeout defaults to 25 seconds and cannot be configured higher than
@@ -37,6 +37,13 @@ server-only and must be available to **Functions**. If your plan offers scope
 selection, use Functions for these chat variables; otherwise keep them in the
 server environment without a public prefix. Do not put secret values in
 `netlify.toml`, Git, client components, or `NEXT_PUBLIC_*` variables.
+
+Only `MAKE_ENQUIRY_WEBHOOK_URL`, `MAKE_ENQUIRY_WEBHOOK_API_KEY` and
+`ENQUIRY_SESSION_SECRET` are secrets among the six chat variables. The enabled
+flag, daily limit and timeout are ordinary server configuration; do not mark
+them as **Contains secret values**. Keep all credential entries in the committed
+`.env.example` blank. Next.js reads ignored `.env.local` for local credentials;
+editing `.env.example` does not configure the deployed chat.
 
 | Variable                       | Value / purpose                                                                                                                  |
 | ------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
@@ -67,6 +74,28 @@ for testing. Use test Make/Supabase resources in previews when available;
 previews pointing to the production database share its daily allowance.
 See [function environment variables](https://docs.netlify.com/build/functions/environment-variables/)
 and [environment variable contexts](https://docs.netlify.com/build/environment-variables/overview/).
+
+### If Netlify blocks the build during secret scanning
+
+The reported failure occurred after Next.js compilation and function packaging
+succeeded. Netlify detected the three chat credentials in `.env.example`, plus
+the ordinary timeout value `25000` in source and documentation.
+
+The example now contains blank credential entries. `netlify.toml` sets
+`SECRETS_SCAN_OMIT_KEYS` to **only** `ENQUIRY_CHAT_TIMEOUT_MS`, so that numeric
+configuration does not trigger false positives if it was marked secret in the
+dashboard. Make credentials and the signing secret remain scanned. Do not
+disable secret scanning or exclude the whole example file. See
+[Netlify secret-scanning configuration](https://docs.netlify.com/build/environment-variables/secrets-controller/).
+
+Because the credentials were committed, removing them from the current file
+does not invalidate copies in Git history. Replace the private Make webhook URL
+and API key, generate a new session secret, and update Netlify Functions and
+ignored local configuration before redeploying. This signs out existing chat
+sessions. Keep the catalogue tool and synchronous plain-text response contract
+when replacing the Make webhook. Commit the sanitized example and Netlify
+configuration, then use the existing deployment workflow. No credentials are
+rotated and no deployment is triggered by this repository change itself.
 
 ## Required Supabase setup
 
